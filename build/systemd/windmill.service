@@ -1,0 +1,33 @@
+[Unit]
+Description=Windmill workflow engine
+Documentation=https://www.windmill.dev/docs/advanced/self_host
+After=network-online.target postgresql.service
+Wants=network-online.target
+Requires=postgresql.service
+
+[Service]
+Type=simple
+User=windmill
+Group=windmill
+WorkingDirectory=/home/windmill
+EnvironmentFile=/etc/windmill.env
+ExecStart=/usr/local/bin/windmill
+Restart=always
+RestartSec=5
+
+# Keep the app on loopback and unprivileged. The CVE gives arbitrary READ as this
+# user; these directives make sure it cannot become anything more than that.
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=full
+ProtectKernelTunables=true
+ProtectControlGroups=true
+RestrictSUIDSGID=true
+LockPersonality=true
+
+# Resource ceiling so a runaway job cannot destabilise a 2 GB / 2 CPU HTB instance.
+MemoryMax=1200M
+CPUQuota=150%
+
+[Install]
+WantedBy=multi-user.target
