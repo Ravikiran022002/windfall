@@ -1,0 +1,42 @@
+# T1.1 — Host tooling verified (2026-11-17T17:03:31Z)
+
+$ VBoxManage --version
+7.2.22r175245
+$ nmap --version | head -1
+Nmap version 7.95 ( https://nmap.org )
+$ ssh -V
+OpenSSH_10.0p2 Debian-7+deb13u4, OpenSSL 3.5.9 29 Sep 2026
+$ git --version
+git version 2.47.3
+$ python3 --version
+Python 3.13.5
+$ rsync --version | head -1
+rsync  version 3.5.0  protocol version 32
+$ curl --version | head -1
+curl 8.14.1 (x86_64-pc-linux-gnu) libcurl/8.14.1 OpenSSL/3.5.9 zlib/1.3.1 brotli/1.1.0 zstd/1.5.7 libidn2/2.3.8 libpsl/0.21.2 libssh2/1.11.1 nghttp2/1.64.0 nghttp3/1.8.0 librtmp/2.3 OpenLDAP/2.6.10
+
+$ lsmod | grep ^vbox
+vboxnetadp             28672  0
+vboxnetflt             45056  0
+vboxdrv               753664  2 vboxnetadp,vboxnetflt
+$ ls /lib/modules/7.1.13+parrot7-amd64/misc/ | grep vbox
+vboxdrv.ko
+vboxnetadp.ko
+vboxnetflt.ko
+$ systemctl is-active vboxdrv
+active
+
+Host kernel: 7.1.13+parrot7-amd64  (VirtualBox DKMS modules built and loaded against it)
+Host OS: Parrot Security 7.4 (Debian 13.6 trixie) — Oracle repo suite 'trixie'
+Hardware virt: 16 threads report vmx/svm
+Free disk on /home: 108G
+
+jq / shellcheck: NOT installed on the host. Nothing in tools/ uses them
+(grep -n jq tools/*.sh is empty); make lint + make test-local run inside the
+disposable 'windfall-test' Ubuntu 24.04 container, which provides both.
+
+ravik is NOT in group vboxusers (id -nG: ravik dialout cdrom floppy sudo audio dip video plugdev kvm netdev scanner bluetooth lpadmin docker podman libvirt).
+Not required here: vboxusers governs host USB passthrough; VM create/start and
+NAT port forwarding do not need it. Revisit only if a VBoxManage call is denied.
+
+RESULT: PASS. VirtualBox 7.2.22 >= 7.0 as required by ROADMAP T1.1.
