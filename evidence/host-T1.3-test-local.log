@@ -1,0 +1,21 @@
+bash tests/run-local-tests.sh
+PASS  nginx -t accepts the shipped config
+PASS  IP access -> 301 to http://windfall.htb/
+PASS  redirect keeps the request path
+PASS  windfall.htb is proxied
+PASS  encoded ..%2f traversal reaches upstream raw and reads /etc/passwd
+PASS  upstream received the undecoded ..%2f
+PASS  literal ../ x6+ (climbs above URL root) is rejected 400 by nginx
+PASS  ENCODED ..%2f x6 is ALSO rejected 400 (nginx decodes %2f before normalising)
+PASS  literal ../ x3 is forwarded raw to upstream (encoding not required)
+PASS  no 'Server: nginx/<version>' banner
+PASS  websocket upgrade header forwarded only on request
+PASS  [regression demo] old 99- drop-in LOSES to 50-cloud-init
+PASS  new 00- drop-in wins even with 50-cloud-init present
+PASS  seed completes against a cooperative API
+PASS  seed is re-runnable (idempotent)
+PASS  seed REFUSES to finish if changeme still logs in
+PASS  pagecache-heal runs and tolerates missing paths
+
+local tests: 17 passed / 0 failed
+EXIT=0

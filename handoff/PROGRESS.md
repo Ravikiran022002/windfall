@@ -25,12 +25,12 @@
 | H0.2 | AI-policy question to HTB (QA-11) | H | — | TODO | |
 | H0.3 | Root step kept (QA-02) | H | — | TODO (default keep) | |
 | H0.4 | Heal timer kept (QA-03) | H | — | TODO (default keep) | |
-| T1.1 | Host tooling present | M | — | TODO | |
-| T1.2 | Repo on work branch | M | T1.1 | TODO | |
-| T1.3 | Baseline lint + test-local 17/17 | M | T1.2 | TODO | |
-| T2.1 | Windmill asset confirmed, SHA-256 pinned | M | T1.3 | TODO | |
-| T2.2 | Kernel 6.8.0-111 available | M | T1.3 | TODO | |
-| T2.3 | ISO downloaded + checksum OK | M | — | TODO | |
+| T1.1 | Host tooling present | M | — | BLOCKED(owner: VirtualBox not installed, needs sudo) | nmap/ssh/git/python3/rsync/curl/docker present. `jq`+`shellcheck` not on host but supplied by the `windfall-test` container (used for lint/tests). **VBoxManage missing — install needs owner's sudo password.** Host has VT-x (16 threads) + 113 GB free. |
+| T1.2 | Repo on work branch | M | T1.1 | DONE | branch head `714ab79` merged to `main` (PR #1, `652ce83`); trees identical — working on `main` |
+| T1.3 | Baseline lint + test-local 17/17 | M | T1.2 | DONE | `evidence/host-T1.3-lint.log`, `evidence/host-T1.3-test-local.log` → lint OK, 17/0. **C1 PASS** |
+| T2.1 | Windmill asset confirmed, SHA-256 pinned | M | T1.3 | DONE | `evidence/host-T2.1-windmill-asset.log` → HTTP 200, 542 MiB x86-64 ELF, `WM_SHA256` pinned to `fa993d89…05115`; regression `evidence/host-T2.1-regression-after-sha-pin.log` 17/0 |
+| T2.2 | Kernel 6.8.0-111 available | M | T1.3 | DONE | `evidence/host-T2.2-kernel-availability.log` → image+modules Candidate `6.8.0-111.111` in noble-updates; `6.8.0-117` (the fix) confirmed present; GA `kmod 31+20240202-2ubuntu7` still in noble/main (hold is satisfiable) |
+| T2.3 | ISO downloaded + checksum OK | M | — | DOING | `ubuntu-24.04.5-live-server-amd64.iso` downloading to `~/Downloads`; expect sha256 `97f3d7ff…e0fd8` from releases.ubuntu.com/24.04/SHA256SUMS |
 | T3.1 | VM created (tools/vbox-create.sh) | M | T2.* | TODO | |
 | T3.2 | Ubuntu installed, SSH 2222 works | H | T3.1 | TODO | |
 | T3.3 | Snapshot `base` | M | T3.2 | TODO | |
@@ -69,6 +69,9 @@ Append one row per test run. Never edit old rows.
 |---|---|---|---|---|---|
 | 2026-11-17 | e5d4f2c+ | make lint | OK | session | baseline |
 | 2026-11-17 | e5d4f2c+ | make test-local | 17/0 | session | baseline |
+| 2026-11-17T14:06Z | 652ce83 | make lint (session 3, in `windfall-test` container) | OK | `host-T1.3-lint.log` | same as baseline |
+| 2026-11-17T14:06Z | 652ce83 | make test-local (session 3, container) | 17 passed / 0 failed | `host-T1.3-test-local.log` | same as baseline — baseline reproduced on a second host |
+| 2026-11-17T14:07Z | 652ce83+sha-pin | make lint + make test-local | OK; 17 passed / 0 failed | `host-T2.1-regression-after-sha-pin.log` | no change after pinning `WM_SHA256` |
 
 ## Issue log
 

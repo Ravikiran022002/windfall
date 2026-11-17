@@ -1,0 +1,16 @@
+# T2.1 — Windmill release asset confirmed (host, 2026-11-17T14:07:04Z)
+
+$ curl -sIL .../v1.603.0/windmill-amd64 -w '%{http_code}'
+200
+
+$ file wm-1.603.0
+wm-1.603.0: ELF 64-bit LSB pie executable, x86-64, version 1 (SYSV), dynamically linked, interpreter /lib64/ld-linux-x86-64.so.2, for GNU/Linux 3.2.0, BuildID[sha1]=1a17a30d7ec5faaf14574c349a94a8566ca7c99b, not stripped
+
+$ ls -l wm-1.603.0   # 568889400 bytes = 542 MiB (> 50 MB required)
+568889400
+
+$ sha256sum wm-1.603.0
+fa993d899d4e95a3e1af65990b27b5f223a62d0770cb07d1de10345dfe805115  wm-1.603.0
+
+RESULT: PASS. WM_ASSET=windmill-amd64 is the CE amd64 asset (no -ee suffix).
+Pinned as WM_SHA256 in build/config.env. Binary stored off-repo (scratchpad), not committed.
