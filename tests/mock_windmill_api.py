@@ -58,6 +58,10 @@ class H(http.server.BaseHTTPRequestHandler):
         if p == "/users/setpassword":
             if not BROKEN: users[who] = b["password"]
             return self._send(200, "ok")
+        if p == "/schedules/preview":
+            f = b["schedule"].split()
+            if len(f) != 6: return self._send(400, "invalid cron")   # mock assumes 6-field
+            return self._send(200, ["2026-11-18T03:00:00Z", "2026-11-19T03:00:00Z"])
         if p == "/workspaces/create":
             assert b["id"] and b["name"]; workspaces.add(b["id"]); return self._send(200, "ok")
         if p.endswith("/variables/create"):
@@ -65,7 +69,7 @@ class H(http.server.BaseHTTPRequestHandler):
         if p.endswith("/scripts/create"):
             assert b["language"] == "bash" and b["content"]; scripts[b["path"]] = b; return self._send(201, "hash")
         if p.endswith("/schedules/create"):
-            assert len(b["schedule"].split()) == 6 and b["script_path"] in scripts
+            assert b["script_path"] in scripts and set(b) >= {"path","schedule","timezone","script_path","is_flow","args"}
             schedules.add(b["path"]); return self._send(201, "ok")
         if "/jobs/run/p/" in p:
             return self._send(201, "job-uuid")

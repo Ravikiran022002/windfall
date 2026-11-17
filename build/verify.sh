@@ -115,6 +115,12 @@ chk "sudo patched for CVE-2025-32463"        dpkg --compare-versions "$(dpkg-que
 chk "OpenSSH patched for CVE-2024-6387"      dpkg --compare-versions "$(dpkg-query -W -f='${Version}' openssh-server)" ge 1:9.6p1-3ubuntu13.3
 chk "snapd not installed"                    bash -c '! dpkg -s snapd'
 chk "Docker / LXD not installed"             bash -c '! command -v docker && ! command -v lxc'
+OPERATOR="${SUDO_USER:-}"
+chk "no human accounts besides $DEV and the build operator '${OPERATOR:-none}'" \
+    bash -c "[[ -z \$(awk -F: '\$3>=1000 && \$3<65534 {print \$1}' /etc/passwd | grep -vx -e '$DEV' -e '${OPERATOR:-__none__}') ]]"
+chk "sudo group has no member besides the build operator" \
+    bash -c "[[ -z \$(getent group sudo | cut -d: -f4 | tr ',' '\n' | grep -v '^\$' | grep -vx '${OPERATOR:-__none__}') ]]"
+[[ -n "$OPERATOR" ]] && note "build operator '$OPERATOR' (sudo) is removed by 'make finalize' — never export before it"
 chk "no planted hint/TODO files"             bash -c "! ls $DEV_HOME/notes.txt $DEV_HOME/TODO* 2>/dev/null | grep -q ."
 if [[ "$ENABLE_PAGECACHE_HEAL" == "1" ]]; then
 chk "page-cache heal timer active"           systemctl is-active --quiet pagecache-heal.timer

@@ -11,9 +11,10 @@
 #   * Workspace id is 'default' so the vulnerable endpoint path needs no guessing.
 #   * Every API call is checked. Nothing is silently ignored.
 #
-# NOTE: the Windmill API calls below follow the public OpenAPI spec but have NOT been
-# executed against a live 1.603.0 instance from the repository author's side. If one
-# fails, the script stops and prints the HTTP status and response body.
+# Endpoints, methods and request bodies were checked against the OpenAPI-generated
+# windmill-client@1.603.0 (npm) — see qa/QA-REPORT.md QA-09. They have NOT yet been
+# executed against a live 1.603.0 server. On any failure the script stops and prints
+# the HTTP status and response body.
 
 set -euo pipefail
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -144,10 +145,19 @@ seed_script "f/ops/disk_report" "Disk usage report" \
 
 # ─── 5. Schedule ──────────────────────────────────────────────────────────────
 if ! api GET "/w/$WS/schedules/get/f/ops/workspace_backup" >/dev/null 2>&1; then
-    api POST "/w/$WS/schedules/create" \
-        '{"path":"f/ops/workspace_backup","schedule":"0 0 3 * * *","timezone":"UTC",
-          "script_path":"f/ops/workspace_backup","is_flow":false,"args":{},"enabled":true}' \
+    # The 1.603.0 OpenAPI spec does not state the cron field count. Ask the server:
+    # use the first expression whose preview fires at 03:00 UTC.
+    CRON=""
+    for c in "0 0 3 * * *" "0 3 * * *"; do
+        PREV="$(api POST /schedules/preview "$(jq -nc --arg s "$c" '{schedule:$s,timezone:"UTC"}')" 2>/dev/null || true)"
+        if jq -e '.[0] | test("T03:00:00")' <<< "$PREV" >/dev/null 2>&1; then CRON="$c"; break; fi
+    done
+    [[ -n "$CRON" ]] || fail "Windmill accepted no 03:00 UTC cron form (preview: ${PREV:-none})"
+    api POST "/w/$WS/schedules/create" "$(jq -nc --arg c "$CRON" \
+        '{path:"f/ops/workspace_backup",schedule:$c,timezone:"UTC",
+          script_path:"f/ops/workspace_backup",is_flow:false,args:{},enabled:true}')" \
         >/dev/null || fail "Could not create schedule"
+    info "  schedule cron: $CRON"
 fi
 ok "Nightly schedule present (03:00 UTC)"
 

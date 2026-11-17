@@ -41,6 +41,22 @@ for H in /root /home/*; do
     done
 done
 
+# The Ubuntu installer (or a cloud image) always creates an admin account with sudo.
+# It must not ship: it is a second login with full sudo. -f removes it even while you
+# are logged in through it; the session ends at poweroff anyway.
+info "Removing build/installer accounts..."
+trap '' HUP
+for U in $(awk -F: -v d="$DEV_USER" '$3>=1000 && $3<65534 && $1!=d {print $1}' /etc/passwd); do
+    userdel -f -r "$U" 2>/dev/null || userdel -f "$U"
+    rm -f "/etc/sudoers.d/$U" "/var/lib/sudo/lectured/$U"
+    warn "  removed account $U"
+done
+EXTRA="$(awk -F: -v d="$DEV_USER" '$3>=1000 && $3<65534 && $1!=d {print $1}' /etc/passwd)"
+[[ -z "$EXTRA" ]] || fail "Accounts still present: $EXTRA"
+[[ -z "$(getent group sudo | cut -d: -f4)" ]] || fail "sudo group not empty: $(getent group sudo)"
+grep -rqsE '^[^#].*ALL' /etc/sudoers.d/ && fail "Unexpected rule in /etc/sudoers.d: $(grep -rlE '^[^#].*ALL' /etc/sudoers.d/)"
+ok "Only root and $DEV_USER remain as login accounts; sudo group empty"
+
 info "Removing the build repository ($REPO_DIR)..."
 case "$REPO_DIR" in
     /|/root|/home|/home/*/) fail "Refusing to delete $REPO_DIR" ;;
