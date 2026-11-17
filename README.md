@@ -4,6 +4,9 @@ Easy Linux machine for Hack The Box. Ubuntu 24.04, a self-hosted workflow-automa
 app behind nginx, two steps to root. This README is spoiler-light; the solution is
 only in `design/BLUEPRINT.md` and `qa/`.
 
+> **Next steps:** give `handoff/MASTER-HANDOFF.md` to the executing model; track work
+> in `handoff/PROGRESS.md`.
+
 > **Status: not yet submittable.** Code-level blockers are fixed and the off-VM
 > tests pass; the VM build, the real application and the root step have not been
 > tested yet. See [qa/QA-REPORT.md](qa/QA-REPORT.md) §3 for what is verified,
@@ -43,6 +46,9 @@ build/
   lib/                    Shared helpers, SUID allow-list
   nginx/ systemd/ cleanup/
 tests/                    Off-VM tests (mock upstream, mock API, runner)
+tools/                    Host side: VirtualBox VM creation, ssh+evidence runner, import test, scrubber
+handoff/                  Execution handoff: master prompt, roadmap, playbook, progress tracker
+evidence/                 Scrubbed logs from VM runs (created by tools/vm.sh)
 docs/
   HTB-REQUIREMENTS.md     Phase 1 research: MUST / SHOULD, sources, AI policy
   ARCHITECTURE.md         Components, accounts, automation, invariants

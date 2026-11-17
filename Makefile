@@ -50,8 +50,8 @@ logs: ## [VM] Tail the Windmill journal
 	journalctl -u windmill -f
 
 lint: ## Static checks: bash -n + shellcheck on every script
-	@for f in build/*.sh build/lib/*.sh tests/*.sh; do bash -n "$$f" || exit 1; done
-	shellcheck -x -S warning build/*.sh build/lib/common.sh tests/*.sh
+	@for f in build/*.sh build/lib/*.sh tests/*.sh tools/*.sh; do bash -n "$$f" || exit 1; done
+	shellcheck -x -S warning build/*.sh build/lib/common.sh tests/*.sh tools/*.sh
 	python3 -m py_compile build/cleanup/pagecache-heal.py
 	@echo "lint OK"
 

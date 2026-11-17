@@ -77,9 +77,13 @@ Ownership (MUST) is met. 644 would let the unauthenticated file read return the 
 directly (demonstrated: HTTP 200 + flag). Mention it in "Info for HTB → Other". To revert,
 set `USER_FLAG_MODE=644`, but then the user step can be skipped.
 
-### QA-09 — Windmill API calls unverified · **High (test)**
-`02-seed-windmill.sh` follows the public API but has only run against a mock that
-encodes the same assumptions. It fails loudly on any mismatch.
+### QA-09 — Windmill API calls · **Medium (partly verified)**
+Session 2: every endpoint, HTTP method and request-body schema the seed uses was
+checked against the OpenAPI-generated `windmill-client@1.603.0` (npm): login,
+users/create, users/setpassword, `DELETE users/delete/{email}`, workspaces/create +
+get_settings, variables get/create, scripts create/exists, schedules create/get/preview,
+jobs/run. All match. The cron field count is not in the spec, so the seed now asks
+`/schedules/preview` at runtime. Still **not executed against a live server** (ROADMAP T4.5).
 
 ### QA-10 — Release asset name unverified · Medium (test)
 `WM_ASSET=windmill-amd64` could not be confirmed (release asset list did not load).
@@ -132,7 +136,7 @@ polkit/logind interactions and should be tested first.
 
 ### 3.2 Implemented but not yet tested
 `00-kernel.sh` (GRUB, purge) · `01-provision.sh` end to end (upgrade, downgrade, Windmill
-download, services) · `02-seed-windmill.sh` against real Windmill · `03-harden.sh`
+download, services) · `02-seed-windmill.sh` against real Windmill · `04-finalize.sh` account removal (QA-13) · `tools/*.sh` (no VirtualBox here) · `03-harden.sh`
 (cloud-init/snapd/netplan purge, eth0 boot) · `04-finalize.sh` · page-cache eviction
 actually restoring `su` after the PoC · `verify.sh` on a real box.
 
@@ -141,12 +145,23 @@ Import into HTB's hypervisor (NIC, DHCP, disk controller) · shared-instance beh
 reset cadence · acceptance of a held kernel and a kernel LPE as root · difficulty rating ·
 name (QA-01) · AI-policy interpretation (QA-11) · the 640 flag mode (QA-08).
 
+Handoff for the remaining work: `handoff/MASTER-HANDOFF.md`, `handoff/ROADMAP.md`,
+`handoff/TROUBLESHOOTING.md`, `handoff/PROGRESS.md`.
+
 ### 3.4 Potential submission blockers
 1. **QA-11** AI-content policy (write-up must be yours; ask about scripts).
 2. **QA-09/10** seed and download must work against the real 1.603.0.
 3. **Root step untested** on the built VM (and heal-timer interaction).
 4. **QA-01** name collision.
 5. **QA-02/03** kernel-LPE root on shared infrastructure.
+
+### QA-13 — Installer account would ship · **High → fixed, untested**
+Found in session 2 while planning the VM build: the Ubuntu installer always creates
+an admin account in group `sudo`, and no stage removed it, so a second login with full
+sudo would ship. `04-finalize.sh` now deletes every UID ≥ 1000 account except
+`developer` and asserts the sudo group is empty; `verify.sh` fails on any other account
+except the operator running it. Not executed (deleting accounts was not permitted in
+the audit container). Test at ROADMAP T6.4.
 
 ## 4. Re-audit loop
 

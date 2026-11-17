@@ -1,0 +1,9 @@
+# never commit images, secrets or VM disks
+*.ova
+*.ovf
+*.vmdk
+*.vdi
+*.iso
+windfall-secrets/
+.windfall-credentials
+__pycache__/
