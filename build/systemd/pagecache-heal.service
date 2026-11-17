@@ -1,0 +1,8 @@
+[Unit]
+Description=Windfall cleanup: evict setuid binaries from the page cache
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/python3 /root/cleanup/pagecache-heal.py
+Nice=10
+IOSchedulingClass=idle

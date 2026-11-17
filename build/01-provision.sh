@@ -1,106 +1,106 @@
 #!/usr/bin/env bash
 # Windfall — Stage 1: provision services, users and flags
 #
-# Target OS : Ubuntu 24.04.x LTS (Server, minimal). REQUIRED by HTB submission rules.
-# Kernel    : must remain 6.8.0-<117 for CVE-2026-31431. See 03-harden.sh for the hold.
+# Target OS : Ubuntu 24.04.x LTS Server (minimal). HTB accepts Ubuntu 24/26 or Debian 13.
+# Kernel    : must already be $TARGET_KERNEL (run 00-kernel.sh first).
 # Run as    : root, on the build VM only. Not shipped inside the final image.
 #
-# This script is idempotent enough to re-run, but the flags are generated ONCE and
-# persisted to /root/.windfall-flags so a re-run never silently rotates them.
+# Re-runnable. Flags are generated ONCE and cached in /root/.windfall-flags so a
+# re-run never silently rotates them. Account passwords ARE regenerated on every run.
 
 set -euo pipefail
-
-RED='\033[0;31m'; GREEN='\033[0;32m'; YELLOW='\033[1;33m'; CYAN='\033[0;36m'; NC='\033[0m'
-info() { echo -e "${CYAN}[*]${NC} $1"; }
-ok()   { echo -e "${GREEN}[+]${NC} $1"; }
-warn() { echo -e "${YELLOW}[!]${NC} $1"; }
-fail() { echo -e "${RED}[-]${NC} $1"; exit 1; }
-
-[[ $EUID -eq 0 ]] || fail "Run as root"
-
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+# shellcheck source=lib/common.sh
+. "$SCRIPT_DIR/lib/common.sh"
 
-WM_VERSION="1.603.0"                 # vulnerable to CVE-2026-29059 (fixed in 1.603.3)
-WM_HOME="/home/windmill"             # username must match home dir exactly (HTB rule)
-WM_PORT="8000"                       # loopback only; nginx is the sole public listener
-DEV_USER="developer"
-BOX_NAME="windfall"
-BOX_FQDN="windfall.htb"
 DB_NAME="windmill"
 DB_USER="windmill"
 
+# Typeable but uncrackable: 4 groups of 5 from an unambiguous alphabet (~100 bits).
+# HTB's template asks for passwords that are "not too hard to type".
+passphrase() {
+    local g out=""
+    for g in 1 2 3 4; do
+        out+="$(tr -dc 'abcdefghjkmnpqrstuvwxyz23456789' </dev/urandom | head -c 5 || true)"
+        [[ $g -lt 4 ]] && out+="-"
+    done
+    echo "$out"
+}
+
 # ─── 1. Pre-flight ────────────────────────────────────────────────────────────
-info "Verifying host is a supported HTB base image..."
+info "Verifying host..."
 . /etc/os-release
-[[ "$ID" == "ubuntu" && "$VERSION_ID" =~ ^(24\.04|26\.04)$ ]] \
-    || fail "HTB requires Ubuntu 24/26 or Debian 13. Found: $PRETTY_NAME"
+[[ "$ID" == "ubuntu" && "$VERSION_ID" == "24.04" ]] \
+    || fail "This build targets Ubuntu 24.04. Found: $PRETTY_NAME"
 ok "Base OS: $PRETTY_NAME"
 
-KERNEL="$(uname -r)"
-KVER="$(echo "$KERNEL" | cut -d- -f1)"
-KABI="$(echo "$KERNEL" | cut -d- -f2)"
-if [[ "$KVER" == "6.8.0" && "$KABI" -lt 117 ]]; then
-    ok "Kernel $KERNEL is vulnerable to CVE-2026-31431 (Copy Fail)"
-else
-    warn "Kernel $KERNEL is OUTSIDE the Copy Fail window (need 6.8.0-<117 on Noble)."
-    warn "The foothold still works; the intended root step will not. Fix before submitting."
+[[ "$(uname -r)" == "$TARGET_KERNEL" ]] \
+    || fail "Running $(uname -r), expected $TARGET_KERNEL. Run 'make kernel' (twice, with a reboot) first."
+modinfo algif_aead &>/dev/null || fail "algif_aead module missing from linux-modules-$TARGET_KERNEL"
+ok "Kernel $TARGET_KERNEL (CVE-2026-31431 in range), algif_aead present"
+
+# ─── 2. Package holds, then a full userspace upgrade ──────────────────────────
+# The original build never upgraded userspace. Built from an older ISO, the image
+# would ship unintended local/remote roots (e.g. sudo --chroot CVE-2025-32463,
+# OpenSSH regreSSHion CVE-2024-6387). HTB: "fully updated unless an exploit needs
+# an older version". Only the kernel and kmod are held back, and only because the
+# intended root step needs them.
+info "Holding kernel + kmod, then upgrading everything else..."
+apt-get update -qq
+if dpkg --compare-versions "$(dpkg-query -W -f='${Version}' kmod)" gt "$KMOD_HOLD_VERSION"; then
+    # Already upgraded (e.g. the installer applied updates). Downgrade to the GA
+    # kmod; the mitigation conffile it left behind is removed below.
+    apt-get install -y -qq --allow-downgrades "kmod=$KMOD_HOLD_VERSION" "libkmod2=$KMOD_HOLD_VERSION" \
+        || fail "Could not install kmod $KMOD_HOLD_VERSION"
 fi
+# shellcheck disable=SC2046
+apt-mark hold $(kernel_hold_list) >/dev/null
+apt-get -y -qq -o Dpkg::Options::=--force-confold dist-upgrade
+apt-get install -y -qq nginx postgresql postgresql-contrib postgresql-client curl \
+    ca-certificates openssh-server python3 ifupdown jq
+ok "Userspace fully upgraded; kernel and kmod held"
 
-modinfo algif_aead &>/dev/null || fail "algif_aead missing — install linux-modules-extra-$KERNEL"
-ok "algif_aead module present"
+# kmod 31+20240202-2ubuntu7.2 installs this conffile. Ubuntu's own advisory says to
+# remove/comment it once the kernel is patched; on this box the admin believes the
+# kernel is patched. Deleting a conffile is permanent across dpkg upgrades.
+rm -f /etc/modprobe.d/disable-algif_aead.conf /etc/modprobe.d/manual-disable-algif_aead.conf
+algif_aead_blocked && fail "algif_aead is still blocked by: $(modprobe -c | grep algif_aead)"
+ok "algif_aead is loadable (no modprobe block in effect)"
 
-# ─── 2. Identity ──────────────────────────────────────────────────────────────
-# HTB requires the hostname to match the box name exactly, and the web app to be
-# served from a .htb domain.
-info "Setting hostname and locale..."
+# ─── 3. Identity ──────────────────────────────────────────────────────────────
+info "Setting hostname, locale and timezone..."
 hostnamectl set-hostname "$BOX_NAME"
-sed -i "/127.0.1.1/d" /etc/hosts
+sed -i "/^127\.0\.1\.1/d" /etc/hosts
 printf '127.0.1.1\t%s %s\n' "$BOX_FQDN" "$BOX_NAME" >> /etc/hosts
-
-# HTB requires en_US locale.
 locale-gen en_US.UTF-8 >/dev/null
 update-locale LANG=en_US.UTF-8 LC_ALL=en_US.UTF-8
 timedatectl set-timezone UTC
 ok "Hostname=$BOX_NAME FQDN=$BOX_FQDN locale=en_US.UTF-8 tz=UTC"
 
-# ─── 3. Packages ──────────────────────────────────────────────────────────────
-info "Installing packages..."
-export DEBIAN_FRONTEND=noninteractive
-apt-get update -qq
-apt-get install -y -qq nginx postgresql postgresql-contrib curl ca-certificates openssh-server
-ok "Packages installed"
-
 # ─── 4. Users ─────────────────────────────────────────────────────────────────
-# 'windmill' is the service account the vulnerable app runs as. It is deliberately
-# unprivileged and has no shell: compromising the app must not hand out a shell
-# directly, only arbitrary file READ via the CVE.
+# 'windmill' runs the vulnerable app: unprivileged, no shell. Compromising the app
+# yields arbitrary file READ as this account, nothing more.
 info "Creating users..."
-if ! id windmill &>/dev/null; then
+if ! id "$WM_USER" &>/dev/null; then
     useradd --system --create-home --home-dir "$WM_HOME" \
-            --shell /usr/sbin/nologin --comment "Windmill service account" windmill
+            --shell /usr/sbin/nologin --comment "Windmill service account" "$WM_USER"
 fi
 chmod 750 "$WM_HOME"
 
 if ! id "$DEV_USER" &>/dev/null; then
     useradd --create-home --shell /bin/bash --comment "Developer" "$DEV_USER"
 fi
-# Strong random password: the account is key-only, and the password must never be
-# guessable or crackable. It is recorded for HTB staff, not discoverable in-game.
-DEV_PASS="$(tr -dc 'A-Za-z0-9' </dev/urandom | head -c 24)"
-ROOT_PASS="$(tr -dc 'A-Za-z0-9' </dev/urandom | head -c 24)"
+DEV_PASS="$(passphrase)"
+ROOT_PASS="$(passphrase)"
 echo "${DEV_USER}:${DEV_PASS}" | chpasswd
 echo "root:${ROOT_PASS}" | chpasswd
 
-# Explicitly ensure the developer holds NO privileged group membership. This is the
-# single most common source of an unintended root path.
-for G in sudo admin adm lxd docker plugdev staff; do
+for G in sudo admin adm lxd docker plugdev staff disk shadow; do
     gpasswd -d "$DEV_USER" "$G" &>/dev/null || true
 done
-ok "Users created (developer, windmill)"
+ok "Users created ($DEV_USER, $WM_USER)"
 
-# Shared workspace the seeded backup job archives. It exists so the scheduled job
-# actually succeeds — a nightly job that errors forever is an unrealistic artifact.
-# Contents are benign: no credentials, no hints, nothing on the attack path.
+# Shared workspace archived by the seeded backup job. Benign content only.
 install -d -o "$DEV_USER" -g "$DEV_USER" -m 755 /srv/workspace
 cat > /srv/workspace/README.md << 'EOF'
 # Shared automation workspace
@@ -111,12 +111,8 @@ EOF
 chown "$DEV_USER:$DEV_USER" /srv/workspace/README.md
 
 # ─── 5. SSH key for developer ─────────────────────────────────────────────────
-# INTENTIONAL MISCONFIGURATION (the only one on the box):
-# id_rsa is mode 644 and the home is 755, so the unprivileged 'windmill' service
-# account can read it. This is what turns the arbitrary-read CVE into a foothold.
-# Rationale is documented in design/BLUEPRINT.md; NO in-game hint file is planted,
-# because reading ~/.ssh/id_rsa after an arbitrary-read primitive is standard practice
-# and needs no hand-holding.
+# INTENTIONAL MISCONFIGURATION (the only one on the box): home 755, .ssh 755,
+# id_rsa 644 — readable by the 'windmill' account through the file-read CVE.
 info "Generating developer SSH key..."
 DEV_HOME="/home/$DEV_USER"
 SSH_DIR="$DEV_HOME/.ssh"
@@ -131,8 +127,6 @@ chmod 644 "$SSH_DIR/id_rsa" "$SSH_DIR/id_rsa.pub" "$SSH_DIR/authorized_keys"
 ok "SSH key generated (id_rsa 644 — the intended misconfiguration)"
 
 # ─── 6. Flags ─────────────────────────────────────────────────────────────────
-# HTB requires MD5-format flags: exactly 32 lowercase hex characters, no wrapper.
-# Generated once and cached so reprovisioning never rotates them.
 info "Placing flags..."
 FLAG_CACHE=/root/.windfall-flags
 if [[ -f "$FLAG_CACHE" ]]; then
@@ -145,50 +139,53 @@ else
     printf 'USER_FLAG=%s\nROOT_FLAG=%s\n' "$USER_FLAG" "$ROOT_FLAG" > "$FLAG_CACHE"
     chmod 600 "$FLAG_CACHE"
 fi
-
-# Exact ownership/permissions mandated by HTB.
 echo "$USER_FLAG" > "$DEV_HOME/user.txt"
 chown "root:$DEV_USER" "$DEV_HOME/user.txt"
-chmod 644 "$DEV_HOME/user.txt"
-
+chmod "$USER_FLAG_MODE" "$DEV_HOME/user.txt"
 echo "$ROOT_FLAG" > /root/root.txt
 chown root:root /root/root.txt
-chmod 640 /root/root.txt
-ok "Flags placed (MD5 format, HTB ownership/permissions)"
+chmod "$ROOT_FLAG_MODE" /root/root.txt
+ok "Flags placed (user.txt root:$DEV_USER $USER_FLAG_MODE, root.txt root:root $ROOT_FLAG_MODE)"
 
 # ─── 7. PostgreSQL ────────────────────────────────────────────────────────────
-# Loopback only. Not part of the attack path; it exists because Windmill requires it.
 info "Configuring PostgreSQL..."
-DB_PASS="$(tr -dc 'A-Za-z0-9' </dev/urandom | head -c 32)"
+DB_PASS="$(tr -dc 'A-Za-z0-9' </dev/urandom | head -c 32 || true)"
 systemctl enable --now postgresql
 sudo -u postgres psql -tAc "SELECT 1 FROM pg_roles WHERE rolname='$DB_USER'" | grep -q 1 \
     || sudo -u postgres psql -qc "CREATE ROLE $DB_USER LOGIN PASSWORD '$DB_PASS';"
-sudo -u postgres psql -qc "ALTER ROLE $DB_USER PASSWORD '$DB_PASS';"
+sudo -u postgres psql -qc "ALTER ROLE $DB_USER NOSUPERUSER NOCREATEROLE PASSWORD '$DB_PASS';"
 sudo -u postgres psql -tAc "SELECT 1 FROM pg_database WHERE datname='$DB_NAME'" | grep -q 1 \
     || sudo -u postgres createdb -O "$DB_USER" "$DB_NAME"
-
 PGCONF="$(sudo -u postgres psql -tAc 'SHOW config_file')"
 sed -i "s/^#\?listen_addresses.*/listen_addresses = 'localhost'/" "$PGCONF"
 systemctl restart postgresql
-ok "PostgreSQL ready (listening on localhost only)"
+# The public exploit for the foothold CVE tries to read Windmill secrets out of
+# PostgreSQL's data files. They must stay unreadable to the 'windmill' account.
+PGDATA="$(sudo -u postgres psql -tAc 'SHOW data_directory')"
+[[ "$(stat -c '%U %a' "$PGDATA")" == "postgres 700" ]] || fail "$PGDATA is not postgres 700"
+ok "PostgreSQL ready (localhost only, data dir 700)"
 
 # ─── 8. Windmill (native, no Docker) ──────────────────────────────────────────
-# Installed as a plain binary under systemd rather than in a container. A container
-# would require bind-mounting /etc/passwd and /home into it for the CVE to reach
-# anything interesting, which is a contrived artifact a reviewer would flag.
 info "Installing Windmill v${WM_VERSION}..."
 WM_BIN=/usr/local/bin/windmill
+WM_URL="https://github.com/windmill-labs/windmill/releases/download/v${WM_VERSION}/${WM_ASSET}"
 if [[ ! -x "$WM_BIN" ]]; then
-    curl -fsSL -o "$WM_BIN" \
-        "https://github.com/windmill-labs/windmill/releases/download/v${WM_VERSION}/windmill-amd64" \
-        || fail "Could not download Windmill v${WM_VERSION} binary — check the release asset name"
+    curl -fsSL -o "$WM_BIN.part" "$WM_URL" \
+        || fail "Could not download $WM_URL — check WM_ASSET in build/config.env against the release page"
+    mv "$WM_BIN.part" "$WM_BIN"
     chmod 755 "$WM_BIN"
 fi
-install -d -o windmill -g windmill -m 750 "$WM_HOME/logs" "$WM_HOME/cache"
+GOT_SHA="$(sha256sum "$WM_BIN" | awk '{print $1}')"
+if [[ -n "$WM_SHA256" ]]; then
+    [[ "$GOT_SHA" == "$WM_SHA256" ]] || fail "Windmill binary hash mismatch: $GOT_SHA"
+    ok "Windmill binary matches pinned SHA-256"
+else
+    warn "Windmill binary SHA-256 is $GOT_SHA — pin it as WM_SHA256 in build/config.env"
+fi
+install -d -o "$WM_USER" -g "$WM_USER" -m 750 "$WM_HOME/logs" "$WM_HOME/cache"
 
-# Runtime config. Note there is deliberately NO SUPERADMIN_SECRET here: a token in
-# the environment would be recoverable via /proc/self/environ using the same CVE and
-# would open a second, unintended route to the same foothold.
+# Deliberately NO SUPERADMIN_SECRET: it would be recoverable through the same CVE
+# (/proc/self/environ) and open a second, unintended route to authenticated RCE.
 cat > /etc/windmill.env << EOF
 DATABASE_URL=postgres://${DB_USER}:${DB_PASS}@127.0.0.1:5432/${DB_NAME}?sslmode=disable
 MODE=standalone
@@ -199,17 +196,19 @@ BASE_INTERNAL_URL=http://127.0.0.1:${WM_PORT}
 RUST_LOG=info
 DISABLE_NSJAIL=true
 EOF
-chown root:windmill /etc/windmill.env
+chown "root:$WM_USER" /etc/windmill.env
 chmod 640 /etc/windmill.env
 
 install -m 644 "$SCRIPT_DIR/systemd/windmill.service" /etc/systemd/system/windmill.service
 systemctl daemon-reload
 systemctl enable --now windmill.service
-ok "Windmill v${WM_VERSION} running as 'windmill' on 127.0.0.1:${WM_PORT}"
+ok "Windmill v${WM_VERSION} running as '$WM_USER' on 127.0.0.1:${WM_PORT}"
 
 # ─── 9. Nginx ─────────────────────────────────────────────────────────────────
 info "Configuring nginx..."
-install -m 644 "$SCRIPT_DIR/nginx/windfall.conf" /etc/nginx/sites-available/windfall.conf
+sed "s/__BOX_FQDN__/${BOX_FQDN}/g; s/__WM_PORT__/${WM_PORT}/g" \
+    "$SCRIPT_DIR/nginx/windfall.conf" > /etc/nginx/sites-available/windfall.conf
+chmod 644 /etc/nginx/sites-available/windfall.conf
 ln -sf /etc/nginx/sites-available/windfall.conf /etc/nginx/sites-enabled/windfall.conf
 rm -f /etc/nginx/sites-enabled/default
 nginx -t || fail "nginx config invalid"
@@ -217,20 +216,36 @@ systemctl enable --now nginx
 systemctl reload nginx
 ok "nginx serving $BOX_FQDN on :80"
 
-# ─── 10. Record credentials for the HTB submission form ───────────────────────
+# ─── 10. Shared-instance self-heal (cleanup automation) ───────────────────────
+if [[ "$ENABLE_PAGECACHE_HEAL" == "1" ]]; then
+    info "Installing page-cache self-heal timer..."
+    install -d -m 700 /root/cleanup
+    install -m 700 "$SCRIPT_DIR/cleanup/pagecache-heal.py" /root/cleanup/pagecache-heal.py
+    install -m 600 "$SCRIPT_DIR/lib/suid-allowlist.txt" /root/cleanup/targets.txt
+    echo /etc/passwd >> /root/cleanup/targets.txt
+    echo /etc/group  >> /root/cleanup/targets.txt
+    install -m 644 "$SCRIPT_DIR/systemd/pagecache-heal.service" /etc/systemd/system/
+    install -m 644 "$SCRIPT_DIR/systemd/pagecache-heal.timer"   /etc/systemd/system/
+    systemctl daemon-reload
+    systemctl enable --now pagecache-heal.timer
+    ok "pagecache-heal.timer active (every 60 s, root-only)"
+fi
+
+# ─── 11. Record credentials for the HTB submission form ───────────────────────
 CREDS=/root/.windfall-credentials
 cat > "$CREDS" << EOF
 # Windfall — credentials for the HTB submission form and writeup "Info for HTB"
-# DELETE THIS FILE before exporting the final image (03-harden.sh does this).
+# DELETED from the image by 04-finalize.sh. Copy it off the VM.
 root         : ${ROOT_PASS}
-${DEV_USER}  : ${DEV_PASS}
-postgres db  : ${DB_USER} / ${DB_PASS}  (localhost only, not in the attack path)
+${DEV_USER}  : ${DEV_PASS}   (SSH is key-only; console login only)
+postgres db  : ${DB_USER} / ${DB_PASS}  (localhost only, not on the attack path)
 user.txt     : ${USER_FLAG}
 root.txt     : ${ROOT_FLAG}
+windmill sha : ${GOT_SHA}
 EOF
 chmod 600 "$CREDS"
 
 echo ""
 ok "Stage 1 complete."
 warn "Credentials written to $CREDS — copy them off the VM now."
-echo "  Next: bash 02-seed-windmill.sh   then   bash 03-harden.sh"
+echo "  Next: sudo make seed"

@@ -1,46 +1,59 @@
 # Windfall — build orchestration
 #
-# These targets run ON THE BUILD VM (Ubuntu 24.04), as root. They are not shipped
-# inside the exported image; 03-harden.sh removes any copy it finds.
+# Targets marked [VM] run ON THE BUILD VM (Ubuntu 24.04), as root.
+# 'lint' and 'test-local' run anywhere with bash, shellcheck, nginx and python3.
 
 SHELL := /bin/bash
 .DEFAULT_GOAL := help
 
-.PHONY: help provision seed harden verify all status logs
+.PHONY: help kernel provision seed harden verify finalize status logs lint test-local
 
 help: ## Show this help
-	@grep -E '^[a-zA-Z_-]+:.*?## .*$$' $(MAKEFILE_LIST) | sort | \
+	@grep -E '^[a-zA-Z_-]+:.*?## .*$$' $(MAKEFILE_LIST) | \
 		awk 'BEGIN {FS = ":.*?## "}; {printf "  \033[36m%-12s\033[0m %s\n", $$1, $$2}'
 	@echo ""
-	@echo "  Order: provision -> seed -> (test the full path by hand) -> harden -> verify"
+	@echo "  Order: kernel -> reboot -> kernel -> provision -> seed -> (solve by hand)"
+	@echo "         -> harden -> reboot -> verify -> finalize"
 
 define need_root
 @[[ $$EUID -eq 0 ]] || { echo "Run with sudo: sudo make $@"; exit 1; }
 endef
 
-provision: ## Stage 1 — services, users, flags
+kernel: ## [VM] Stage 0 — install/pin the target kernel (run twice, reboot between)
+	$(need_root)
+	bash build/00-kernel.sh
+
+provision: ## [VM] Stage 1 — packages, users, flags, services
 	$(need_root)
 	bash build/01-provision.sh
 
-seed: ## Stage 2 — realistic Windmill workspace content
+seed: ## [VM] Stage 2 — Windmill workspace content; retires the default admin
 	$(need_root)
 	bash build/02-seed-windmill.sh
 
-harden: ## Stage 3 — close unintended paths, clean the image (DESTRUCTIVE, run last)
+harden: ## [VM] Stage 3 — close unintended paths (reboot afterwards)
 	$(need_root)
-	@echo "This deletes the credential caches and build artefacts from this VM."
-	@echo "Copy /root/.windfall-credentials off the box FIRST."
-	@read -p "Continue? [y/N] " a; [[ "$$a" == y ]] || exit 1
 	bash build/03-harden.sh
 
-verify: ## Run the pre-submission verification suite
+verify: ## [VM] Pre-submission verification suite (after the post-harden reboot)
 	$(need_root)
 	bash build/verify.sh
 
-all: provision seed ## Provision and seed (harden is deliberately not included)
+finalize: ## [VM] Wipe credentials, logs and this repo; power off (LAST step)
+	$(need_root)
+	bash build/04-finalize.sh
 
-status: ## Show service state
-	systemctl --no-pager status nginx windmill postgresql | grep -E 'Loaded|Active|●'
+status: ## [VM] Show service state
+	systemctl --no-pager status nginx windmill postgresql ssh | grep -E 'Loaded|Active|●'
 
-logs: ## Tail the Windmill journal
+logs: ## [VM] Tail the Windmill journal
 	journalctl -u windmill -f
+
+lint: ## Static checks: bash -n + shellcheck on every script
+	@for f in build/*.sh build/lib/*.sh tests/*.sh; do bash -n "$$f" || exit 1; done
+	shellcheck -x -S warning build/*.sh build/lib/common.sh tests/*.sh
+	python3 -m py_compile build/cleanup/pagecache-heal.py
+	@echo "lint OK"
+
+test-local: ## Off-VM tests: nginx proxy behaviour + seed flow against a mock API
+	bash tests/run-local-tests.sh

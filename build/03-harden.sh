@@ -1,157 +1,136 @@
 #!/usr/bin/env bash
-# Windfall — Stage 3: harden, close unintended paths, and clean the image
+# Windfall — Stage 3: harden and close unintended paths
 #
-# Run LAST, immediately before exporting the VM. This is destructive: it removes the
-# build tooling and the credential caches from the image.
+# Run after you have solved the box by hand. Some changes (NIC naming, ifupdown)
+# take effect on the next boot, so the order is:
+#     make harden  ->  reboot  ->  make verify  ->  make finalize (cleans + powers off)
+#
+# This stage does NOT delete the build repository or the credential caches any more:
+# the original did, which made the documented "make verify" step impossible.
+# 04-finalize.sh does that as the very last action.
 
 set -euo pipefail
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+# shellcheck source=lib/common.sh
+. "$SCRIPT_DIR/lib/common.sh"
 
-RED='\033[0;31m'; GREEN='\033[0;32m'; YELLOW='\033[1;33m'; CYAN='\033[0;36m'; NC='\033[0m'
-info() { echo -e "${CYAN}[*]${NC} $1"; }
-ok()   { echo -e "${GREEN}[+]${NC} $1"; }
-warn() { echo -e "${YELLOW}[!]${NC} $1"; }
-fail() { echo -e "${RED}[-]${NC} $1"; exit 1; }
+# ─── 1. Kernel / kmod hold and the intended root step ─────────────────────────
+info "Re-asserting kernel and kmod holds..."
+# shellcheck disable=SC2046
+apt-mark hold $(kernel_hold_list) >/dev/null
+systemctl disable --now unattended-upgrades.service apt-daily.timer apt-daily-upgrade.timer &>/dev/null || true
+apt-get purge -y -qq unattended-upgrades &>/dev/null || true
+rm -f /etc/modprobe.d/disable-algif_aead.conf /etc/modprobe.d/manual-disable-algif_aead.conf
+algif_aead_blocked && fail "algif_aead is blocked by: $(modprobe -c | grep algif_aead)"
+ok "Kernel $(uname -r) and kmod held; algif_aead loadable"
 
-[[ $EUID -eq 0 ]] || fail "Run as root"
-
-DEV_USER="developer"
-KERNEL="$(uname -r)"
-
-# ─── 1. Keep the kernel in the Copy Fail window ───────────────────────────────
-# CVE-2026-31431 is fixed on Noble at 6.8.0-117.117. Unattended upgrades would
-# silently remove the intended root step, so both the kernel and the auto-updater
-# are held. HTB permits an outdated component when an exploit requires it; this is
-# declared explicitly in the submission notes.
-info "Pinning the kernel at $KERNEL..."
-apt-mark hold "linux-image-$KERNEL" "linux-modules-$KERNEL" "linux-modules-extra-$KERNEL" \
-              linux-image-generic linux-headers-generic linux-generic &>/dev/null || true
-systemctl disable --now unattended-upgrades.service &>/dev/null || true
-systemctl disable --now apt-daily.timer apt-daily-upgrade.timer &>/dev/null || true
-ok "Kernel held; unattended upgrades disabled"
-
-# The Ubuntu mitigation for Copy Fail is a modprobe blacklist. Ensure it is absent
-# and that the module is loadable by an unprivileged user through AF_ALG.
-rm -f /etc/modprobe.d/manual-disable-algif_aead.conf \
-      /etc/modprobe.d/disable-algif_aead.conf \
-      /etc/modprobe.d/blacklist-algif-aead.conf
-modprobe algif_aead 2>/dev/null || true
-ok "algif_aead available"
+info "Checking that nothing except the held packages is out of date..."
+apt-get update -qq
+PENDING="$(apt-get -s dist-upgrade | awk '/^Inst /{print $2}')"
+[[ -z "$PENDING" ]] || fail "Packages still upgradable (box must be fully updated): $PENDING"
+ok "No pending upgrades outside the holds"
 
 # ─── 2. Remove unintended privilege paths ─────────────────────────────────────
 info "Closing unintended paths..."
-
-# No sudoers entry of any kind for the developer. The previous build shipped a
-# self-contradicting rule; the correct answer for this box is simply no rule.
 rm -f /etc/sudoers.d/windfall
 for G in sudo admin adm lxd docker plugdev staff disk shadow; do
     gpasswd -d "$DEV_USER" "$G" &>/dev/null || true
 done
-[[ -z "$(id -nG "$DEV_USER" | tr ' ' '\n' | grep -Ex 'sudo|admin|lxd|docker|disk|shadow')" ]] \
+[[ -z "$(id -nG "$DEV_USER" | tr ' ' '\n' | grep -Ex 'sudo|admin|adm|lxd|docker|disk|shadow' || true)" ]] \
     || fail "$DEV_USER still holds a privileged group"
 
-# Nothing on this box needs a capability or a non-distro SUID binary.
-info "  SUID binaries not shipped with Ubuntu 24.04 base:"
-comm -13 \
-  <(printf '%s\n' /usr/bin/su /usr/bin/mount /usr/bin/umount /usr/bin/sudo /usr/bin/passwd \
-      /usr/bin/chsh /usr/bin/chfn /usr/bin/newgrp /usr/bin/gpasswd /usr/bin/fusermount3 \
-      /usr/bin/pkexec /usr/lib/dbus-1.0/dbus-daemon-launch-helper \
-      /usr/lib/openssh/ssh-keysign /usr/libexec/polkit-agent-helper-1 | sort) \
-  <(find / -xdev -perm -4000 -type f 2>/dev/null | sort) | sed 's/^/    /'
+# snapd: setuid/capability helper, background network refreshes, ~100 MB of RAM,
+# nothing on this box uses it.
+if dpkg -s snapd &>/dev/null; then
+    apt-get purge -y -qq snapd && rm -rf /snap /var/snap /var/lib/snapd /root/snap /home/*/snap
+    ok "snapd removed"
+fi
 
-info "  File capabilities present:"
-getcap -r / 2>/dev/null | sed 's/^/    /'
+UNEXPECTED="$(comm -13 <(grep -v '^#' "$SCRIPT_DIR/lib/suid-allowlist.txt" | sort) \
+                       <(find / -xdev -perm -4000 -type f 2>/dev/null | sort))"
+[[ -z "$UNEXPECTED" ]] || fail "SUID files not in the allowlist:\n$UNEXPECTED"
+CAPS="$(getcap -r / 2>/dev/null | grep -v '^/usr/bin/ping ' || true)"
+[[ -z "$CAPS" ]] || warn "File capabilities present (review):\n$CAPS"
 
-# Windmill executes user-supplied job code by design. Confirm it can never do so as
-# anyone but the unprivileged service account.
-[[ "$(systemctl show windmill.service -p User --value)" == "windmill" ]] \
-    || fail "windmill.service is not running as the windmill user"
+[[ "$(systemctl show windmill.service -p User --value)" == "$WM_USER" ]] \
+    || fail "windmill.service is not running as $WM_USER"
 grep -q '^NoNewPrivileges=true' /etc/systemd/system/windmill.service \
     || fail "windmill.service is missing NoNewPrivileges"
 ok "Unintended paths closed"
 
 # ─── 3. SSH ───────────────────────────────────────────────────────────────────
+# sshd uses the FIRST value it reads for each keyword, and drop-ins are read in
+# lexical order. The original 99-windfall.conf lost to 50-cloud-init.conf
+# (PasswordAuthentication yes on cloud/installer images). 00- wins.
 info "Configuring SSH..."
-cat > /etc/ssh/sshd_config.d/99-windfall.conf << 'EOF'
+rm -f /etc/ssh/sshd_config.d/99-windfall.conf /etc/ssh/sshd_config.d/50-cloud-init.conf
+cat > /etc/ssh/sshd_config.d/00-windfall.conf << 'EOF'
 PasswordAuthentication no
+KbdInteractiveAuthentication no
 PermitRootLogin no
 PubkeyAuthentication yes
-KbdInteractiveAuthentication no
 EOF
-# Ubuntu 24.04 ships rsa-sha2 signatures enabled by default, so the 3072-bit RSA key
-# authenticates without the player needing legacy algorithm flags.
 sshd -t || fail "sshd config invalid"
+EFFECTIVE="$(sshd -T 2>/dev/null)"
+grep -qx 'passwordauthentication no' <<< "$EFFECTIVE" || fail "sshd still allows passwords"
+grep -qx 'permitrootlogin no'        <<< "$EFFECTIVE" || fail "sshd still allows root login"
 systemctl restart ssh
-ok "SSH is key-only, no root login"
+ok "SSH is key-only, no root login (checked with sshd -T)"
 
-# ─── 4. Network ───────────────────────────────────────────────────────────────
-# HTB asks for /etc/network/interfaces with netplan removed. Only 22 and 80 are
-# reachable; Windmill (8000) and PostgreSQL (5432) are bound to loopback by
-# configuration rather than by firewall rules, so there are NO custom firewall
-# rules to declare and no firewall state that can drift.
-info "Switching to /etc/network/interfaces..."
-IFACE="$(ip -o -4 route show default | awk '{print $5; exit}')"
-[[ -n "$IFACE" ]] || fail "Could not determine the default interface"
-apt-get install -y -qq ifupdown
-cat > /etc/network/interfaces << EOF
+# ─── 4. cloud-init ────────────────────────────────────────────────────────────
+# On first boot in HTB's hypervisor cloud-init sees a new instance-id and can
+# regenerate host keys, rewrite networking and reset the hostname.
+if dpkg -s cloud-init &>/dev/null; then
+    touch /etc/cloud/cloud-init.disabled
+    apt-get purge -y -qq cloud-init && rm -rf /etc/cloud /var/lib/cloud
+    ok "cloud-init removed"
+fi
+
+# ─── 5. Network: ifupdown on eth0 ─────────────────────────────────────────────
+# The NIC name on the build hypervisor (ens33, enp0s3, ...) will not match HTB's.
+# Classic naming makes the first NIC eth0 everywhere, so the interfaces file below
+# can never point at a non-existent device after import.
+info "Switching to /etc/network/interfaces on eth0..."
+if ! grep -q 'net.ifnames=0' /etc/default/grub; then
+    sed -i 's/^GRUB_CMDLINE_LINUX="\(.*\)"/GRUB_CMDLINE_LINUX="\1 net.ifnames=0 biosdevname=0"/' /etc/default/grub
+    sed -i 's/GRUB_CMDLINE_LINUX=" /GRUB_CMDLINE_LINUX="/' /etc/default/grub
+    update-grub 2>&1 | tail -1
+fi
+cat > /etc/network/interfaces << 'EOF'
 auto lo
 iface lo inet loopback
 
-auto $IFACE
-iface $IFACE inet dhcp
+allow-hotplug eth0
+iface eth0 inet dhcp
 EOF
+# Purging netplan.io can take metapackages (ubuntu-minimal/ubuntu-server) with it;
+# mark everything manual first so 'autoremove' cannot cascade into real packages.
+# shellcheck disable=SC2046
+apt-mark manual $(apt-mark showauto) >/dev/null 2>&1 || true
 apt-get purge -y -qq netplan.io &>/dev/null || true
 rm -rf /etc/netplan
-systemctl disable --now systemd-networkd.service systemd-networkd.socket &>/dev/null || true
-systemctl enable networking.service &>/dev/null || true
-ok "Networking on ifupdown via $IFACE; netplan removed"
+systemctl disable systemd-networkd.service systemd-networkd.socket systemd-networkd-wait-online.service &>/dev/null || true
+systemctl enable networking.service &>/dev/null
+ok "ifupdown on eth0 configured (effective after reboot); netplan removed"
 
-info "Verifying nothing but 22/80 is externally bound..."
-ss -tlnH | awk '{print $4}' | grep -Ev '^(127\.0\.0\.1|\[::1\]|127\.0\.0\.53)' | sed 's/^/    /'
-warn "  The list above must contain only :22 and :80"
-
-# ─── 5. Shell history ─────────────────────────────────────────────────────────
-# HTB requires history files redirected to /dev/null and owned by root.
+# ─── 6. Shell history ─────────────────────────────────────────────────────────
 info "Neutralising shell history..."
 for H in /root /home/*; do
     [[ -d "$H" ]] || continue
-    for F in .bash_history .zsh_history .python_history .psql_history .mysql_history .lesshst; do
+    for F in .bash_history .zsh_history .python_history .psql_history .mysql_history \
+             .lesshst .viminfo .sqlite_history .wget-hsts; do
         rm -f "$H/$F"
         ln -sf /dev/null "$H/$F"
         chown -h root:root "$H/$F"
     done
 done
-# Also stop the shell from trying to write one in the first place.
 printf 'unset HISTFILE\nexport HISTFILESIZE=0\nexport HISTSIZE=0\n' > /etc/profile.d/00-nohistory.sh
 chmod 644 /etc/profile.d/00-nohistory.sh
 ok "History files symlinked to /dev/null and root-owned"
 
-# ─── 6. Remove build artefacts and secrets from the image ─────────────────────
-info "Removing build artefacts..."
-rm -f /root/.windfall-credentials /root/.windfall-wm-admin /root/.windfall-flags
-rm -rf /root/windfall /root/build /home/*/windfall
-rm -f /home/"$DEV_USER"/notes.txt          # no planted TODO/hint files
-rm -rf /root/.ssh/known_hosts /home/*/.ssh/known_hosts
-find / -xdev -name '*.orig' -o -name '*.rej' -o -name '*.bak.windfall' 2>/dev/null | sed 's/^/    stale: /'
-ok "Build artefacts removed"
+rm -f "/home/$DEV_USER/notes.txt"   # no planted TODO/hint files
 
-info "Cleaning logs and caches..."
-apt-get autoremove -y -qq; apt-get clean
-journalctl --rotate &>/dev/null || true
-journalctl --vacuum-time=1s &>/dev/null || true
-find /var/log -type f -name '*.gz' -delete
-find /var/log -type f -name '*.[0-9]' -delete
-: > /var/log/wtmp; : > /var/log/btmp; : > /var/log/lastlog
-: > /var/log/auth.log 2>/dev/null || true
-: > /var/log/nginx/access.log; : > /var/log/nginx/error.log
-rm -rf /var/lib/apt/lists/*
-ok "Logs and caches cleaned"
-
-# ─── 7. Final state ───────────────────────────────────────────────────────────
-info "Restarting services for a clean boot state..."
 systemctl restart postgresql windmill nginx
-sleep 5
-
 echo ""
 ok "Stage 3 complete."
-warn "Run build/verify.sh now, then power off and export the VM."
-warn "Do NOT log in again after export — that would repopulate history and logs."
+warn "Reboot now (network naming changes), then: sudo make verify"
