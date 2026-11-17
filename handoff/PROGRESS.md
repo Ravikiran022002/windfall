@@ -30,7 +30,7 @@
 | T1.3 | Baseline lint + test-local 17/17 | M | T1.2 | DONE | `evidence/host-T1.3-lint.log`, `evidence/host-T1.3-test-local.log` → lint OK, 17/0. **C1 PASS** |
 | T2.1 | Windmill asset confirmed, SHA-256 pinned | M | T1.3 | DONE | `evidence/host-T2.1-windmill-asset.log` → HTTP 200, 542 MiB x86-64 ELF, `WM_SHA256` pinned to `fa993d89…05115`; regression `evidence/host-T2.1-regression-after-sha-pin.log` 17/0 |
 | T2.2 | Kernel 6.8.0-111 available | M | T1.3 | DONE | `evidence/host-T2.2-kernel-availability.log` → image+modules Candidate `6.8.0-111.111` in noble-updates; `6.8.0-117` (the fix) confirmed present; GA `kmod 31+20240202-2ubuntu7` still in noble/main (hold is satisfiable) |
-| T2.3 | ISO downloaded + checksum OK | M | — | DOING | `ubuntu-24.04.5-live-server-amd64.iso` downloading to `~/Downloads`; expect sha256 `97f3d7ff…e0fd8` from releases.ubuntu.com/24.04/SHA256SUMS |
+| T2.3 | ISO downloaded + checksum OK | M | — | DONE | `evidence/host-T2.3-ubuntu-iso.log` → `ubuntu-24.04.5-live-server-amd64.iso`, 4080486400 B, `sha256sum -c` = **OK** (`97f3d7ff…e0fd8`). At `~/Downloads/`, off-repo. Resumed once after a transient reset (I-02) |
 | T3.1 | VM created (tools/vbox-create.sh) | M | T2.* | TODO | |
 | T3.2 | Ubuntu installed, SSH 2222 works | H | T3.1 | TODO | |
 | T3.3 | Snapshot `base` | M | T3.2 | TODO | |
@@ -78,3 +78,5 @@ Append one row per test run. Never edit old rows.
 | ID | Found in | Symptom | Root cause | Fix (commit) | Verification | Status |
 |---|---|---|---|---|---|---|
 | I-01 | design review, session 2 | Installer admin account (sudo) would ship on image | No build step removed it | finalize removes UID≥1000 except developer; verify checks (e5d4f2c) | lint only; **VM test pending (T6.4)** | OPEN-untested |
+| I-02 | T2.3, session 3 | ISO download aborted at 1769/3891 MiB, `curl: (56) Recv failure: Connection reset by peer`; sha256 then mismatched | Incomplete file (1855897600 of 4080486400 B) from a transient host-network reset — not a corrupt mirror or a repo defect | none needed (environmental); re-fetched with `curl -C - --retry 10 --retry-all-errors` | Final size == Content-Length and `sha256sum -c` = OK (`host-T2.3-ubuntu-iso.log`) | CLOSED |
+| I-03 | T1.1, session 3 | `VBoxManage` absent; `virtualbox*` has no candidate in Parrot 7.4 repos | VirtualBox is not packaged in Parrot's archive | Not a repo defect. Oracle publishes `virtualbox-7.2` (7.2.22-175245~Debian~trixie) for Debian 13 trixie, which Parrot 7.4 (Debian 13.6) matches; install commands handed to the owner (needs sudo) | pending owner action | OPEN-blocked(owner) |
