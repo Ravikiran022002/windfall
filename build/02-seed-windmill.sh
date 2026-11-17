@@ -1,31 +1,63 @@
 #!/usr/bin/env bash
-# Windfall — Stage 2: seed the Windmill instance with realistic workspace content
-#
-# HTB requires realistic web applications with no placeholder text. A bare Windmill
-# install with an empty workspace reads as a lab prop, so this creates the workspace
-# and jobs a small ops team would plausibly have.
+# Windfall — Stage 2: seed Windmill with realistic workspace content
 #
 # Design constraints enforced here:
-#   * No credential is ever placed in seeded script bodies. Job scripts reference
-#     Windmill variables/resources by path, the way the product intends.
-#   * The workspace id is 'default' so the vulnerable endpoint path requires no
-#     guessing from the player.
-#   * The admin password is random and is NOT stored anywhere on the box.
+#   * The first-run account admin@windmill.dev / changeme is rotated AND deleted,
+#     and the script refuses to finish while that login still works. (The original
+#     build created a second admin but left changeme in place: authenticated RCE as
+#     'windmill' for anyone who tried the vendor default, and the authenticated
+#     CVE-2026-23696 SQLi on top.)
+#   * No credential is placed in seeded script bodies.
+#   * Workspace id is 'default' so the vulnerable endpoint path needs no guessing.
+#   * Every API call is checked. Nothing is silently ignored.
+#
+# Endpoints, methods and request bodies were checked against the OpenAPI-generated
+# windmill-client@1.603.0 (npm) — see qa/QA-REPORT.md QA-09. They have NOT yet been
+# executed against a live 1.603.0 server. On any failure the script stops and prints
+# the HTTP status and response body.
 
 set -euo pipefail
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+# shellcheck source=lib/common.sh
+. "$SCRIPT_DIR/lib/common.sh"
 
-RED='\033[0;31m'; GREEN='\033[0;32m'; YELLOW='\033[1;33m'; CYAN='\033[0;36m'; NC='\033[0m'
-info() { echo -e "${CYAN}[*]${NC} $1"; }
-ok()   { echo -e "${GREEN}[+]${NC} $1"; }
-warn() { echo -e "${YELLOW}[!]${NC} $1"; }
-fail() { echo -e "${RED}[-]${NC} $1"; exit 1; }
+API="${WM_API_OVERRIDE:-http://127.0.0.1:${WM_PORT}/api}"
+WS="$WM_WORKSPACE"
+DEFAULT_EMAIL="admin@windmill.dev"
+DEFAULT_PASS="changeme"
+ADMIN_CACHE="${WM_ADMIN_CACHE:-/root/.windfall-wm-admin}"   # override only for tests
 
-[[ $EUID -eq 0 ]] || fail "Run as root"
+# api METHOD PATH [JSON] — prints the body; aborts with diagnostics on non-2xx.
+TOKEN=""
+api() {
+    local method="$1" path="$2" data="${3:-}" out code
+    local -a args=(-s -o /dev/stdout -w '\n%{http_code}' -X "$method" "$API$path")
+    [[ -n "$TOKEN" ]] && args+=(-H "Authorization: Bearer $TOKEN")
+    [[ -n "$data" ]]  && args+=(-H 'Content-Type: application/json' -d "$data")
+    out="$(curl "${args[@]}")" || fail "curl failed: $method $path"
+    code="$(tail -n1 <<< "$out")"
+    out="$(sed '$d' <<< "$out")"
+    if [[ ! "$code" =~ ^2 ]]; then
+        echo -e "${RED}[-]${NC} $method $path -> HTTP $code" >&2
+        echo "$out" | head -c 600 >&2; echo >&2
+        return 1
+    fi
+    printf '%s' "$out"
+}
 
-API="http://127.0.0.1:8000/api"
-WS="default"
-ADMIN_EMAIL="admin@windfall.htb"
+login() {  # login EMAIL PASSWORD -> token on stdout, or non-zero
+    local body
+    body="$(jq -nc --arg e "$1" --arg p "$2" '{email:$e,password:$p}')"
+    TOKEN="" api POST /auth/login "$body" 2>/dev/null | tr -d '"'
+}
 
+login_code() {  # HTTP status of a login attempt
+    curl -s -o /dev/null -w '%{http_code}' -X POST "$API/auth/login" \
+        -H 'Content-Type: application/json' \
+        -d "$(jq -nc --arg e "$1" --arg p "$2" '{email:$e,password:$p}')"
+}
+
+# ─── Wait for the API ─────────────────────────────────────────────────────────
 info "Waiting for the Windmill API..."
 for i in $(seq 1 60); do
     curl -sf "$API/version" &>/dev/null && break
@@ -34,99 +66,126 @@ for i in $(seq 1 60); do
 done
 VERSION="$(curl -sf "$API/version")"
 ok "Windmill responding: $VERSION"
-grep -q '1\.603\.0' <<< "$VERSION" \
-    || warn "Expected v1.603.0 (CVE-2026-29059 affected). Got: $VERSION"
+grep -q "${WM_VERSION//./\\.}" <<< "$VERSION" || fail "Expected v$WM_VERSION. Got: $VERSION"
 
-# ─── Admin account ────────────────────────────────────────────────────────────
-# Windmill's first-run account is admin@windmill.dev / changeme. Leaving that in
-# place would be an unintended path straight to authenticated code execution, so it
-# is replaced immediately with a random password that is never written to the box.
-info "Rotating the first-run admin account..."
-ADMIN_PASS="$(tr -dc 'A-Za-z0-9' </dev/urandom | head -c 28)"
+# ─── 1. New superadmin ────────────────────────────────────────────────────────
+ADMIN_PASS="$(tr -dc 'A-Za-z0-9' </dev/urandom | head -c 28 || true)"
+if TOKEN="$(login "$DEFAULT_EMAIL" "$DEFAULT_PASS")" && [[ -n "$TOKEN" ]]; then
+    info "First-run login works — creating $WM_ADMIN_EMAIL..."
+    api POST /users/create "$(jq -nc --arg e "$WM_ADMIN_EMAIL" --arg p "$ADMIN_PASS" \
+        '{email:$e,password:$p,super_admin:true,name:"Ops Admin"}')" >/dev/null \
+        || fail "Could not create $WM_ADMIN_EMAIL"
+    DEFAULT_TOKEN="$TOKEN"
+elif [[ -f "$ADMIN_CACHE" ]]; then
+    warn "First-run login already disabled; re-using cached admin password"
+    ADMIN_PASS="$(cat "$ADMIN_CACHE")"
+    DEFAULT_TOKEN=""
+else
+    fail "Neither the first-run login nor a cached admin password works"
+fi
+echo "$ADMIN_PASS" > "$ADMIN_CACHE"
+chmod 600 "$ADMIN_CACHE"
 
-LOGIN="$(curl -sf -X POST "$API/auth/login" -H 'Content-Type: application/json' \
-    -d '{"email":"admin@windmill.dev","password":"changeme"}' || true)"
-[[ -n "$LOGIN" ]] || fail "Could not log in with Windmill first-run credentials — already changed?"
-TOK="$LOGIN"
-AUTH="Authorization: Bearer $TOK"
+TOKEN="$(login "$WM_ADMIN_EMAIL" "$ADMIN_PASS")" || fail "Cannot log in as $WM_ADMIN_EMAIL"
+[[ -n "$TOKEN" ]] || fail "Empty token for $WM_ADMIN_EMAIL"
+ok "Logged in as $WM_ADMIN_EMAIL"
 
-curl -sf -X POST "$API/users/create" -H "$AUTH" -H 'Content-Type: application/json' \
-    -d "{\"email\":\"$ADMIN_EMAIL\",\"password\":\"$ADMIN_PASS\",\"super_admin\":true,\"name\":\"Ops Admin\"}" \
-    >/dev/null 2>&1 || true
+# ─── 2. Workspace ─────────────────────────────────────────────────────────────
+if api GET "/w/$WS/workspaces/get_settings" >/dev/null 2>&1; then
+    ok "Workspace '$WS' already exists"
+else
+    api POST /workspaces/create "$(jq -nc --arg id "$WS" \
+        '{id:$id,name:"Ops Automation",username:"admin"}')" >/dev/null \
+        || fail "Could not create workspace '$WS'"
+    ok "Workspace '$WS' created"
+fi
 
-echo "$ADMIN_PASS" > /root/.windfall-wm-admin
-chmod 600 /root/.windfall-wm-admin
-ok "Admin is $ADMIN_EMAIL (password cached at /root/.windfall-wm-admin for the writeup)"
+# ─── 3. Variables (referenced by jobs, never inlined) ─────────────────────────
+if ! api GET "/w/$WS/variables/get/u/admin/backup_host" >/dev/null 2>&1; then
+    api POST "/w/$WS/variables/create" "$(jq -nc --arg h "backup01.$BOX_FQDN" \
+        '{path:"u/admin/backup_host",value:$h,is_secret:false,
+          description:"Destination host for nightly workspace backups"}')" >/dev/null \
+        || fail "Could not create variable"
+fi
+ok "Variables present"
 
-# ─── Workspace ────────────────────────────────────────────────────────────────
-info "Creating the '$WS' workspace..."
-curl -sf -X POST "$API/workspaces/create" -H "$AUTH" -H 'Content-Type: application/json' \
-    -d "{\"id\":\"$WS\",\"name\":\"Ops Automation\",\"username\":\"admin\"}" >/dev/null 2>&1 || true
-ok "Workspace '$WS' present"
-
-# ─── Variables (referenced by jobs, never inlined) ────────────────────────────
-info "Creating workspace variables..."
-curl -sf -X POST "$API/w/$WS/variables/create" -H "$AUTH" -H 'Content-Type: application/json' \
-    -d '{"path":"u/admin/backup_host","value":"backup01.windfall.htb","is_secret":false,
-         "description":"Destination host for nightly workspace backups"}' >/dev/null 2>&1 || true
-ok "Variables created"
-
-# ─── Jobs ─────────────────────────────────────────────────────────────────────
+# ─── 4. Scripts ───────────────────────────────────────────────────────────────
+# All bash: Windmill resolves Python imports by downloading packages at deploy time,
+# and the box has no outbound network on HTB, so a Python job would sit in a failed
+# dependency state — the kind of broken artifact reviewers notice.
 seed_script() {
-    local path="$1" summary="$2" desc="$3" lang="$4" content="$5"
-    curl -sf -X POST "$API/w/$WS/scripts/create" -H "$AUTH" -H 'Content-Type: application/json' \
-        -d "$(python3 - "$path" "$summary" "$desc" "$lang" "$content" << 'PY'
-import json, sys
-p, s, d, l, c = sys.argv[1:6]
-print(json.dumps({"path": p, "summary": s, "description": d, "content": c,
-                  "language": l, "is_template": False, "kind": "script"}))
-PY
-)" >/dev/null 2>&1 || true
+    local path="$1" summary="$2" desc="$3" content="$4"
+    if api GET "/w/$WS/scripts/exists/p/$path" 2>/dev/null | grep -q true; then
+        info "  $path already present"; return
+    fi
+    api POST "/w/$WS/scripts/create" "$(jq -nc --arg p "$path" --arg s "$summary" \
+        --arg d "$desc" --arg c "$content" \
+        '{path:$p,summary:$s,description:$d,content:$c,language:"bash",
+          is_template:false,kind:"script",schema:{"$schema":"https://json-schema.org/draft/2020-12/schema",type:"object",properties:{},required:[]}}')" \
+        >/dev/null || fail "Could not create $path"
     info "  seeded $path"
 }
 
-seed_script "f/ops/workspace_backup" \
-    "Nightly workspace backup" \
-    "Archives the shared developer workspace and ships it to the backup host." \
-    "bash" \
-    'set -euo pipefail
+seed_script "f/ops/workspace_backup" "Nightly workspace backup" \
+    "Archives the shared developer workspace for pickup by the backup host." \
+'set -euo pipefail
 STAMP=$(date +%Y%m%d)
 tar czf "/tmp/workspace-${STAMP}.tar.gz" -C /srv/workspace .
+# keep a week of archives
+find /tmp -maxdepth 1 -name "workspace-*.tar.gz" -mtime +7 -delete
 echo "archive built: /tmp/workspace-${STAMP}.tar.gz"'
 
-seed_script "f/ops/db_health" \
-    "PostgreSQL health check" \
-    "Reports connection count and database size for the automation database." \
-    "python3" \
-    'import os
-import psycopg2
+seed_script "f/ops/db_health" "PostgreSQL health check" \
+    "Confirms the automation database is accepting connections." \
+'pg_isready -h 127.0.0.1 -p 5432'
 
-def main():
-    # Connection string is injected by the platform, never hardcoded.
-    conn = psycopg2.connect(os.environ["DATABASE_URL"])
-    cur = conn.cursor()
-    cur.execute("SELECT count(*) FROM pg_stat_activity;")
-    connections = cur.fetchone()[0]
-    cur.execute("SELECT pg_database_size(current_database());")
-    size = cur.fetchone()[0]
-    conn.close()
-    return {"connections": connections, "db_size_bytes": size, "status": "healthy"}'
-
-seed_script "f/ops/disk_report" \
-    "Disk usage report" \
+seed_script "f/ops/disk_report" "Disk usage report" \
     "Collects filesystem usage across the automation host." \
-    "bash" \
-    'df -h --output=source,pcent,target -x tmpfs -x devtmpfs'
+'df -h --output=source,pcent,target -x tmpfs -x devtmpfs'
 
-# ─── Schedule ─────────────────────────────────────────────────────────────────
-# One low-frequency schedule only. A busy scheduler on a 2 GB instance is a
-# stability risk and produces log churn for no educational benefit.
-info "Scheduling the nightly backup..."
-curl -sf -X POST "$API/w/$WS/schedules/create" -H "$AUTH" -H 'Content-Type: application/json' \
-    -d '{"path":"f/ops/workspace_backup","schedule":"0 3 * * *","timezone":"UTC",
-         "script_path":"f/ops/workspace_backup","is_flow":false,"enabled":true}' \
-    >/dev/null 2>&1 || true
-ok "Nightly schedule created (03:00 UTC)"
+# ─── 5. Schedule ──────────────────────────────────────────────────────────────
+if ! api GET "/w/$WS/schedules/get/f/ops/workspace_backup" >/dev/null 2>&1; then
+    # The 1.603.0 OpenAPI spec does not state the cron field count. Ask the server:
+    # use the first expression whose preview fires at 03:00 UTC.
+    CRON=""
+    for c in "0 0 3 * * *" "0 3 * * *"; do
+        PREV="$(api POST /schedules/preview "$(jq -nc --arg s "$c" '{schedule:$s,timezone:"UTC"}')" 2>/dev/null || true)"
+        if jq -e '.[0] | test("T03:00:00")' <<< "$PREV" >/dev/null 2>&1; then CRON="$c"; break; fi
+    done
+    [[ -n "$CRON" ]] || fail "Windmill accepted no 03:00 UTC cron form (preview: ${PREV:-none})"
+    api POST "/w/$WS/schedules/create" "$(jq -nc --arg c "$CRON" \
+        '{path:"f/ops/workspace_backup",schedule:$c,timezone:"UTC",
+          script_path:"f/ops/workspace_backup",is_flow:false,args:{},enabled:true}')" \
+        >/dev/null || fail "Could not create schedule"
+    info "  schedule cron: $CRON"
+fi
+ok "Nightly schedule present (03:00 UTC)"
+
+# Run the backup once so the workspace has real job history instead of an empty list.
+api POST "/w/$WS/jobs/run/p/f/ops/workspace_backup" '{}' >/dev/null \
+    && ok "Ran f/ops/workspace_backup once" || warn "Could not trigger a first backup run"
+
+# ─── 6. Retire the first-run account ──────────────────────────────────────────
+info "Retiring $DEFAULT_EMAIL..."
+if [[ -n "${DEFAULT_TOKEN:-}" ]]; then
+    # Rotate first, so the account is useless even if the delete below is refused.
+    TOKEN="$DEFAULT_TOKEN" api POST /users/setpassword \
+        "$(jq -nc --arg p "$(tr -dc 'A-Za-z0-9' </dev/urandom | head -c 32 || true)" '{password:$p}')" \
+        >/dev/null || warn "setpassword refused — relying on delete"
+fi
+api DELETE "/users/delete/$DEFAULT_EMAIL" >/dev/null 2>&1 \
+    && ok "Deleted $DEFAULT_EMAIL" || warn "Delete of $DEFAULT_EMAIL refused (may already be gone)"
+
+CODE="$(login_code "$DEFAULT_EMAIL" "$DEFAULT_PASS")"
+[[ ! "$CODE" =~ ^2 ]] || fail "$DEFAULT_EMAIL / $DEFAULT_PASS STILL logs in (HTTP $CODE). Do not ship."
+ok "Vendor default login rejected (HTTP $CODE)"
+
+# ─── 7. Self-check ────────────────────────────────────────────────────────────
+for p in f/ops/workspace_backup f/ops/db_health f/ops/disk_report; do
+    api GET "/w/$WS/scripts/exists/p/$p" | grep -q true || fail "$p missing after seeding"
+done
+ok "Seed self-check passed"
 
 echo ""
-ok "Stage 2 complete. Next: bash 03-harden.sh"
+ok "Stage 2 complete. Admin password cached at /root/.windfall-wm-admin (removed by finalize)."
+echo "  Next: solve the box end to end yourself, then: sudo make harden"

@@ -15,12 +15,14 @@ ExecStart=/usr/local/bin/windmill
 Restart=always
 RestartSec=5
 
-# Keep the app on loopback and unprivileged. The CVE gives arbitrary READ as this
-# user; these directives make sure it cannot become anything more than that.
+# Unprivileged and boxed in. The CVE gives arbitrary READ as this user; these
+# directives make sure it cannot become anything more than that.
+# ProtectHome is deliberately NOT set: the intended path reads /home/developer.
 NoNewPrivileges=true
 PrivateTmp=true
 ProtectSystem=full
 ProtectKernelTunables=true
+ProtectKernelModules=true
 ProtectControlGroups=true
 RestrictSUIDSGID=true
 LockPersonality=true

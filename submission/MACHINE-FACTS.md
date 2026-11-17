@@ -2,19 +2,11 @@
 
 **This is not your write-up and must not be pasted into one.**
 
-HTB prohibits AI-generated content and write-ups and states that using AI tooling to
-produce them leads to immediate rejection. The line this repository draws:
-
-- **Build configuration** — the scripts under `build/`, the service definitions, and
-  the design reasoning in `design/` — is engineering work on the machine itself.
-- **The write-up** — the narrative, the walkthrough, the screenshots, the prose in
-  every section of `Machine-Writeup-Template.md` — **you must write yourself**, from
-  your own solve of your own box, in your own words.
-
-What follows is a factual index of what the build scripts configure, so that when you
-write the "Info for HTB" section you are describing your machine accurately rather
-than from memory. Read it, verify each line against the running VM, and then write
-the document in your own words.
+HTB prohibits AI-generated content, documentation and write-ups, and states that using
+AI tooling to produce them leads to immediate rejection (see `docs/HTB-REQUIREMENTS.md`
+§8). This sheet is an AI-assisted factual index of what the build configures. Use it
+to check facts against your running VM, then write every section of
+`Machine-Writeup-Template.md` yourself, from your own solve, in your own words.
 
 ---
 
@@ -22,115 +14,80 @@ the document in your own words.
 
 | Field | Value |
 |---|---|
-| Machine name | Windfall |
-| Hostname | `windfall` |
-| Domain | `windfall.htb` |
-| Base OS | Ubuntu 24.04.x LTS Server (minimal) |
-| Kernel | `6.8.0-<ABI>-generic`, ABI **< 117**, held via `apt-mark hold` |
+| Machine name / hostname | `windfall` (see QA-01 before keeping this name) |
+| Domain | `windfall.htb` (IP access → 301 to the domain) |
+| Base OS | Ubuntu 24.04.x LTS Server (minimal), userspace fully upgraded at build |
+| Kernel | `6.8.0-111-generic`, the only installed kernel, `apt-mark hold` |
+| Also held | `kmod`, `libkmod2` at `31+20240202-2ubuntu7` (newer ships an `algif_aead` block) |
 | Resources | 2 GB RAM, 2 vCPU, ≤ 15 GB disk |
 | Locale / TZ | `en_US.UTF-8` / UTC |
+| Network | ifupdown, `eth0` DHCP, classic NIC names; netplan, cloud-init, snapd removed |
 | Export format | VMware Workstation or VirtualBox |
 
 ## Accounts
 
 | Account | Shell | Home | Notes |
 |---|---|---|---|
-| `root` | `/bin/bash` | `/root` | Password set by `01-provision.sh`, 24 random alphanumerics. No SSH login. |
-| `developer` | `/bin/bash` | `/home/developer` | Owns `user.txt`. SSH key-only. In no privileged group. |
+| `root` | `/bin/bash` | `/root` | Passphrase set by `01-provision.sh`. No SSH login. |
+| `developer` | `/bin/bash` | `/home/developer` | Owns `user.txt`. SSH key-only. No sudo, no privileged group. |
 | `windmill` | `/usr/sbin/nologin` | `/home/windmill` | System account running the vulnerable service. |
 
-Passwords and flags are written to `/root/.windfall-credentials` by
-`01-provision.sh` and **deleted from the image** by `03-harden.sh`. Copy them off the
-VM before hardening — you need them for the submission form and the write-up's
-"Access" table.
-
-Windmill's application admin (`admin@windfall.htb`) gets a random password cached at
-`/root/.windfall-wm-admin`, also removed during hardening.
+Passwords and flags: `/root/.windfall-credentials`, written by provision and **deleted
+by `make finalize`**. Copy it off first. Windmill app admin `admin@windfall.htb`
+(random password, `/root/.windfall-wm-admin`, also deleted). The vendor default
+`admin@windmill.dev` is deleted.
 
 ## Flags
 
 | Flag | Path | Owner | Mode |
 |---|---|---|---|
-| user | `/home/developer/user.txt` | `root:developer` | `644` |
+| user | `/home/developer/user.txt` | `root:developer` | `640` (HTB suggests 644 — see QA-08) |
 | root | `/root/root.txt` | `root:root` | `640` |
 
-Both are 32 lowercase hex characters (MD5 format) with no `HTB{}` wrapper. Generated
-once by `01-provision.sh` and cached at `/root/.windfall-flags` so reprovisioning
-cannot rotate them.
+32 lowercase hex characters, generated once and cached so reprovisioning keeps them.
 
 ## Key processes
 
 | Service | Unit | User | Bind | Role |
 |---|---|---|---|---|
-| nginx | `nginx.service` | `www-data` | `0.0.0.0:80` | Only public HTTP listener; reverse proxy for `windfall.htb`. |
-| Windmill | `windmill.service` | `windmill` | `127.0.0.1:8000` | **Intentionally vulnerable version 1.603.0** (CVE-2026-29059). |
-| PostgreSQL | `postgresql.service` | `postgres` | `127.0.0.1:5432` | Windmill's datastore. Not on the attack path. |
-| OpenSSH | `ssh.service` | `root` | `0.0.0.0:22` | Key-only, `PermitRootLogin no`. |
+| nginx | `nginx.service` | `www-data` | `0.0.0.0:80` | Only public HTTP listener; vhost `windfall.htb`, reverse proxy with raw `$request_uri`. |
+| Windmill | `windmill.service` | `windmill` | `127.0.0.1:8000` | **Intentionally vulnerable 1.603.0** (CVE-2026-29059). Stock upstream binary, no source to attach. |
+| PostgreSQL 16 | `postgresql.service` | `postgres` | `127.0.0.1:5432` | Windmill's datastore. Not on the attack path. |
+| OpenSSH | `ssh.service` | `root` | `0.0.0.0:22` | Key-only, `PermitRootLogin no` (drop-in `00-windfall.conf`). |
 
-Windmill is a stock upstream release binary at `/usr/local/bin/windmill` — no custom
-or modified binaries ship on this machine, and there is no source code to attach.
-Its configuration is `/etc/windmill.env` (`640 root:windmill`).
+`windmill.service`: `NoNewPrivileges`, `PrivateTmp`, `ProtectSystem=full`,
+`ProtectKernelModules`, `RestrictSUIDSGID`, `MemoryMax=1200M`, `CPUQuota=150%`.
+Config `/etc/windmill.env` (`640 root:windmill`), no `SUPERADMIN_SECRET`.
 
-`windmill.service` is hardened with `NoNewPrivileges=true`, `ProtectSystem=full`,
-`RestrictSUIDSGID=true`, `MemoryMax=1200M`, `CPUQuota=150%`.
+## Automation (describe both; attach the sources)
 
-## Automation
+1. **Windmill schedule** `f/ops/workspace_backup`, 03:00 UTC daily, runs as `windmill`:
+   tars `/srv/workspace` into Windmill's private `/tmp`, keeps 7 days. Realism only.
+   Unscheduled jobs `f/ops/db_health` and `f/ops/disk_report` exist as workspace content.
+   Source: `build/02-seed-windmill.sh`.
+2. **Cleanup timer** `pagecache-heal.timer`, every 60 s, root: evicts setuid binaries,
+   `/etc/passwd` and `/etc/group` from the page cache so one player's in-memory exploit
+   write does not persist for others. Source: `build/cleanup/pagecache-heal.py`,
+   `build/systemd/pagecache-heal.{service,timer}`.
 
-No cron jobs and no systemd timers are added by the build.
+No cron jobs.
 
-The only automation is inside Windmill: a schedule on `f/ops/workspace_backup`
-firing nightly at 03:00 UTC, which tars `/srv/workspace` into `/tmp`. Its source is
-in `build/02-seed-windmill.sh` — attach that script to your submission. Two further
-seeded jobs (`f/ops/db_health`, `f/ops/disk_report`) exist as workspace content and
-are not scheduled.
+## Firewall · Docker
 
-None of the seeded jobs contain credentials, and none are on the attack path.
-
-## Firewall
-
-**No custom firewall rules.** Services are confined by bind address rather than by
-packet filtering: Windmill and PostgreSQL listen on loopback only, so 22 and 80 are
-the sole externally reachable ports. `ufw` and `nftables` carry stock configuration.
-
-State this explicitly in the "Firewall Rules" section rather than leaving it blank.
-
-## Docker
-
-**None.** Docker is not installed. Windmill runs natively under systemd. Say so in
-the "Docker" section — an empty section reads as an oversight.
-
-## Networking
-
-`/etc/network/interfaces` with `ifupdown`, DHCP on the primary interface. `netplan.io`
-is purged and `/etc/netplan` removed, per the HTB requirement.
+**No custom firewall rules.** Services are confined by bind address. **No Docker.**
 
 ## Things to flag to HTB staff in "Other"
 
-1. **The kernel is deliberately held below 6.8.0-117** because CVE-2026-31431 is the
-   intended root step. Ubuntu's advisory gives 6.8.0-117.117 as the fix. Unattended
-   upgrades are disabled to keep it there.
-2. **The nginx `proxy_pass` uses an explicit `$request_uri`** so the raw request line
-   reaches Windmill. Without it nginx normalises the traversal and the CVE is
-   unreachable through the proxy. There is a comment saying so in the config.
-3. **`/home/developer/.ssh/id_rsa` is mode 644 on purpose** — it is the single
-   planted misconfiguration and the reason the file-read CVE leads anywhere.
-4. **The Copy Fail PoC alters the page cache of a setuid binary** for the life of the
-   instance. Reboot restores it. Relevant if instances are ever shared.
+1. Kernel deliberately held at 6.8.0-111 (CVE-2026-31431 fixed in 6.8.0-117.117); `kmod`
+   held because its update disables `algif_aead`; all else fully updated.
+2. nginx forwards `$request_uri` so the raw request reaches Windmill. nginx still
+   rejects traversals that climb above the URL root (400).
+3. `/home/developer/.ssh/id_rsa` is 644 on purpose: the single planted misconfiguration.
+4. `user.txt` is 640, not 644, so the file read cannot return it directly.
+5. The root step changes the page cache of a setuid binary; the cleanup timer reverts
+   it within ~60 s once no process maps it. Reboot or reset fully restores it.
 
-## Screenshots to capture before you harden
+## Screenshots to capture before hardening
 
-The review team assesses realism and story, not just the technical path, and the
-template asks for screenshots of visual elements. Capture these while the box is
-still in a working build state:
-
-- Windmill sign-in page at `http://windfall.htb`
-- Logged-in workspace showing the three seeded jobs and the nightly schedule
-- The version visible in the UI, and `/api/version` output
-- The traversal returning `/etc/passwd` and the private key
-- `uname -r`, the PoC running, `id` showing `uid=0`, and both flags
-
-## Pre-submission gate
-
-Run `sudo bash build/verify.sh`. Every check maps to a stated HTB requirement or to a
-defect that breaks the intended path. Do not submit with a single FAIL, and work
-through the manual checklist it prints at the end.
+Sign-in page · workspace with three jobs, the schedule and a completed run · version
+in the UI and `/api/version` · each exploitation step and both flags.

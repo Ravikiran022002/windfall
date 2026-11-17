@@ -1,5 +1,8 @@
 # Windfall — Design Blueprint
 
+> **SPOILERS — full intended path.** Keep away from anyone testing the box blind.
+> Corrected 2026-11-17 after audit; see `qa/AUDIT-REPORT.md` and `qa/QA-REPORT.md`.
+
 Internal design document. This is **not** the HTB submission write-up; see
 `submission/` for that. Nothing in this file ships on the machine image.
 
@@ -8,7 +11,7 @@ Internal design document. This is **not** the HTB submission write-up; see
 | **Name** | Windfall (hostname `windfall`, domain `windfall.htb`) |
 | **Difficulty** | Easy |
 | **OS** | Ubuntu 24.04.x LTS Server |
-| **Kernel** | 6.8.0-*ABI*-generic, ABI < 117 (held) |
+| **Kernel** | 6.8.0-111-generic (newest ABI below the 117 fix), sole installed kernel, held |
 | **Resources** | 2 GB RAM / 2 vCPU / 15 GB disk |
 | **Foothold** | CVE-2026-29059 — unauthenticated path traversal in Windmill `get_log_file` |
 | **Root** | CVE-2026-31431 — "Copy Fail" Linux kernel LPE via `algif_aead` |
@@ -41,8 +44,9 @@ jobs. Nothing is on the box purely to be exploited.
 ## Learning objectives
 
 1. Fingerprinting a self-hosted application to an exact version and researching it.
-2. Recognising and exploiting a path traversal against a REST endpoint, including
-   URL-encoding the traversal to survive an intermediate proxy.
+2. Recognising and exploiting a path traversal against a REST endpoint behind a
+   reverse proxy, including calibrating the traversal depth: nginx rejects (400) any
+   path that climbs above the URL root, so over-long `../` chains fail.
 3. Turning arbitrary file read into authenticated access via credential material on
    disk.
 4. Local kernel enumeration and applying a public LPE.
@@ -81,18 +85,22 @@ GET /api/w/{workspace}/jobs_u/get_log_file/{filename}
 `filename` is concatenated into a path without sanitisation. The seeded workspace id
 is `default`, so the player does not have to enumerate a workspace name.
 
-nginx sits in front and would normally collapse `../` itself, so the payload must be
-URL-encoded (`..%2f`). The proxy forwards `$request_uri` unmodified, which is a
-common real-world configuration for apps that do their own routing — and it makes
-the encoding step a small, fair piece of technique rather than a wall.
+nginx sits in front and forwards `$request_uri` unmodified, a common real-world
+configuration for apps that do their own routing. **Correction (measured):** nginx
+decodes `%2f`/`%2e` before normalising, so encoding does *not* bypass it. Any
+traversal deeper than the URL root (> 5 levels here) gets HTTP 400 whether encoded
+or literal; 3–5 levels are forwarded raw either way (Windmill's log dir needs ≥ 3).
+The small piece of technique is therefore depth calibration, not encoding.
+Whether real Windmill accepts a *literal* `../` in the parameter is unverified.
 
 `/etc/passwd` confirms the primitive and reveals `developer`. `~/.ssh/id_rsa` is the
 obvious next read and it is mode 644, so the service account can read it. SSH in,
-collect `user.txt`.
+collect `user.txt` (mode 640 `root:developer`, so the file read alone cannot
+return it).
 
 ### Step 3 — Root
 
-`uname -r` shows a 6.8.0 kernel below ABI 117. Ubuntu's advisory for CVE-2026-31431
+`uname -r` shows 6.8.0-111, below ABI 117. Ubuntu's advisory for CVE-2026-31431
 gives 6.8.0-117.117 as the fixed version, so the box is in range. `algif_aead` is
 loadable and not blacklisted. The public PoC performs a controlled 4-byte write into
 the page cache of a setuid binary and returns a root shell. It is deterministic —
@@ -108,19 +116,20 @@ tooling, a clear path, no binary exploitation, and at most basic scripting.
 Windfall is **two** meaningful steps. The foothold is a documented CVE reachable
 with a single `curl`, found by reading the version off the app's own API. The root
 step is a public PoC selected by reading `uname -r`. The only technique the player
-must supply themselves is URL-encoding the traversal, which is standard and widely
-documented. There is no custom binary, no cracking, no brute force, and no fuzzing
+must supply themselves is a correctly sized traversal through the proxy, which is
+standard and widely documented. There is no custom binary, no cracking, no brute force, and no fuzzing
 beyond an initial port scan.
 
 It is not *trivial*: the player still has to fingerprint a product they may not know,
-find the right advisory, work out that the proxy is normalising their payload, and
+find the right advisory, work out why the proxy rejects an over-long payload, and
 correctly identify the kernel as in range. That is the right shape for Easy.
 
 ---
 
 ## The one intentional misconfiguration
 
-`/home/developer` is 755 and `/home/developer/.ssh/id_rsa` is 644.
+`/home/developer` is 755 and `/home/developer/.ssh/id_rsa` is 644. (The held kernel
+and `kmod` are intentional *outdated components*, not misconfigurations.)
 
 This is deliberate and it is the only planted weakness. Without it the CVE reads
 files but reaches nothing that advances the path, and the box has no foothold.
@@ -173,7 +182,13 @@ on the attack path in either direction.
 |---|---|
 | `sudo -l` as developer | No sudoers entry exists. Developer is in no privileged group. |
 | SUID / capabilities | Ubuntu 24.04 base set only; `verify.sh` diffs against it. |
-| Cron / timers | None added. Only Windmill's own in-process scheduler. |
+| Cron / timers | No cron. One root-only cleanup timer (`pagecache-heal`, no user input). Windmill's in-process scheduler runs the backup as `windmill`. |
+| Backup job input | `/srv/workspace` is developer-controlled, but `tar -C … .` uses no wildcard and runs as `windmill` — no privilege to gain. |
+| Traversal reading `user.txt` | Blocked: `user.txt` is 640 `root:developer`. At HTB's suggested 644 it was readable (demonstrated). |
+| Public exploit (`Chocapikk/Windfall`) RCE stage | Needs `SUPERADMIN_SECRET` (absent) or PostgreSQL data files (700 `postgres`). Must still be run against the VM. |
+| DB password via `/proc/self/environ` | Readable; DB is loopback-only. Post-SSH it gives Windmill-as-`windmill`, below `developer`. Accepted. |
+| Vendor default Windmill login | Deleted at seed; seed refuses to finish otherwise; verify asserts 4xx. |
+| Other kernel LPEs | Possible on any held kernel; 6.8.0-111 minimises them. Same root step, no skip. |
 | Windmill authenticated code execution | Requires the admin password, which is not on the box. |
 | Windmill service account | `nologin`, `NoNewPrivileges=true`, `ProtectSystem=full`. Compromising it yields file read, which the CVE already gives. |
 | PostgreSQL | Loopback-only, random password, no `COPY TO PROGRAM` route from outside. |
@@ -183,9 +198,8 @@ on the attack path in either direction.
 | Traversal writing files | The endpoint is read-only; there is no write primitive. |
 | Traversal reading `root.txt` | `root.txt` is `640 root:root`; the `windmill` account cannot read it. **Verify this after any permission change** — it is the one way the CVE could skip the entire root step. |
 
-The last row is the highest-value check on the box. `verify.sh` asserts the
-permissions, but confirm by hand that traversing to `/root/root.txt` returns 404 or
-empty rather than the flag.
+`verify.sh` now asserts every "cannot read" row through nginx, each with a positive
+control so a dead service cannot make it pass.
 
 ---
 
@@ -197,11 +211,14 @@ empty rather than the flag.
   over the previous hourly schedule to avoid log churn and disk growth on
   long-running instances.
 - The Copy Fail PoC writes 4 bytes into the page cache of a setuid binary. That
-  change is in-memory and does not survive a reboot, but it **does** persist for the
-  life of the instance, so a second player on the same instance could find the binary
-  already modified. Note this to HTB staff; it is inherent to the CVE and is the main
-  reason to keep the box on per-player instances.
+  change is in-memory and would persist for the life of the instance, so a second
+  player could run `su` and be root. Mitigation: a root-only cleanup timer evicts the
+  setuid binaries, `/etc/passwd` and `/etc/group` from the page cache every 60 s.
+  Pages mapped by a still-running process are evicted only after it exits. Note
+  this to HTB staff (QA-03).
 - No firewall rules to drift: services are bound to loopback by configuration.
+- Networking is ifupdown on `eth0` (classic NIC naming), so the interfaces file is
+  valid on any hypervisor; cloud-init is removed so a new instance-id changes nothing.
 - No outbound network dependency at runtime. The player supplies the PoC themselves.
 
 ---
@@ -209,8 +226,10 @@ empty rather than the flag.
 ## Kernel hold and patchability
 
 The intended root step needs an unpatched 6.8.0 kernel, and HTB permits an outdated
-component where an exploit requires it. `03-harden.sh` holds the kernel packages and
-disables unattended upgrades, and `verify.sh` asserts the hold.
+component where an exploit requires it. `00-kernel.sh` installs 6.8.0-111, makes it
+the only kernel and holds it; `kmod`/`libkmod2` are held at the Noble GA version
+because `kmod 31+20240202-2ubuntu7.2` ships `/etc/modprobe.d/disable-algif_aead.conf`.
+All other packages are fully upgraded. `verify.sh` asserts all of this.
 
 If HTB later needs the kernel patched, the box degrades to a *foothold-only* machine
 rather than breaking: everything up to `user.txt` is independent of the kernel. Two

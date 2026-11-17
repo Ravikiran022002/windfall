@@ -1,0 +1,172 @@
+# Windfall — independent QA review and submission readiness
+
+> Internal QA document. Do not submit. **Contains spoilers.**
+
+Reviewer stance: an HTB content reviewer seeing this machine for the first time,
+challenging both the original design and the remediation. No acceptance is
+guaranteed; this is evidence-based readiness.
+
+**Verdict: NOT YET SUBMITTABLE.** The code-level blockers are fixed and every check
+that can run without the VM passes. Three things have not been tested, and each can
+still turn into a blocker: the real Windmill API calls, the kernel/boot stages, and the
+root step on the built VM. There are also three design decisions only you can make
+(QA-01, QA-02/03, QA-11).
+
+---
+
+## 1. Design challenges
+
+### QA-01 — The machine's name is the public exploit's name · **High (decision)**
+The researcher who found CVE-2026-29059 published the chain as **"Windfall"**
+(`github.com/Chocapikk/Windfall`, blog "Windfall: From Path Traversal to RCE in
+Nextcloud Flow & Windmill"). Searching the machine name returns the exploit. A reviewer
+will see that as the name giving away the foothold, and possibly as borrowing another
+researcher's branding. **Recommendation:** rename (`BOX_NAME` in `build/config.env`;
+hostname, domain and nginx follow automatically; docs need a search/replace).
+
+### QA-02 — Root via a universal, famous kernel LPE · **Medium-High (decision)**
+Copy Fail has a Wikipedia page and a 732-byte public PoC that works on every distro.
+HTB allows outdated components when the exploit needs them, and Easy explicitly allows
+"CVE with a public script". Still, "run the famous kernel PoC" is a thin root step,
+and kernels held below a fix often carry other public LPEs. 6.8.0-111 is the newest
+pre-fix ABI, which minimises that number but does not eliminate it. Any such LPE lands
+on the same root step, so no step is skipped. **Fallback ready:**
+`design/ROOT-FALLBACK.md` A (narrative sudo helper), if review pushes back.
+
+### QA-03 — Shared instances and in-memory exploitation · **High → mitigated, partly**
+The PoC modifies the page cache of `/usr/bin/su` (or `/etc/passwd`). It is not on disk,
+so it survives until eviction or reboot. On a shared HTB instance the next player runs
+`su` and gets root without exploiting anything, and `su` is broken for everyone else.
+**Implemented:** a root-only 60 s cleanup timer that evicts the setuid binaries,
+`/etc/passwd` and `/etc/group` from the page cache (`POSIX_FADV_DONTNEED`).
+**Limits:** pages *mapped* by a running process (a player's live root shell exec'd
+from `su`) are not evicted until it exits. A player who poisons a shared library such as
+libc can affect the instance until reset. **Not tested** (needs the vulnerable kernel).
+Disable with `ENABLE_PAGECACHE_HEAL=0` if you prefer to rely on HTB resets.
+
+### QA-04 — Foothold automation level · Low (accept)
+Metasploit modules and `windfall.py` exist for CVE-2026-29059. Within HTB's Easy
+definition. The tool's RCE stage reads the JWT secret from PostgreSQL data files or
+uses `SUPERADMIN_SECRET`. Both are blocked here (data dir 700, no secret; verified
+in simulation). **You must still run the public tool against the built VM** to confirm
+it only reaches file read.
+
+### QA-05 — The traversal-depth behaviour · **Medium (decision)**
+Measured with the shipped nginx config: nginx decodes `%2f`/`%2e` before normalising.
+Any traversal that climbs above the URL root (> 5 `../` for this endpoint) gets **400**,
+encoded or not. 3–5 levels pass through raw, literal or encoded. Windmill's log dir
+needs ≥ 3. So the original learning objective ("URL-encode to survive the proxy") is
+false. The real hurdle is not overshooting the depth, and public tools or scanners that
+spray `../../../../../../` will get 400. Options: (a) keep it and describe the real
+lesson (fair, slightly fiddly for Easy); (b) drop nginx in front (not realistic for a
+`.htb` vhost). Recommendation: (a). **Unverified:** whether real Windmill routes a
+literal `../` in the path parameter. `verify.sh` prints this as a NOTE on the VM.
+
+### QA-06 — Database password readable through the foothold · Low (accept)
+`/etc/windmill.env` (group `windmill`) and `/proc/self/environ` expose `DATABASE_URL`.
+PostgreSQL is loopback-only, so this is only usable after the SSH step. From there the
+DB owner can mint a Windmill admin and run jobs as `windmill`, which is a lower
+privilege than `developer` and grants nothing new. Documented, accepted.
+
+### QA-07 — `/proc/self/mem` / heap via the file read · Low (verify)
+A sequential read of `/proc/self/mem` from offset 0 fails, so the in-process JWT secret
+should be unreachable. **Confirm on the VM with the public tool.**
+
+### QA-08 — `user.txt` mode 640 instead of HTB's recommended 644 · Low (decision recorded)
+Ownership (MUST) is met. 644 would let the unauthenticated file read return the flag
+directly (demonstrated: HTTP 200 + flag). Mention it in "Info for HTB → Other". To revert,
+set `USER_FLAG_MODE=644`, but then the user step can be skipped.
+
+### QA-09 — Windmill API calls · **Medium (partly verified)**
+Session 2: every endpoint, HTTP method and request-body schema the seed uses was
+checked against the OpenAPI-generated `windmill-client@1.603.0` (npm): login,
+users/create, users/setpassword, `DELETE users/delete/{email}`, workspaces/create +
+get_settings, variables get/create, scripts create/exists, schedules create/get/preview,
+jobs/run. All match. The cron field count is not in the spec, so the seed now asks
+`/schedules/preview` at runtime. Still **not executed against a live server** (ROADMAP T4.5).
+
+### QA-10 — Release asset name unverified · Medium (test)
+`WM_ASSET=windmill-amd64` could not be confirmed (release asset list did not load).
+Provision fails clearly if it is wrong. Pin `WM_SHA256` after the first download.
+
+### QA-11 — HTB AI-content policy · **High (decision, unresolved)**
+HTB: AI tools must not "help generate content or write-ups" (immediate rejection) and
+AI-generated documentation is prohibited. AI *is* allowed for "developing custom
+software" and research. This repository's build scripts and all docs are AI-assisted.
+**Required:** write the write-up and every "Info for HTB" answer yourself, solve the box
+yourself, submit none of `docs/`, `qa/`, `design/`. **Unresolved:** whether AI-assisted
+provisioning scripts count as "content". Ask HTB or disclose before submitting.
+
+### QA-12 — Multi-player visibility · Low (optional)
+No `hidepid` on `/proc`, and `/tmp` is shared, so players can see each other's
+processes and files. This is common on HTB. Optional hardening:
+`proc /proc proc defaults,hidepid=invisible 0 0`. Not applied, because it can break
+polkit/logind interactions and should be tested first.
+
+---
+
+## 2. Test matrix (Phase 5)
+
+| Area | Test | Result |
+|---|---|---|
+| Static | `make lint` (bash -n, shellcheck -S warning, py_compile) | **PASS** |
+| nginx exposure | real nginx, shipped config, mock upstream: redirect, vhost proxy, banner, upgrade map | **PASS** |
+| Traversal through proxy | depth/encoding matrix x3–x8, `%2f`, `%2F`, `%2e%2e%2f`, `%252f` | measured (QA-05) |
+| SSH policy | real sshd `-T` with/without 50-cloud-init | **PASS** (old config shown failing) |
+| Seed flow | mock API: happy path, re-run, retire-failure refusal | **PASS** (3/3) |
+| Permission simulation | real users/modes/flags, mock vuln endpoint as `windmill`, real nginx+sshd+PG; `verify.sh` foothold + step-skip sections | foothold PASS (passwd, id_rsa, key → SSH login); all step-skips blocked; 2 expected FAILs (no real Windmill login API / unit) |
+| Fresh deployment on VM | `make kernel … verify` | **NOT RUN** |
+| Real Windmill behaviour | version, route, seeding, UI | **NOT RUN** |
+| Root step / root.txt | PoC as developer, twice, fresh boot | **NOT RUN** |
+| Reset / redeploy | snapshot revert, reboot persistence | **NOT RUN** |
+| Unintended paths on VM | linpeas/lse, public Windfall tool, Metasploit | **NOT RUN** |
+
+## 3. Status (Phase 6)
+
+### 3.1 Verified and working
+- Every script is syntactically valid and shellcheck-clean.
+- The original stage-1 SIGPIPE abort is real and fixed.
+- The original seed leaves `changeme` working; the new seed refuses to finish in that state (mock).
+- nginx config: valid; IP → 301 to the vhost; raw `$request_uri` forwarding; no version banner.
+- Traversal reaches the upstream at depth 3–5; >5 rejected; measured.
+- File-permission model: `windmill` can read `/etc/passwd` and `id_rsa`, the key logs in over SSH, and `windmill` **cannot** read `user.txt`(640), `root.txt`, `/etc/shadow`, `/proc/1/environ`, PG data or postgres `/proc`.
+- sshd: the new drop-in wins over 50-cloud-init.
+- `kmod` 7.2 really ships the `algif_aead` block; `algif_aead` is in `linux-modules-6.8.0-111`; 6.8.0-111 is in the archive; the 24.04 SUID set matches the allowlist.
+- The self-heal script runs and tolerates missing paths (does not prove eviction).
+
+### 3.2 Implemented but not yet tested
+`00-kernel.sh` (GRUB, purge) · `01-provision.sh` end to end (upgrade, downgrade, Windmill
+download, services) · `02-seed-windmill.sh` against real Windmill · `04-finalize.sh` account removal (QA-13) · `tools/*.sh` (no VirtualBox here) · `03-harden.sh`
+(cloud-init/snapd/netplan purge, eth0 boot) · `04-finalize.sh` · page-cache eviction
+actually restoring `su` after the PoC · `verify.sh` on a real box.
+
+### 3.3 Requires HTB's internal validation
+Import into HTB's hypervisor (NIC, DHCP, disk controller) · shared-instance behaviour and
+reset cadence · acceptance of a held kernel and a kernel LPE as root · difficulty rating ·
+name (QA-01) · AI-policy interpretation (QA-11) · the 640 flag mode (QA-08).
+
+Handoff for the remaining work: `handoff/MASTER-HANDOFF.md`, `handoff/ROADMAP.md`,
+`handoff/TROUBLESHOOTING.md`, `handoff/PROGRESS.md`.
+
+### 3.4 Potential submission blockers
+1. **QA-11** AI-content policy (write-up must be yours; ask about scripts).
+2. **QA-09/10** seed and download must work against the real 1.603.0.
+3. **Root step untested** on the built VM (and heal-timer interaction).
+4. **QA-01** name collision.
+5. **QA-02/03** kernel-LPE root on shared infrastructure.
+
+### QA-13 — Installer account would ship · **High → fixed, untested**
+Found in session 2 while planning the VM build: the Ubuntu installer always creates
+an admin account in group `sudo`, and no stage removed it, so a second login with full
+sudo would ship. `04-finalize.sh` now deletes every UID ≥ 1000 account except
+`developer` and asserts the sudo group is empty; `verify.sh` fails on any other account
+except the operator running it. Not executed (deleting accounts was not permitted in
+the audit container). Test at ROADMAP T6.4.
+
+## 4. Re-audit loop
+
+Two passes were run. Pass 2, after remediation, found and fixed: vacuous negative
+checks (A-13), wrong traversal depth in my own verify (A-04), a missing DHCP client
+(A-10), an unheld `libkmod2`, a stock-capability false FAIL (`mtr-packet`), and a
+test-isolation bug in the sshd test. The remaining open items are all in §3.2–3.4 and
+cannot be closed without the VM or your decisions.

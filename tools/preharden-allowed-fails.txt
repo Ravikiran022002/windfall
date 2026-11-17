@@ -1,0 +1,12 @@
+# verify.sh FAIL lines that are EXPECTED before 'make harden' + reboot (ROADMAP T5.1).
+# One exact check description per line (the text after "FAIL  "). Anything else failing = defect.
+netplan removed
+/etc/network/interfaces uses eth0
+eth0 exists and has an IPv4 address
+cloud-init not active
+snapd not installed
+SSH: passwords disabled (effective)
+SSH: root login disabled (effective)
+root .bash_history -> /dev/null
+developer .bash_history -> /dev/null
+history symlinks root-owned

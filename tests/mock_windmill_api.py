@@ -1,0 +1,86 @@
+#!/usr/bin/env python3
+"""Minimal stateful mock of the Windmill REST endpoints 02-seed-windmill.sh calls.
+
+Tests the SCRIPT's control flow, JSON construction and fail-hard checks. It encodes
+the repository's assumptions about the Windmill API; it cannot prove those
+assumptions against a real 1.603.0 instance.
+Usage: mock_windmill_api.py PORT [--broken-retire]
+  --broken-retire  setpassword/delete are accepted but do nothing (negative test)
+"""
+import http.server, json, sys, secrets
+
+BROKEN = "--broken-retire" in sys.argv
+users = {"admin@windmill.dev": "changeme"}
+tokens, workspaces, variables, scripts, schedules = {}, set(), set(), {}, set()
+
+class H(http.server.BaseHTTPRequestHandler):
+    def log_message(self, *a): pass
+
+    def _send(self, code, obj):
+        body = (obj if isinstance(obj, str) else json.dumps(obj)).encode()
+        self.send_response(code); self.send_header("Content-Length", str(len(body)))
+        self.end_headers(); self.wfile.write(body)
+
+    def _body(self):
+        n = int(self.headers.get("Content-Length") or 0)
+        return json.loads(self.rfile.read(n) or b"{}")
+
+    def _who(self):
+        auth = self.headers.get("Authorization", "")
+        return tokens.get(auth.removeprefix("Bearer "))
+
+    def do_GET(self):
+        p = self.path[4:] if self.path.startswith("/api") else self.path
+        if p == "/version": return self._send(200, "CE v1.603.0")
+        if not self._who(): return self._send(401, "unauthorized")
+        if p.endswith("/workspaces/get_settings"):
+            ws = p.split("/")[2]
+            return self._send(200, {}) if ws in workspaces else self._send(404, "no ws")
+        if "/variables/get/" in p:
+            return self._send(200, {}) if p.split("/variables/get/")[1] in variables else self._send(404, "x")
+        if "/scripts/exists/p/" in p:
+            return self._send(200, json.dumps(p.split("/scripts/exists/p/")[1] in scripts))
+        if "/schedules/get/" in p:
+            return self._send(200, {}) if p.split("/schedules/get/")[1] in schedules else self._send(404, "x")
+        self._send(404, "no route " + p)
+
+    def do_POST(self):
+        p = self.path[4:]; b = self._body()
+        if p == "/auth/login":
+            if users.get(b.get("email")) == b.get("password"):
+                t = secrets.token_hex(8); tokens[t] = b["email"]; return self._send(200, t)
+            return self._send(401, "Invalid credentials")
+        who = self._who()
+        if not who: return self._send(401, "unauthorized")
+        if p == "/users/create":
+            assert {"email", "password", "super_admin"} <= b.keys(); users[b["email"]] = b["password"]
+            return self._send(201, "created")
+        if p == "/users/setpassword":
+            if not BROKEN: users[who] = b["password"]
+            return self._send(200, "ok")
+        if p == "/schedules/preview":
+            f = b["schedule"].split()
+            if len(f) != 6: return self._send(400, "invalid cron")   # mock assumes 6-field
+            return self._send(200, ["2026-11-18T03:00:00Z", "2026-11-19T03:00:00Z"])
+        if p == "/workspaces/create":
+            assert b["id"] and b["name"]; workspaces.add(b["id"]); return self._send(200, "ok")
+        if p.endswith("/variables/create"):
+            variables.add(b["path"]); return self._send(201, "ok")
+        if p.endswith("/scripts/create"):
+            assert b["language"] == "bash" and b["content"]; scripts[b["path"]] = b; return self._send(201, "hash")
+        if p.endswith("/schedules/create"):
+            assert b["script_path"] in scripts and set(b) >= {"path","schedule","timezone","script_path","is_flow","args"}
+            schedules.add(b["path"]); return self._send(201, "ok")
+        if "/jobs/run/p/" in p:
+            return self._send(201, "job-uuid")
+        self._send(404, "no route " + p)
+
+    def do_DELETE(self):
+        p = self.path[4:]
+        if not self._who(): return self._send(401, "unauthorized")
+        if p.startswith("/users/delete/"):
+            if not BROKEN: users.pop(p.split("/users/delete/")[1], None)
+            return self._send(200, "ok")
+        self._send(404, "no route")
+
+http.server.ThreadingHTTPServer(("127.0.0.1", int(sys.argv[1])), H).serve_forever()

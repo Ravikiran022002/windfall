@@ -1,0 +1,17 @@
+# SUID/SGID-root files expected on Ubuntu 24.04 server after this build.
+# Paths verified against the noble package contents (dpkg -c / postinst) on 2026-11-17.
+# Anything found on the image that is NOT listed here fails verify.sh.
+/usr/bin/chfn
+/usr/bin/chsh
+/usr/bin/fusermount3
+/usr/bin/gpasswd
+/usr/bin/mount
+/usr/bin/newgrp
+/usr/bin/passwd
+/usr/bin/pkexec
+/usr/bin/su
+/usr/bin/sudo
+/usr/bin/umount
+/usr/lib/dbus-1.0/dbus-daemon-launch-helper
+/usr/lib/openssh/ssh-keysign
+/usr/lib/polkit-1/polkit-agent-helper-1
