@@ -49,7 +49,7 @@ fi
 UNEXPECTED="$(comm -13 <(grep -v '^#' "$SCRIPT_DIR/lib/suid-allowlist.txt" | sort) \
                        <(find / -xdev -perm -4000 -type f 2>/dev/null | sort))"
 [[ -z "$UNEXPECTED" ]] || fail "SUID files not in the allowlist:\n$UNEXPECTED"
-CAPS="$(getcap -r / 2>/dev/null | grep -v '^/usr/bin/ping ' || true)"
+CAPS="$(getcap -r / 2>/dev/null | grep -Ev '^/usr/bin/(ping|mtr-packet) ' || true)"
 [[ -z "$CAPS" ]] || warn "File capabilities present (review):\n$CAPS"
 
 [[ "$(systemctl show windmill.service -p User --value)" == "$WM_USER" ]] \

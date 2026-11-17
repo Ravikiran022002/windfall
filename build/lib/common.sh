@@ -21,7 +21,7 @@ kernel_hold_list() {
     dpkg-query -W -f='${Package}\n' 2>/dev/null \
       | grep -E '^linux-(image|modules|modules-extra|headers|generic|virtual|tools|hwe|signed|unsigned|cloud-tools|firmware-)' \
       || true
-    echo kmod
+    echo kmod; echo libkmod2
 }
 
 # Effective modprobe config mentions of algif_aead (covers every modprobe.d directory).

@@ -57,7 +57,7 @@ fi
 apt-mark hold $(kernel_hold_list) >/dev/null
 apt-get -y -qq -o Dpkg::Options::=--force-confold dist-upgrade
 apt-get install -y -qq nginx postgresql postgresql-contrib postgresql-client curl \
-    ca-certificates openssh-server python3 ifupdown jq
+    ca-certificates openssh-server python3 ifupdown isc-dhcp-client jq
 ok "Userspace fully upgraded; kernel and kmod held"
 
 # kmod 31+20240202-2ubuntu7.2 installs this conffile. Ubuntu's own advisory says to

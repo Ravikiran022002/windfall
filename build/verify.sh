@@ -46,6 +46,7 @@ chk "RAM visible to the OS <= 2 GB"          bash -c '[[ $(awk "/MemTotal/{print
 chk "vCPUs <= 2"                             bash -c '[[ $(nproc) -le 2 ]]'
 chk "netplan removed"                        bash -c '[[ ! -e /etc/netplan ]] && ! dpkg -s netplan.io'
 chk "/etc/network/interfaces uses eth0"      grep -q '^iface eth0 inet dhcp' /etc/network/interfaces
+chk "a DHCP client for ifupdown is installed"  command -v dhclient
 chk "eth0 exists and has an IPv4 address"    bash -c 'ip -4 -o addr show dev eth0 | grep -q inet'
 chk "cloud-init not active"                  bash -c '! dpkg -s cloud-init || [[ -e /etc/cloud/cloud-init.disabled ]]'
 
@@ -94,7 +95,7 @@ chk "windmill cannot read postgres /proc"    bash -c "P=\$(pgrep -u postgres -o 
 sect "Privilege escalation (intended)"
 chk "running kernel is $TARGET_KERNEL"       bash -c "[[ \$(uname -r) == $TARGET_KERNEL ]]"
 chk "exactly one kernel installed"           bash -c '[[ $(ls /boot/vmlinuz-* | wc -l) -eq 1 ]]'
-chk "kernel + kmod held"                     bash -c "apt-mark showhold | grep -qx linux-image-$TARGET_KERNEL && apt-mark showhold | grep -qx kmod"
+chk "kernel + kmod/libkmod2 held"                     bash -c "apt-mark showhold | grep -qx linux-image-$TARGET_KERNEL && apt-mark showhold | grep -qx kmod && apt-mark showhold | grep -qx libkmod2"
 chk "kmod is the pre-mitigation version"     bash -c "[[ \$(dpkg-query -W -f='\${Version}' kmod) == $KMOD_HOLD_VERSION ]]"
 chk "algif_aead not blocked (effective cfg)" bash -c '! modprobe -c | grep -Eq "^(install|blacklist) algif_aead"'
 chk "algif_aead module available"            modinfo algif_aead
@@ -106,7 +107,7 @@ sect "Unintended paths"
 chk "no sudoers entry for $DEV"              bash -c "! sudo -l -U $DEV | grep -q 'may run'"
 chk "$DEV holds no privileged group"         bash -c "! id -nG $DEV | tr ' ' '\n' | grep -Exq 'sudo|admin|adm|lxd|docker|disk|shadow|plugdev|staff'"
 chk "SUID set matches the allowlist"         bash -c "[[ -z \$(comm -13 <(grep -v '^#' $SCRIPT_DIR/lib/suid-allowlist.txt | sort) <(find / -xdev -perm -4000 -type f 2>/dev/null | sort)) ]]"
-chk "no file capabilities beyond ping"       bash -c "[[ -z \$(getcap -r / 2>/dev/null | grep -v '^/usr/bin/ping ') ]]"
+chk "no file capabilities beyond ping/mtr-packet"       bash -c "[[ -z \$(getcap -r / 2>/dev/null | grep -Ev '^/usr/bin/(ping|mtr-packet) ') ]]"
 chk "no world-writable files outside tmp"    bash -c "[[ -z \$(find / -xdev -type f -perm -0002 -not -path '/tmp/*' -not -path '/var/tmp/*' 2>/dev/null) ]]"
 chk "no user crontabs"                       bash -c '[[ -z $(ls -A /var/spool/cron/crontabs 2>/dev/null) ]]'
 chk "root-owned service files not writable"  bash -c "for f in /etc/systemd/system/windmill.service /etc/windmill.env /etc/nginx/sites-available/windfall.conf /usr/local/bin/windmill; do [[ \$(stat -c %U \$f) == root ]] && ! sudo -u $DEV test -w \$f || exit 1; done"

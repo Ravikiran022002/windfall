@@ -1,62 +1,62 @@
 # Windfall — HTB machine build
 
-Easy-difficulty Linux machine for Hack The Box. Ubuntu 24.04, self-hosted Windmill,
-two-step path: unauthenticated path traversal to a stolen SSH key, then a kernel LPE.
+Easy Linux machine for Hack The Box. Ubuntu 24.04, a self-hosted workflow-automation
+app behind nginx, two steps to root. This README is spoiler-light; the solution is
+only in `design/BLUEPRINT.md` and `qa/`.
 
-Full design reasoning is in [design/BLUEPRINT.md](design/BLUEPRINT.md).
+> **Status: not yet submittable.** Code-level blockers are fixed and the off-VM
+> tests pass; the VM build, the real application and the root step have not been
+> tested yet. See [qa/QA-REPORT.md](qa/QA-REPORT.md) §3 for what is verified,
+> untested, needs HTB validation, or may block submission.
+
+> **HTB AI policy:** AI-generated documentation and write-ups lead to immediate
+> rejection. Everything in `docs/`, `qa/`, `design/` and `submission/MACHINE-FACTS.md`
+> is internal and AI-assisted. **Do not submit it.** Write the write-up yourself,
+> from your own solve.
+
+## Quick start (on an Ubuntu 24.04 Server VM, 2 GB / 2 vCPU)
+
+```bash
+sudo make kernel && sudo reboot      # then: sudo make kernel  (second pass)
+sudo make provision                  # copy /root/.windfall-credentials off the VM
+sudo make seed
+#   snapshot "built", then solve the box yourself from an attacker VM
+sudo make harden && sudo reboot
+sudo make verify                     # must report 0 failed
+sudo make finalize                   # wipes creds/logs/repo, powers off -> export
+```
+
+Full instructions, reset and troubleshooting: [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md).
+Anywhere, before building: `make lint` and `sudo make test-local`.
 
 ## Layout
 
 ```
-build/                  Build tooling — runs on the build VM, never ships in the image
-  01-provision.sh       Services, users, SSH key, flags
-  02-seed-windmill.sh   Realistic workspace content; rotates default credentials
-  03-harden.sh          Closes unintended paths, cleans the image (destructive, last)
-  verify.sh             Pre-submission verification suite
-  nginx/windfall.conf
-  systemd/windmill.service
-design/
-  BLUEPRINT.md          Concept, attack path, difficulty justification, exclusions
-  ROOT-FALLBACK.md      Replacement root steps if the kernel must be patched
+build/
+  config.env              All tunables (name, versions, kernel, flag modes)
+  00-kernel.sh            Install + pin the target kernel (2 passes)
+  01-provision.sh         Packages, users, key, flags, PostgreSQL, Windmill, nginx
+  02-seed-windmill.sh     Workspace content; retires the vendor default admin
+  03-harden.sh            Close unintended paths, SSH, network, history
+  04-finalize.sh          Remove creds/logs/repo, power off (last step)
+  verify.sh               ~75 pre-submission checks through player-facing interfaces
+  lib/                    Shared helpers, SUID allow-list
+  nginx/ systemd/ cleanup/
+tests/                    Off-VM tests (mock upstream, mock API, runner)
+docs/
+  HTB-REQUIREMENTS.md     Phase 1 research: MUST / SHOULD, sources, AI policy
+  ARCHITECTURE.md         Components, accounts, automation, invariants
+  DEPLOYMENT.md           Build, start/stop/reset, local repro, troubleshooting
+design/                   SPOILERS: blueprint (intended path), root-step fallbacks
+qa/                       SPOILERS: audit + change record, QA report, checklist
 submission/
-  Machine-Writeup-Template.md   Official HTB template, unmodified — you fill this in
-  MACHINE-FACTS.md              Factual index of what the build configures
-Makefile
+  Machine-Writeup-Template.md   Official HTB template, unmodified. You fill this in.
+  MACHINE-FACTS.md              Fact sheet to check your write-up against. Do not copy.
 ```
-
-## Build
-
-Start from a **minimal Ubuntu 24.04.x Server** install with a kernel in the
-`6.8.0-<117` range. Set the VM to 2 GB RAM, 2 vCPU, 15 GB disk before you begin.
-
-```bash
-sudo make provision     # stage 1
-sudo make seed          # stage 2
-#   -> now solve the box yourself, end to end, and take your screenshots
-sudo make harden        # stage 3 — destructive, removes credentials from the image
-sudo make verify        # must report 0 failures
-sudo poweroff           # export without logging in again
-```
-
-Copy `/root/.windfall-credentials` off the VM before hardening. It is deleted from
-the image and the passwords are not recoverable afterwards.
-
-## Documentation
-
-HTB prohibits AI-generated content and write-ups; using AI tooling to produce them
-results in immediate rejection.
-
-`submission/Machine-Writeup-Template.md` is HTB's own template, downloaded unmodified
-from [hackthebox/public-templates](https://github.com/hackthebox/public-templates).
-**Write every section of it yourself**, from your own solve, in your own words.
-`submission/MACHINE-FACTS.md` is a reference sheet describing what the build scripts
-configure — check your facts against it, do not copy from it.
-
-Submit two separate links: one for the VM image, one for the write-up.
 
 ## References
 
-- [Machine Submission Requirements](https://help.hackthebox.com/en/articles/5307061-machine-submission-requirements)
-- [Machine Submission Process](https://help.hackthebox.com/en/articles/5188378-machine-submission-process)
-- [CVE-2026-29059](https://osv.dev/vulnerability/CVE-2026-29059) — GHSA-24fr-44f8-fqwg, Windmill < 1.603.3
-- [CVE-2026-31431](https://ubuntu.com/blog/copy-fail-vulnerability-fixes-available) — Copy Fail, fixed on Noble at 6.8.0-117.117
+- [HTB Machine Submission Requirements](https://help.hackthebox.com/en/articles/5307061-machine-submission-requirements) ·
+  [Process](https://help.hackthebox.com/en/articles/5188378-machine-submission-process) ·
+  [Write-up template](https://github.com/hackthebox/public-templates)
+- Component advisories (spoilers): see `design/BLUEPRINT.md`.
