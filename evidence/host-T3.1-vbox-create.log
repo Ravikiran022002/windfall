@@ -1,6 +1,6 @@
 Virtual machine 'windfall' is created and registered.
 UUID: ff5872af-cb58-4754-b789-d3a0812d186d
-Settings file: '/home/ravik/VirtualBox VMs/windfall/windfall.vbox'
+Settings file: '/home/<host-user>/VirtualBox VMs/windfall/windfall.vbox'
 0%...10%...20%...30%...40%...50%...60%...70%...80%...90%...100%
 Medium created. UUID: 77dabe50-60ba-439e-b7bb-52b6fed8d9b4
 Memory size:                 2048MB

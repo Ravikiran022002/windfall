@@ -83,6 +83,20 @@ testing. Any change to `build/` after P6 starts means P6 starts again.
 - Then from the host: `ssh -p 2222 builder@127.0.0.1` works, and `sudo -n true` works after `sudo -v`.
 - Optional: put the host's public key in `~builder/.ssh/authorized_keys` and set `VM_KEY`. Do not use passwordless sudo; type it per session, or use `sudo -v` with a timestamp.
 
+**T3.2a [M] Acceptance check of the owner's install** (before the snapshot; nothing is changed):
+```bash
+tools/vm.sh T3.2a-accept 'lsb_release -ds; uname -r; nproc; free -m | awk "/Mem/{print \$2}"; \
+  lsblk -dno SIZE /dev/sda; ip -br link | grep -v "^lo"; id builder; systemctl is-active ssh; \
+  (snap list 2>&1 | head -3); ls /etc/netplan; apt-get -s dist-upgrade | grep -c "^Inst"'
+```
+Expected: `Ubuntu 24.04.x LTS`; `nproc` = 2; memory ≈ 1900–2000 MB; disk 15G; **exactly
+one** non-loopback link (e.g. `enp0s3`); `builder` in group `sudo`; ssh `active`. Any
+kernel is fine at this point (stage 0 replaces it). Snaps present: fine (harden removes
+snapd). Pending upgrades: fine (provision upgrades).
+Fail: two links → remove the extra NIC in VirtualBox; RAM/CPU wrong → fix it in the VM
+settings (powered off); `builder` missing → use the account the owner created and set
+`VM_SSH=<that-user>@127.0.0.1` (finalize deletes it either way).
+
 **T3.3 [M] Snapshot `base`**: `VBoxManage controlvm windfall acpipowerbutton; sleep 20; VBoxManage snapshot windfall take base; VBoxManage startvm windfall --type headless`
 
 ## P4 — Build [M] (prereq P3; all output via `tools/vm.sh` so evidence is kept)

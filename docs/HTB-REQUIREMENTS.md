@@ -3,7 +3,7 @@
 > **Internal reference. Do not submit.** HTB prohibits AI-generated documentation and
 > write-ups (see §8). This file was prepared with AI assistance as build/QA material.
 
-Researched 2026-11-17. **Limitation:** `help.hackthebox.com`, `www.hackthebox.com` and
+Researched 2026-11-17; Terms and template added 2026-11-18 (§9, §10). **Limitation:** `help.hackthebox.com`, `www.hackthebox.com` and
 `forum.hackthebox.com` could not be fetched from the research environment (DNS blocked).
 Requirements below come from search-engine extracts of those official pages, plus the
 HTB template in this repo. Re-read the live pages before submitting; anything marked
@@ -97,3 +97,27 @@ What that means for this repository:
 | `docs/`, `qa/`, `design/`, `submission/MACHINE-FACTS.md` | Internal build/QA material. **Do not submit.** |
 | `build/` scripts | AI-assisted *software*. Probably within "developing custom software", but the wording "help generate content" is ambiguous. **Unresolved, see QA-11:** ask HTB staff, or disclose, before submitting. |
 | Solving the box | **You must solve it yourself** (Phase 7). |
+
+## 9. Content Submission Terms and Conditions (official PDF, supplied by the owner 2026-11-18)
+
+Read in full from HTB's "Content Submission Terms and Conditions" (Hack The Box Ltd).
+Submitting accepts these terms. Clauses that touch this project:
+
+| Clause | What it says | Impact on Windfall |
+|---|---|---|
+| 3.5 / 3.6 | You are the **sole author**; co-authors must waive moral rights | AI-assisted build scripts (QA-11): confirm with HTB that this is acceptable before you submit |
+| 5.1(k) | Content is **your original work**, not copied wholly or substantially from another source | The name "Windfall" is the public exploit's name (QA-01). The CVE and public PoCs are fine to *use*; do not ship third-party exploit code on the box |
+| 5.1(i)/(j) | No infringement of third-party IP | Windmill is shipped as an unmodified upstream binary under its own licence, which is the normal practice for HTB machines running OSS. State it in "Key processes" |
+| 5.1(m) | No harmful software that could affect HTB's or third-party systems | The box makes no outbound connections; the cleanup timer only touches local page cache |
+| 2.6, 5.1(n) | Until HTB accepts or rejects: **do not use the content elsewhere or let third parties use it** | Keep this repository **private** (it is private as of 2026-11-18). Do not publish the build, the write-up or the QA docs |
+| 2.3(b) | HTB may request modifications, at your cost | Keep the build reproducible (`make` stages from `base`) so changes are cheap |
+| 4.2 | Outside US/EU/UK, payment **only via Wise or PayPal** in your name; otherwise the content is deemed rejected | Have a Wise or PayPal account in your own name before you submit |
+| 5.1(c) | You are 18 or older | — |
+| 9.4 | Do not use HTB's name or trademarks without consent | Internal docs only; do not publish them |
+
+## 10. Write-up template — verified
+
+`submission/Machine-Writeup-Template.md` is **byte-identical** (ignoring CR) to
+`Machine/Machine-Writeup-Template.md` in `github.com/hackthebox/public-templates` at
+commit `310e89d` (2026-10-14), checked 2026-11-18. The upstream repo also has
+`Machine/examples/RE.md`, an example write-up, for style reference.

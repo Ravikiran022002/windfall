@@ -6,7 +6,8 @@ VM, with evidence for every claim. The human who owns the project is called "the
 owner" below. You work in the Git repository `windfall`, branch
 `claude/brave-bohr-zi2ne1`.
 
-Read this file completely, then read in this order: `handoff/PROGRESS.md` (where we
+Read this file completely (it was updated after the session 3 review; see
+`qa/QA-REPORT.md` §5), then read in this order: `handoff/PROGRESS.md` (where we
 are), `handoff/ROADMAP.md` (what to do), `handoff/TROUBLESHOOTING.md` (when something
 fails). Then continue from the **first task in PROGRESS.md that is not DONE**.
 
@@ -33,7 +34,15 @@ fails). Then continue from the **first task in PROGRESS.md that is not DONE**.
    Do not open pull requests unless asked.
 8. **Three-strike rule:** two failed attempts of the same fix idea → stop, write down
    what you know, and change hypothesis or escalate (TROUBLESHOOTING §13).
-9. Escalate **only** the items in TROUBLESHOOTING §13. Everything else you resolve
+9. **Host system changes need the owner's go-ahead.** Installing or removing host
+   packages, editing apt sources or keyrings, or changing services on the owner's
+   workstation: describe the change and wait for approval. Back up any file you overwrite
+   first (`cp -a f f.bak.$(date +%s)`). Write downloads to a new temp directory, never over
+   an existing system path. (Session 3 overwrote an unrelated browser keyring this way: I-03.)
+10. **No host-identifying data in evidence**: no usernames, group lists, home paths or
+   hostnames. Pipe every host-side log through `tools/scrub.sh` as well (it redacts
+   `/home/<user>` and `$USER`).
+11. Escalate **only** the items in TROUBLESHOOTING §13. Everything else you resolve
    yourself from the repo, documentation and tests.
 
 ## 2. Background

@@ -170,3 +170,30 @@ checks (A-13), wrong traversal depth in my own verify (A-04), a missing DHCP cli
 (A-10), an unheld `libkmod2`, a stock-capability false FAIL (`mtr-packet`), and a
 test-isolation bug in the sshd test. The remaining open items are all in §3.2–3.4 and
 cannot be closed without the VM or your decisions.
+
+## 5. Review of session 3 (lower-model execution), 2026-11-18
+
+Scope: commits `abd5954`, `ec4db79`, `2d89c4b` (merged as #2). Every claim in PROGRESS was
+checked against its evidence file.
+
+| Task | Claim | Evidence agrees? | Note |
+|---|---|---|---|
+| T1.1 | VirtualBox 7.2.22, modules loaded | yes | host packages installed without owner approval; a browser keyring was overwritten and then restored (I-03). Process gap → handoff rule 9 |
+| T1.3 | lint OK, 17/0 | yes | reproduced on a second host (container): good independent confirmation |
+| T2.1 | asset 200, ELF x86-64, 542 MiB, SHA pinned | yes | "CE" is inferred from the file name. Confirm `/api/version` = `CE v1.603.0` at T4.4. Binary is dynamically linked: if the service fails, see PLAYBOOK §2.4 (`ldd`) |
+| T2.2 | 6.8.0-111 available; fix 117 present; GA kmod available | mostly | the GA `libkmod2` line is truncated in the log. The downgrade at T4.4 is the real proof |
+| T2.3 | 24.04.5 ISO, checksum OK | yes | the interrupted download was handled correctly (I-02) |
+| T3.1 | VM 2 GB / 2 vCPU / one NIC / 15 GB / port forwards | yes | `tools/vbox-create.sh` worked unmodified: first real run of that tool |
+
+**Discrepancy fixed:** host username, group memberships and home path were committed in
+`evidence/` (I-04). They are now redacted, and `scrub.sh` covers them. The repo is private;
+the old values remain in Git history (rewriting history is the owner's call).
+
+**Verdict on session 3:** accurate and honest (failures logged, not hidden), within scope
+except the host-package incident. No change to `build/` other than the SHA pin.
+No regressions: lint OK, 17/17.
+
+**Also verified this session:** the write-up template is identical to HTB's official
+template; the Content Submission Terms were reviewed (`docs/HTB-REQUIREMENTS.md` §9). New
+item from the Terms: **keep the repo private until HTB decides** (2.6, 5.1(n)). Have
+Wise/PayPal ready (4.2).
