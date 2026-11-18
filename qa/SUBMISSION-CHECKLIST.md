@@ -3,10 +3,10 @@
 > Internal. Do not submit. Tick each box yourself, on the real VM.
 
 ## A. Decisions (before the final build)
-- [ ] QA-01 machine name decided (rename = `BOX_NAME` in `build/config.env` + docs search/replace)
+- [x] QA-01 machine name decided: `sluice`
 - [ ] QA-02 root step kept as kernel LPE, or ROOT-FALLBACK A implemented and re-audited
-- [ ] QA-03 page-cache self-heal kept (`ENABLE_PAGECACHE_HEAL`)
-- [ ] QA-05 traversal-depth behaviour accepted
+- [x] QA-03 page-cache self-heal: off
+- [x] QA-05 resolved by switching to HAProxy (verify on the VM)
 - [ ] QA-08 `user.txt` 640 accepted (mention in "Other")
 - [ ] QA-11 asked HTB / decided on disclosure of AI-assisted build scripts
 
@@ -42,8 +42,8 @@
 ## F. Documentation (your own words — HTB AI policy)
 - [ ] `submission/Machine-Writeup-Template.md` written by you from your solve; all commands copy-pasteable
 - [ ] Info for HTB: credentials (root + developer) from your saved creds file
-- [ ] Key processes: nginx, Windmill 1.603.0 (**intentionally vulnerable**), PostgreSQL, sshd
-- [ ] Automation: Windmill nightly backup (attach `02-seed-windmill.sh`), page-cache self-heal (attach `.py`, `.service`, `.timer`)
+- [ ] Key processes: HAProxy, Windmill 1.603.0 (**intentionally vulnerable**), PostgreSQL, sshd
+- [ ] Automation: Windmill nightly backup (attach `02-seed-windmill.sh`), page-cache self-heal only if you enabled it
 - [ ] Firewall: none (bind-address confinement); Docker: none
 - [ ] Other: held kernel + kmod and why; `$request_uri` proxy; id_rsa 644; user.txt 640; shared-instance note
 - [ ] Two separate links: VM image, write-up

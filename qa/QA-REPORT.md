@@ -16,7 +16,7 @@ root step on the built VM. There are also three design decisions only you can ma
 
 ## 1. Design challenges
 
-### QA-01 — The machine's name is the public exploit's name · **High (decision)**
+### QA-01 — The machine's name is the public exploit's name · **Resolved: renamed to `sluice`**
 The researcher who found CVE-2026-29059 published the chain as **"Windfall"**
 (`github.com/Chocapikk/Windfall`, blog "Windfall: From Path Traversal to RCE in
 Nextcloud Flow & Windmill"). Searching the machine name returns the exploit. A reviewer
@@ -33,7 +33,7 @@ pre-fix ABI, which minimises that number but does not eliminate it. Any such LPE
 on the same root step, so no step is skipped. **Fallback ready:**
 `design/ROOT-FALLBACK.md` A (narrative sudo helper), if review pushes back.
 
-### QA-03 — Shared instances and in-memory exploitation · **High → mitigated, partly**
+### QA-03 — Shared instances and in-memory exploitation · **Resolved by platform (HTB per-player instances); timer now off — see §7**
 The PoC modifies the page cache of `/usr/bin/su` (or `/etc/passwd`). It is not on disk,
 so it survives until eviction or reboot. On a shared HTB instance the next player runs
 `su` and gets root without exploiting anything, and `su` is broken for everyone else.
@@ -51,7 +51,7 @@ uses `SUPERADMIN_SECRET`. Both are blocked here (data dir 700, no secret; verifi
 in simulation). **You must still run the public tool against the built VM** to confirm
 it only reaches file read.
 
-### QA-05 — The traversal-depth behaviour · **Medium (decision)**
+### QA-05 — The traversal-depth behaviour · **Resolved in design (session 4: HAProxy), VM proof pending**
 Measured with the shipped nginx config: nginx decodes `%2f`/`%2e` before normalising.
 Any traversal that climbs above the URL root (> 5 `../` for this endpoint) gets **400**,
 encoded or not. 3–5 levels pass through raw, literal or encoded. Windmill's log dir
@@ -231,3 +231,18 @@ clone of the hardened build). lint OK; local tests 19/19.
 
 **Still open:** Metasploit modules not run (not installed on the host) ·
 T5.2 screenshots (owner, now in H5) · QA-01/02/03/11 decisions · everything from P6 on.
+
+## 7. Session 4 decisions (owner-approved 2026-11-18)
+
+| Item | Before | Now | Evidence | Still to prove on the VM |
+|---|---|---|---|---|
+| QA-01 name | "windfall", the public exploit's name | **`sluice`** (no HTB machine of that name found) | config + docs | hostname/domain at T6.3 |
+| QA-05 front end | nginx: 400 above 5 levels; needed `$request_uri`; public tools (hard-coded depth 6) failed unmodified | **HAProxy**, stock settings: path forwarded untouched | 21/21 local tests (HAProxy 2.8.30 + mock): ..%2F x3–x12 and literal x3–x8 → 200; redirect, port-in-Host and lookalike-Host behave | T6.3 verify + P6 5a unmodified tool |
+| QA-03 cleanup timer | on (60 s) | **off**: HTB Dedispawn = per-player instances; the timer could undo a player's own write | config | nothing installed (verify skips its checks) |
+| H5 | solve on `hardened` clone | solve on a **finalized** clone | ROADMAP H5 | finalize on the clone (also proves I-19) |
+
+Research notes behind these: the public tool's depth is `TRAVERSAL_DEPTH = 6` in
+`windfall.py` and in the Metasploit library's `constants.rb` (Chocapikk/Windfall
+@4ffd895), with no override. No HTB/THM/VulnHub box using CVE-2026-29059 was found; THM
+has a Copy Fail room and HTB a Copy Fail blog post, so the root step is well known
+(precedent for a public-kernel-LPE Easy root: HTB *Analytics*).

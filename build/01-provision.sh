@@ -57,7 +57,7 @@ fi
 # shellcheck disable=SC2046
 apt-mark hold $(kernel_hold_list) >/dev/null
 apt-get -y -qq -o Dpkg::Options::=--force-confold dist-upgrade
-apt-get install -y -qq nginx postgresql postgresql-contrib postgresql-client curl \
+apt-get install -y -qq haproxy postgresql postgresql-contrib postgresql-client curl \
     ca-certificates openssh-server python3 ifupdown isc-dhcp-client jq
 ok "Userspace fully upgraded; kernel and kmod held"
 
@@ -206,9 +206,9 @@ install -d -o "$WM_USER" -g "$WM_USER" -m 750 "$WM_HOME/logs" "$WM_HOME/cache"
 # Deliberately NO SUPERADMIN_SECRET: it would be recoverable through the same CVE
 # (/proc/self/environ) and open a second, unintended route to authenticated RCE.
 #
-# SERVER_BIND_ADDR pins the app to loopback so nginx is the only way in (I-12).
+# SERVER_BIND_ADDR pins the app to loopback so the HAProxy front end is the only way in (I-12).
 # Without it Windmill listens on 0.0.0.0:$WM_PORT and is reachable directly from the
-# HTB network, bypassing the vhost redirect and nginx's URL normalisation; there is
+# HTB network, bypassing the vhost redirect; there is
 # no firewall on this box, so the bind address is the only control. The variable is
 # NOT BIND_ADDR — measured against the 1.603.0 binary, only SERVER_BIND_ADDR has any
 # effect (BIND_ADDR, WM_BIND_ADDR, BIND_ADDRESS, ADDRESS, HOST, LISTEN_ADDR and
@@ -239,7 +239,7 @@ systemctl enable --now windmill.service
 # `systemctl enable --now` returns once systemd has FORKED the unit, not once the app
 # is healthy, and windmill.service sets Restart=always. A crash-looping Windmill
 # therefore satisfied the old unconditional ok() (I-08): stage 1 reported success
-# while /api/version was dead and nginx served 502. Probe the API for real instead.
+# while /api/version was dead and the proxy served 502/503. Probe the API for real instead.
 WM_SEEN=""
 for _ in $(seq 1 60); do
     WM_SEEN="$(curl -fsS -m 3 "http://127.0.0.1:${WM_PORT}/api/version" 2>/dev/null || true)"
@@ -254,17 +254,32 @@ done
 [[ "$WM_SEEN" != *EE* ]] || fail "Windmill is an Enterprise build ('$WM_SEEN'); WM_ASSET must be the CE amd64 binary"
 ok "Windmill '$WM_SEEN' answering on 127.0.0.1:${WM_PORT} as '$WM_USER'"
 
-# ─── 9. Nginx ─────────────────────────────────────────────────────────────────
-info "Configuring nginx..."
+# ─── 9. HAProxy (front end) ──────────────────────────────────────────────────
+# HAProxy rather than nginx (QA-05): nginx resolves "../" itself and answers 400 to
+# any path that climbs above the URL root, which broke the public exploit tools
+# (hard-coded depth 6) and needed a non-default `$request_uri` proxy_pass to reach the
+# bug at all. HAProxy forwards the path untouched with its stock settings.
+info "Configuring HAProxy..."
+if dpkg -s nginx-common &>/dev/null || dpkg -s nginx &>/dev/null; then
+    systemctl disable --now nginx &>/dev/null || true
+    apt-get purge -y -qq 'nginx*' || fail "could not purge nginx"
+    rm -rf /etc/nginx /var/log/nginx
+fi
 sed "s/__BOX_FQDN__/${BOX_FQDN}/g; s/__WM_PORT__/${WM_PORT}/g" \
-    "$SCRIPT_DIR/nginx/windfall.conf" > /etc/nginx/sites-available/windfall.conf
-chmod 644 /etc/nginx/sites-available/windfall.conf
-ln -sf /etc/nginx/sites-available/windfall.conf /etc/nginx/sites-enabled/windfall.conf
-rm -f /etc/nginx/sites-enabled/default
-nginx -t || fail "nginx config invalid"
-systemctl enable --now nginx
-systemctl reload nginx
-ok "nginx serving $BOX_FQDN on :80"
+    "$SCRIPT_DIR/haproxy/haproxy.cfg" > /etc/haproxy/haproxy.cfg
+chown root:root /etc/haproxy/haproxy.cfg
+chmod 644 /etc/haproxy/haproxy.cfg
+haproxy -c -q -f /etc/haproxy/haproxy.cfg || fail "HAProxy config invalid"
+systemctl enable haproxy >/dev/null
+systemctl restart haproxy
+PROXY_SEEN=""
+for _ in $(seq 1 15); do
+    PROXY_SEEN="$(curl -fsS -m 3 -H "Host: ${BOX_FQDN}" http://127.0.0.1/api/version 2>/dev/null || true)"
+    [[ -n "$PROXY_SEEN" ]] && break
+    sleep 2
+done
+[[ "$PROXY_SEEN" == *"$WM_VERSION"* ]] || fail "Windmill not reachable through HAProxy on :80 (got '${PROXY_SEEN:-nothing}')"
+ok "HAProxy serving $BOX_FQDN on :80 -> Windmill ('$PROXY_SEEN')"
 
 # ─── 10. Shared-instance self-heal (cleanup automation) ───────────────────────
 if [[ "$ENABLE_PAGECACHE_HEAL" == "1" ]]; then

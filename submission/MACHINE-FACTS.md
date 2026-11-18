@@ -14,8 +14,8 @@ to check facts against your running VM, then write every section of
 
 | Field | Value |
 |---|---|
-| Machine name / hostname | `windfall` (see QA-01 before keeping this name) |
-| Domain | `windfall.htb` (IP access → 301 to the domain) |
+| Machine name / hostname | `sluice` (renamed from Windfall, QA-01) |
+| Domain | `sluice.htb` (IP access → 301 to the domain) |
 | Base OS | Ubuntu 24.04.x LTS Server (minimal), userspace fully upgraded at build |
 | Kernel | `6.8.0-111-generic`, the only installed kernel, `apt-mark hold` |
 | Also held | `kmod`, `libkmod2` at `31+20240202-2ubuntu7` (newer ships an `algif_aead` block) |
@@ -33,7 +33,7 @@ to check facts against your running VM, then write every section of
 | `windmill` | `/usr/sbin/nologin` | `/home/windmill` | System account running the vulnerable service. |
 
 Passwords and flags: `/root/.windfall-credentials`, written by provision and **deleted
-by `make finalize`**. Copy it off first. Windmill app admin `admin@windfall.htb`
+by `make finalize`**. Copy it off first. Windmill app admin `admin@sluice.htb`
 (random password, `/root/.windfall-wm-admin`, also deleted). The vendor default
 `admin@windmill.dev` is deleted.
 
@@ -50,7 +50,7 @@ by `make finalize`**. Copy it off first. Windmill app admin `admin@windfall.htb`
 
 | Service | Unit | User | Bind | Role |
 |---|---|---|---|---|
-| nginx | `nginx.service` | `www-data` | `0.0.0.0:80` | Only public HTTP listener; vhost `windfall.htb`, reverse proxy with raw `$request_uri`. |
+| HAProxy | `haproxy.service` | `haproxy` (chrooted) | `0.0.0.0:80` | Only public HTTP listener; vhost `sluice.htb`, stock reverse proxy; other Host / bare IP → 301. |
 | Windmill | `windmill.service` | `windmill` | `127.0.0.1:8000` | **Intentionally vulnerable 1.603.0** (CVE-2026-29059). Stock upstream binary, no source to attach. |
 | PostgreSQL 16 | `postgresql.service` | `postgres` | `127.0.0.1:5432` | Windmill's datastore. Not on the attack path. |
 | OpenSSH | `ssh.service` | `root` | `0.0.0.0:22` | Key-only, `PermitRootLogin no` (drop-in `00-windfall.conf`). |
@@ -65,10 +65,8 @@ Config `/etc/windmill.env` (`640 root:windmill`), no `SUPERADMIN_SECRET`.
    tars `/srv/workspace` into Windmill's private `/tmp`, keeps 7 days. Realism only.
    Unscheduled jobs `f/ops/db_health` and `f/ops/disk_report` exist as workspace content.
    Source: `build/02-seed-windmill.sh`.
-2. **Cleanup timer** `pagecache-heal.timer`, every 60 s, root: evicts setuid binaries,
-   `/etc/passwd` and `/etc/group` from the page cache so one player's in-memory exploit
-   write does not persist for others. Source: `build/cleanup/pagecache-heal.py`,
-   `build/systemd/pagecache-heal.{service,timer}`.
+2. *(Optional, not installed by default)* `pagecache-heal.timer` — only if
+   `ENABLE_PAGECACHE_HEAL=1`; describe it here if you turn it on.
 
 No cron jobs.
 
@@ -80,12 +78,13 @@ No cron jobs.
 
 1. Kernel deliberately held at 6.8.0-111 (CVE-2026-31431 fixed in 6.8.0-117.117); `kmod`
    held because its update disables `algif_aead`; all else fully updated.
-2. nginx forwards `$request_uri` so the raw request reaches Windmill. nginx still
-   rejects traversals that climb above the URL root (400).
+2. HAProxy runs with stock settings and forwards paths unchanged (no special
+   directive is needed for the CVE to be reachable).
 3. `/home/developer/.ssh/id_rsa` is 644 on purpose: the single planted misconfiguration.
 4. `user.txt` is 640, not 644, so the file read cannot return it directly.
-5. The root step changes the page cache of a setuid binary; the cleanup timer reverts
-   it within ~60 s once no process maps it. Reboot or reset fully restores it.
+5. The root step changes the page cache of a setuid binary in memory only; a reboot
+   or reset fully restores it. No cleanup automation is installed for it (HTB
+   instances are per player).
 
 ## Screenshots to capture before hardening
 

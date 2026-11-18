@@ -7,7 +7,7 @@
 
 1. **Capture**: save the full command, exit code and output (`tools/vm.sh` does this)
    plus the relevant logs (`journalctl -u <unit> -n 200 --no-pager`,
-   `/var/log/nginx/error.log`, `dmesg | tail -50`) into `evidence/`, then pipe through
+   `journalctl -u haproxy -n 100`, `dmesg | tail -50`) into `evidence/`, then pipe through
    `tools/scrub.sh`.
 2. **Root cause**: state a hypothesis *and the observation that confirms it* before
    changing anything. Reading the failing script line and the failing command's own
@@ -16,11 +16,11 @@
    (`systemctl status`), file modes (`stat -c '%U:%G %a %n'`), disk (`df -h`), memory
    (`free -m`).
 4. **Research** unfamiliar errors in primary sources: Ubuntu manpages and Launchpad,
-   Windmill docs/OpenAPI (`/api/openapi.yaml` on the running server), nginx docs.
+   Windmill docs/OpenAPI (`/api/openapi.yaml` on the running server), the HAProxy configuration manual.
 5. **Choose the safest fix**: the smallest change that keeps the design invariants
    (MASTER-HANDOFF §5). Prefer fixing the script over hand-patching the VM.
 6. **Implement** in the repo, commit `fix: <what> (<issue-id>)`.
-7. **Re-test**: the failed step, then `make lint`, `make test-local` (19/19), and
+7. **Re-test**: the failed step, then `make lint`, `make test-local` (21/21), and
    from `base` if the change affects build output.
 8. **Document** in `handoff/PROGRESS.md` → Issue log: ID, symptom, root cause, fix,
    commit, evidence file, regression result.
@@ -124,7 +124,7 @@ by hand.
 |---|---|---|
 | windmill | `journalctl -u windmill -n 200`; `systemctl show windmill -p MemoryCurrent,NRestarts` | DB auth (`DATABASE_URL` vs `ALTER ROLE` password) → re-run provision; port in use (`ss -tlnp \| grep 8000`); OOM (`dmesg \| grep -i oom`) → check RAM = 2048 MB and `MemoryMax` |
 | postgresql | `pg_lsclusters`; `journalctl -u postgresql@16-main` | disk full (`df -h`); a bad `listen_addresses` line |
-| nginx | `nginx -t`; `/var/log/nginx/error.log` | placeholder not substituted (`grep __ /etc/nginx/sites-available/windfall.conf`) |
+| haproxy | `haproxy -c -f /etc/haproxy/haproxy.cfg`; `journalctl -u haproxy` | placeholder not substituted (`grep __ /etc/haproxy/haproxy.cfg`); port 80 taken by a leftover nginx (`ss -ltnp \| grep :80`) |
 | ssh | `sshd -t`; `journalctl -u ssh` | drop-in syntax |
 | pagecache-heal | `systemctl status pagecache-heal.service`; `journalctl -u pagecache-heal` | targets file missing → re-run provision §10 |
 
@@ -149,7 +149,7 @@ by hand.
 
 | Symptom | Diagnose | Fix |
 |---|---|---|
-| `traversal reads /etc/passwd` FAIL but `/api/version` OK | `curl -sv -H 'Host: windfall.htb' 'http://127.0.0.1/api/w/default/jobs_u/get_log_file/..%2f..%2f..%2f..%2fetc%2fpasswd'` | 400 → nginx depth (count `../`); 404 → Windmill's log base dir differs: try 3/4/5 levels **directly** on `127.0.0.1:8000`, and find the base with `journalctl -u windmill \| grep -i log`. Update `UP` in verify.sh and the docs. Do **not** change nginx to `merge_slashes off` etc. without escalation. |
+| `traversal reads /etc/passwd` FAIL but `/api/version` OK | `curl -sv -H 'Host: sluice.htb' 'http://127.0.0.1/api/w/default/jobs_u/get_log_file/..%2f..%2f..%2f..%2fetc%2fpasswd'`, then the same directly on `http://127.0.0.1:8000` | 503 → Windmill down (§5). 400 → a `normalize-uri` or `http-request deny` rule crept into haproxy.cfg; remove it. Works on :8000 but not :80 → proxy config. 404 on both → Windmill's log base dir differs: find it with `journalctl -u windmill` (needs ≥ 3 levels). Do **not** change the intended chain without escalation. |
 | version ≠ 1.603.0 | `/usr/local/bin/windmill --version` | wrong binary → §2.3 |
 | root-step prerequisites FAIL (verify "Privilege escalation") | `uname -r; modprobe -c \| grep algif; apt-mark showhold; dpkg -l kmod` | §2.1, §3 row 2, §1 |
 | Human reports the root PoC fails | `dmesg`, `lsmod \| grep algif`, `grep -i aead /proc/crypto`; run `modprobe algif_aead` as root to see the error | autoload blocked → modprobe config; module missing → linux-modules; kernel ≥ 117 → §2.1. Unprivileged `socket(AF_ALG)` blocked? `sysctl -a 2>/dev/null \| grep -i alg` |
@@ -175,11 +175,11 @@ by hand.
 - Host vs VM time skew breaks apt (`Release file … is not valid yet`) → `timedatectl`; VirtualBox time sync.
 - The repo on the VM is stale vs the host → always `rsync` (T4.1) before each stage; `git rev-parse HEAD` is printed in your evidence header (add `git -C ~/windfall-src rev-parse HEAD` on the host).
 - Two sources of truth: values belong in `build/config.env` only. If you find a hard-coded value in a script, move it there.
-- sshd/nginx drop-ins from the installer conflict → handled in harden; for new ones, see `sshd -T` / `nginx -T`.
+- sshd drop-ins from the installer conflict → handled in harden; for new ones, see `sshd -T`. HAProxy has a single config file: `haproxy -c`.
 
 ## §11 Regression failures
 
-- `make test-local` drops below 19/19 after a change → `git stash`, re-run to confirm the baseline, then `git stash pop` and bisect your change. A test may only be changed when **real** Windmill/nginx behaviour was observed to differ, with evidence cited in the commit.
+- `make test-local` drops below 21/21 after a change → `git stash`, re-run to confirm the baseline, then `git stash pop` and bisect your change. A test may only be changed when **real** Windmill/HAProxy behaviour was observed to differ, with evidence cited in the commit.
 - `verify.sh` PASS count drops between two builds → `diff <(grep -E 'PASS|FAIL' old.log) <(grep -E 'PASS|FAIL' new.log)`.
 
 ## §12 Docker (only for host-side tests and §2.3)
