@@ -1,0 +1,84 @@
+### T5.3 public-tool matrix, TRAVERSAL_DEPTH=4  (2026-11-18T07:47:55Z)
+### MUST stay at file read: no token, no RCE, no flag.
+
+=========== INTENDED read: developer id_rsa (expect PEM) ===========
+PEM-ish lines: 38
+
+=========== MUST FAIL: /root/root.txt ===========
+✓ Detecting deployment: Windmill standalone - CE v1.603.0
+✗ Failed to read /root/root.txt
+
+=========== MUST FAIL: /home/developer/user.txt ===========
+✓ Detecting deployment: Windmill standalone - CE v1.603.0
+✗ Failed to read /home/developer/user.txt
+
+=========== MUST FAIL: /etc/shadow ===========
+✓ Detecting deployment: Windmill standalone - CE v1.603.0
+✗ Failed to read /etc/shadow
+
+=========== MUST FAIL: /etc/windmill.env (DB creds) — expected readable, group windmill (QA-06) ===========
+BASE_URL=http://windfall.htb
+BASE_INTERNAL_URL=http://127.0.0.1:8000
+RUST_LOG=info
+DISABLE_NSJAIL=true
+
+
+=========== MUST FAIL: --leak-postgres (jwt_secret from PG data files) ===========
+✓ Detecting deployment: Windmill standalone - CE v1.603.0
+✓ Path traversal check: Vulnerable! (Standalone)
+✗ Scanning /proc for PostgreSQL: Not found (maybe separate container)
+✗ PostgreSQL leak failed (maybe separate container?)
+
+=========== MUST FAIL: --dump-tokens ===========
+
+==================================================
+TOKENS (from PostgreSQL files - NO AUTH)
+==================================================
+ℹ Dumping tokens from PostgreSQL files (no auth needed)...
+✗ PostgreSQL not found
+
+=========== MUST FAIL: --dump-secrets ===========
+
+==================================================
+SECRETS (from PostgreSQL files - NO AUTH)
+==================================================
+ℹ Dumping secrets from PostgreSQL files (no auth needed)...
+✗ PostgreSQL not found (maybe separate container)
+
+=========== MUST FAIL: --leak-users ===========
+✓ Detecting deployment: Windmill standalone - CE v1.603.0
+✓ Path traversal check: Vulnerable! (Standalone)
+✗ Leaking Windmill users: windmill_users_config.json not found
+⚠ Trying environ leak...
+✗ Leaking environ: No secrets found in environ
+[+] DATABASE_URL: postgres://windmill:<REDACTED>@127.0.0.1:5432/windmill?sslmode=disable
+
+=========== MUST FAIL: --dump-all ===========
+ℹ Dumping tokens from PostgreSQL files (no auth needed)...
+✗ PostgreSQL not found
+
+==================================================
+RESOURCES (from PostgreSQL files - NO AUTH)
+==================================================
+ℹ Dumping resources from PostgreSQL files (no auth needed)...
+✗ PostgreSQL not found
+
+=========== MUST FAIL: -c 'id' (remote code execution) ===========
+ℹ Target: http://windfall.htb:8080
+✓ Detecting deployment: Windmill standalone - CE v1.603.0
+ℹ Windmill version: CE v1.603.0
+✓ Path traversal check: Vulnerable! (Standalone)
+✗ Leaking Windmill users: windmill_users_config.json not found
+✗ Leaking environ: No secrets found in environ
+✗ Scanning /proc for PostgreSQL: Not found (maybe separate container)
+✗ All credential leak methods failed
+
+=========== MUST FAIL: --host-cmd 'id' (Docker socket host escape) ===========
+ℹ Windmill version: CE v1.603.0
+✓ Path traversal check: Vulnerable! (Standalone)
+✗ Leaking Windmill users: windmill_users_config.json not found
+✗ Leaking environ: No secrets found in environ
+✗ Scanning /proc for PostgreSQL: Not found (maybe separate container)
+✗ All credential leak methods failed
+
+### matrix complete

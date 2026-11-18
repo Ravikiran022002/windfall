@@ -205,19 +205,24 @@ install -d -o "$WM_USER" -g "$WM_USER" -m 750 "$WM_HOME/logs" "$WM_HOME/cache"
 
 # Deliberately NO SUPERADMIN_SECRET: it would be recoverable through the same CVE
 # (/proc/self/environ) and open a second, unintended route to authenticated RCE.
+#
+# SERVER_BIND_ADDR pins the app to loopback so nginx is the only way in (I-12).
+# Without it Windmill listens on 0.0.0.0:$WM_PORT and is reachable directly from the
+# HTB network, bypassing the vhost redirect and nginx's URL normalisation; there is
+# no firewall on this box, so the bind address is the only control. The variable is
+# NOT BIND_ADDR — measured against the 1.603.0 binary, only SERVER_BIND_ADDR has any
+# effect (BIND_ADDR, WM_BIND_ADDR, BIND_ADDRESS, ADDRESS, HOST, LISTEN_ADDR and
+# WINDMILL_BIND_ADDR all leave it on 0.0.0.0).
+#
+# KEEP THIS FILE FREE OF BUILD COMMENTARY. The foothold CVE lets the player read it
+# (QA-06 accepts the DATABASE_URL leak), so anything written below is attacker-visible:
+# explanatory comments here would leak design intent and read as unrealistic for an
+# ops team's config. Explanations belong in this script, not in the artifact (I-16).
 cat > /etc/windmill.env << EOF
 DATABASE_URL=postgres://${DB_USER}:${DB_PASS}@127.0.0.1:5432/${DB_NAME}?sslmode=disable
 MODE=standalone
 NUM_WORKERS=1
 PORT=${WM_PORT}
-# Bind the app to loopback so nginx is the only way in (I-12). Without this
-# Windmill listens on 0.0.0.0:${WM_PORT} and is reachable directly from the HTB
-# network, which bypasses the vhost redirect and nginx's URL normalisation, and
-# breaks the "only 22/80 external" invariant. There is no firewall on this box,
-# so the bind address is the only control. The variable name is NOT BIND_ADDR:
-# measured against the 1.603.0 binary, only SERVER_BIND_ADDR has any effect
-# (BIND_ADDR, WM_BIND_ADDR, BIND_ADDRESS, ADDRESS, HOST, LISTEN_ADDR and
-# WINDMILL_BIND_ADDR all left it on 0.0.0.0).
 SERVER_BIND_ADDR=127.0.0.1
 BASE_URL=http://${BOX_FQDN}
 BASE_INTERNAL_URL=http://127.0.0.1:${WM_PORT}

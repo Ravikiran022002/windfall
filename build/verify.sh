@@ -89,6 +89,10 @@ chk "cannot read $DEV_HOME/user.txt"         bash -c "cant_read $DEV_HOME/user.t
 chk "cannot read /etc/shadow"                bash -c "cant_read /etc/shadow"
 chk "cannot read /proc/1/environ"            bash -c "cant_read /proc/1/environ"
 chk "no SUPERADMIN_SECRET in Windmill env"   bash -c "P=\$(systemctl show windmill -p MainPID --value); [[ \$P -gt 0 ]] && ! grep -q SUPERADMIN_SECRET /etc/windmill.env && ! tr '\0' '\n' < /proc/\$P/environ | grep -q SUPERADMIN_SECRET"
+# The foothold lets the player read this file, so it must look like an ops team's
+# config and not like build output: no '#' commentary, no issue IDs (I-16).
+chk "Windmill env has no build commentary"   bash -c "! grep -qE '^[[:space:]]*#|I-[0-9]{2}' /etc/windmill.env"
+chk "Windmill binds loopback only"           bash -c "grep -qx 'SERVER_BIND_ADDR=127.0.0.1' /etc/windmill.env && ss -ltnH | awk '{print \$4}' | grep -qx '127.0.0.1:${WM_PORT}'"
 chk "PostgreSQL data dir unreadable"         bash -c "D=\$(sudo -u postgres psql -tAc 'SHOW data_directory'); [[ -f \$D/global/pg_control ]] && cant_read \$D/global/pg_control && ! sudo -u $WM_USER test -r \$D/global/pg_control"
 chk "windmill cannot read postgres /proc"    bash -c "P=\$(pgrep -u postgres -o postgres) && ! sudo -u $WM_USER cat /proc/\$P/environ"
 

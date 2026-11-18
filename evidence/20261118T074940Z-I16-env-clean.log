@@ -1,0 +1,20 @@
+# vm  : builder@127.0.0.1:2222
+# cmd : cd ~builder/windfall && bash build/01-provision.sh 2>&1 | tail -3; echo "=== windmill.env now ==="; cat /etc/windmill.env | sed "s/DATABASE_URL=.*/DATABASE_URL=<redacted>/"; echo "=== new checks ==="; bash build/verify.sh 2>&1 | grep -E "build commentary|binds loopback"
+# utc : Wednesday 18 November 2026 07:49:40 AM UTC
+[+] Stage 1 complete.
+[!] Credentials written to /root/.windfall-credentials — copy them off the VM now.
+  Next: sudo make seed
+=== windmill.env now ===
+DATABASE_URL=<redacted>
+MODE=standalone
+NUM_WORKERS=1
+PORT=8000
+SERVER_BIND_ADDR=127.0.0.1
+BASE_URL=http://windfall.htb
+BASE_INTERNAL_URL=http://127.0.0.1:8000
+RUST_LOG=info
+DISABLE_NSJAIL=true
+=== new checks ===
+ PASS  Windmill env has no build commentary
+ PASS  Windmill binds loopback only
+# exit: 0
