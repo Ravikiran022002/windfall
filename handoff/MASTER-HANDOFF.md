@@ -47,15 +47,15 @@ fails). Then continue from the **first task in PROGRESS.md that is not DONE**.
 
 ## 2. Background
 
-- **Machine:** "Windfall", Easy, Linux. HTB requires Ubuntu 24/26 or Debian 13,
+- **Machine:** "Sluice" (hostname `sluice`, domain `sluice.htb`; renamed from "Windfall" on 2026-11-18, QA-01 — the repo, VM name and `~/windfall` paths keep the old name), Easy, Linux. HTB requires Ubuntu 24/26 or Debian 13,
   ≤ 2 GB RAM, ≤ 2 vCPU, hostname = machine name, web on a `.htb` domain, VMware or
   VirtualBox export, flags at `/home/<user>/user.txt` (`root:<user>`) and
   `/root/root.txt` (`root:root`). Full notes: `docs/HTB-REQUIREMENTS.md`.
-- **Scenario:** a small ops team self-hosts Windmill (workflow automation) behind nginx
-  on `windfall.htb`. The instance is a few releases behind; the host kernel is behind on
+- **Scenario:** a small ops team self-hosts Windmill (workflow automation) behind HAProxy
+  on `sluice.htb`. The instance is a few releases behind; the host kernel is behind on
   patches; a developer once loosened permissions on their home directory.
 - **Intended chain (spoiler, needed for QA):**
-  1. `nmap` → 22, 80; port 80 redirects to `windfall.htb`; Windmill sign-in; `/api/version` → 1.603.0.
+  1. `nmap` → 22, 80; port 80 redirects to `sluice.htb`; Windmill sign-in; `/api/version` → 1.603.0.
   2. **Foothold:** CVE-2026-29059, an unauthenticated path traversal in
      `GET /api/w/<ws>/jobs_u/get_log_file/<path>` (fixed in 1.603.3). It reads files as
      the `windmill` user. Read `/etc/passwd` → user `developer`; read
@@ -63,21 +63,23 @@ fails). Then continue from the **first task in PROGRESS.md that is not DONE**.
      misconfiguration) → SSH as developer → `user.txt`.
   3. **Root:** kernel `6.8.0-111-generic` is vulnerable to CVE-2026-31431 "Copy Fail"
      (fixed in 6.8.0-117.117; needs `algif_aead` loadable). A public PoC → root → `root.txt`.
-- **Measured quirk (QA-05):** nginx returns 400 for any traversal deeper than 5 `../`
-  (encoded or not); 3–5 levels work. `verify.sh` uses 4.
+- **Front end (QA-05, changed 2026-11-18):** HAProxy with stock settings forwards the
+  path untouched, so traversal works at any depth ≥ 3, literal or encoded, and the
+  public tools work unmodified at their hard-coded depth 6. (nginx was dropped: it
+  400'd anything deeper than 5 and needed a non-default `$request_uri` proxy_pass.)
 
 ## 3. Architecture (details: `docs/ARCHITECTURE.md`)
 
 | Component | Facts |
 |---|---|
 | OS | Ubuntu 24.04 Server; userspace fully upgraded; kernel `6.8.0-111-generic` only + held; `kmod`/`libkmod2` held at `31+20240202-2ubuntu7` (newer ships `install algif_aead /bin/false`) |
-| nginx :80 | default server → 301 `http://windfall.htb/`; vhost proxies `http://127.0.0.1:8000$request_uri` |
+| HAProxy :80 | non-vhost Host / bare IP → 301 `http://sluice.htb/`; vhost (port in Host ignored) → `127.0.0.1:8000`; config `build/haproxy/haproxy.cfg` |
 | Windmill 1.603.0 | native binary `/usr/local/bin/windmill`, unit `windmill.service`, user `windmill` (nologin), env `/etc/windmill.env` (no SUPERADMIN_SECRET), loopback :8000 |
 | PostgreSQL 16 | loopback :5432, data dir 700 |
 | sshd :22 | key-only, no root login (`/etc/ssh/sshd_config.d/00-windfall.conf`) |
 | Accounts | `root`, `developer` (no sudo, no groups), `windmill`. The installer account is removed at finalize |
 | Flags | `user.txt` `root:developer 640`; `root.txt` `root:root 640` |
-| Automation | Windmill schedule `f/ops/workspace_backup` 03:00 UTC; root timer `pagecache-heal` (60 s) evicting setuid binaries + `/etc/passwd` + `/etc/group` from page cache |
+| Automation | Windmill schedule `f/ops/workspace_backup` 03:00 UTC. Optional root timer `pagecache-heal` is **off** (`ENABLE_PAGECACHE_HEAL=0`, H0.4) |
 | Network | ifupdown, `eth0` DHCP (`net.ifnames=0`); netplan, cloud-init, snapd removed |
 
 ### Repository map
@@ -87,7 +89,7 @@ build/config.env          ALL tunables. Single source of truth.
 build/lib/common.sh       helpers, hold list, algif check (sourced by every stage)
 build/lib/suid-allowlist.txt
 build/00-kernel.sh … 04-finalize.sh, verify.sh   stages (run on the VM via make)
-build/nginx/ systemd/ cleanup/                   deployed config
+build/haproxy/ systemd/ cleanup/                 deployed config
 tests/                    off-VM tests: mock upstream, mock Windmill API, runner (17 tests)
 tools/                    HOST side: vbox-create.sh, vm.sh (ssh + evidence), import-test.sh, scrub.sh
 docs/                     requirements, architecture, deployment (spoiler-free)
@@ -100,7 +102,7 @@ evidence/                 created by tools/vm.sh — scrubbed logs, commit them
 
 ## 4. Current state (as of handoff)
 
-**Done and verified (off-VM):** lint clean; 17/17 local tests (real nginx config + mock
+**Done and verified (off-VM):** lint clean; local tests (now 21/21: real HAProxy config + mock
 vulnerable upstream; real sshd precedence; seed flow vs mock API incl. refusal while the
 default login works); permission simulation (foothold works; user.txt/root.txt/shadow/
 `/proc/1/environ`/PG files unreadable through the traversal); seed endpoints and request
@@ -121,7 +123,7 @@ heal timer (QA-03). Defaults let you proceed through P5 without them.
 | Item | Where | Why it must stay |
 |---|---|---|
 | Windmill **1.603.0** | `WM_VERSION` | vulnerable to CVE-2026-29059 (< 1.603.3) |
-| `proxy_pass …$request_uri` | `build/nginx/windfall.conf` | without it the traversal never reaches Windmill |
+| HAProxy with **no** `normalize-uri` rule | `build/haproxy/haproxy.cfg` | a normaliser would block or alter the traversal; the public tools need depth 6 to pass |
 | home 755, `.ssh` 755, `id_rsa` 644 | `01-provision.sh` §5 | the single planted misconfiguration |
 | `user.txt` 640 | `USER_FLAG_MODE` | at 644 the traversal returns the flag (step skip, demonstrated) |
 | no `SUPERADMIN_SECRET`; vendor admin deleted | `01`, `02` | otherwise authenticated RCE (unintended route) |
@@ -140,7 +142,7 @@ behaviour), package-name drift, docs, tests, tools.
   disk, Internet, `ssh`, `rsync`, `nmap`, `curl`, `jq`, `git`, `shellcheck`, `python3`.
   Optional: Docker (fallback §2.3), Metasploit (T5.3).
 - `make test-local` must run in a disposable Linux VM/container as root (it changes
-  sshd drop-ins and runs nginx). Do not run it on the owner's workstation directly.
+  sshd drop-ins and runs HAProxy). Do not run it on the owner's workstation directly.
 - An Ubuntu 24.04.x live-server ISO (ROADMAP T2.3).
 - The owner performs the Ubuntu installation clicks (T3.2) and the solve (H5).
 
@@ -163,7 +165,7 @@ behaviour), package-name drift, docs, tests, tools.
 
 | Checkpoint | Condition to pass |
 |---|---|
-| C1 baseline | `make lint` OK and `make test-local` 19/19 (17 originally; +I-11 in session 3; +I-18 in session 4) |
+| C1 baseline | `make lint` OK and `make test-local` 21/21 (17 originally; +I-11 in session 3; +I-18 and the HAProxy tests in session 4) |
 | C2 kernel | `uname -r` = target after two reboots; one vmlinuz |
 | C3 build | provision + seed complete; "Vendor default login rejected"; idempotent re-run |
 | C4 white-box | T5.1 only allowed FAILs; T5.3/T5.4 nothing unintended |
@@ -175,7 +177,7 @@ behaviour), package-name drift, docs, tests, tools.
 ## 8. Regression and quality control
 
 After **every** change to `build/`, `tests/` or `tools/`: `make lint` → OK, then
-`make test-local` (in the disposable environment) → 19/19. If the change affects what
+`make test-local` (in the disposable environment) → 21/21. If the change affects what
 gets built: rebuild from `base` before the next checkpoint. Compare verify output
 with the previous run (`diff` of PASS/FAIL lines) and explain every difference. New
 behaviour on the box = new or updated check in `verify.sh`, and a mock update in

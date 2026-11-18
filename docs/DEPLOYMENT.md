@@ -42,14 +42,14 @@ sudo make finalize      # wipes creds/logs/repo and powers off
 Do not boot the VM again. Export it (File → Export Appliance / OVF) and keep a
 snapshot named **`clean`** in your local copy.
 
-Optional, before building: `make lint` and `make test-local` (needs root, nginx,
+Optional, before building: `make lint` and `make test-local` (needs root, haproxy,
 openssh-server, jq, python3; safe in a throwaway container).
 
 ## 3. Start / stop / reset
 
 | Action | How |
 |---|---|
-| Start | Power on. Services start at boot: `nginx`, `windmill`, `postgresql`, `ssh`. Allow ~60 s for Windmill. |
+| Start | Power on. Services start at boot: `haproxy`, `windmill`, `postgresql`, `ssh`. Allow ~60 s for Windmill. |
 | Stop | Power off from the hypervisor (do not log in). |
 | **Reset (canonical)** | Revert to the **`clean`** snapshot. This is how HTB resets a machine. |
 | Partial reset | A reboot clears in-memory state but **not** files players left on disk. Use the snapshot. |
@@ -76,7 +76,7 @@ exactly what an HTB VPN user sees, with the differences in §6.
 | `make seed` fails on an API call | It prints the HTTP status and body. Check the endpoint in Windmill's OpenAPI spec for that version (`/api/openapi.yaml` on the running instance) and fix the call. Do **not** add `|| true`. |
 | `make seed` says the default login STILL works | Never ship. Change the password in the Windmill UI (user settings) and delete the account in instance settings, then re-run `make seed`. |
 | Windmill not responding | `journalctl -u windmill -n 100`; `systemctl status postgresql`; memory: `systemctl show windmill -p MemoryCurrent`. |
-| `verify` FAIL on listeners | `ss -tlnp` — something other than sshd/nginx is listening publicly. |
+| `verify` FAIL on listeners | `ss -tlnp` — something other than sshd/HAProxy is listening publicly. |
 | `verify` FAIL on SUID allowlist | It prints the extra file. Find its package (`dpkg -S`) and remove it, or justify and add it to `build/lib/suid-allowlist.txt`. |
 | No network after harden reboot | The box needs a DHCP server on its NIC; `ip a` should show `eth0`. Check `/etc/network/interfaces` and `systemctl status networking`. |
 | UI shows a blank page via IP | Expected: IP access redirects to the box's domain. Add it to the attacker's `/etc/hosts`. |

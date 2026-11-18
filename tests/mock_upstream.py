@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""Mock of the VULNERABLE behaviour of Windmill's get_log_file, for testing the nginx
+"""Mock of the VULNERABLE behaviour of Windmill's get_log_file, for testing the reverse-proxy
 layer only. It mimics the advisory: the {filename} path parameter is percent-decoded
 (as axum's Path extractor does) and joined onto <TMP>/logs/ without sanitisation.
 
-It is NOT Windmill. It proves what nginx forwards, nothing about Windmill itself.
+It is NOT Windmill. It proves what the proxy forwards, nothing about Windmill itself.
 Usage: mock_upstream.py PORT
 """
 import http.server, os, sys, urllib.parse

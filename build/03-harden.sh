@@ -78,11 +78,12 @@ ok "Unintended paths closed"
 
 # ─── 3. SSH ───────────────────────────────────────────────────────────────────
 # sshd uses the FIRST value it reads for each keyword, and drop-ins are read in
-# lexical order. The original 99-windfall.conf lost to 50-cloud-init.conf
+# lexical order. The original 99- drop-in lost to 50-cloud-init.conf
 # (PasswordAuthentication yes on cloud/installer images). 00- wins.
 info "Configuring SSH..."
-rm -f /etc/ssh/sshd_config.d/99-windfall.conf /etc/ssh/sshd_config.d/50-cloud-init.conf
-cat > /etc/ssh/sshd_config.d/00-windfall.conf << 'EOF'
+rm -f /etc/ssh/sshd_config.d/99-windfall.conf /etc/ssh/sshd_config.d/00-windfall.conf \
+      /etc/ssh/sshd_config.d/50-cloud-init.conf
+cat > /etc/ssh/sshd_config.d/00-hardening.conf << 'EOF'
 PasswordAuthentication no
 KbdInteractiveAuthentication no
 PermitRootLogin no
@@ -182,7 +183,7 @@ ok "History files symlinked to /dev/null and root-owned"
 
 rm -f "/home/$DEV_USER/notes.txt"   # no planted TODO/hint files
 
-systemctl restart postgresql windmill nginx
+systemctl restart postgresql windmill haproxy
 echo ""
 ok "Stage 3 complete."
 warn "Reboot now (network naming changes), then: sudo make verify"

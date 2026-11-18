@@ -28,7 +28,7 @@ Legend: **MUST** = stated as mandatory · **SHOULD** = stated as recommended ·
 | Linux: **≤ 2 GB RAM, ≤ 2 CPU** (exceptions on request) | MUST | 2 GB / 2 vCPU | same |
 | Export as **VMware Workstation or VirtualBox**; avoid Hyper-V | MUST | OVA/VMX | same |
 | Hostname **matches the machine name exactly** | MUST | `windfall` | same |
-| Web apps on a **`.htb` domain** | MUST | `windfall.htb` | search extract |
+| Web apps on a **`.htb` domain** | MUST | `sluice.htb` | search extract |
 | Username matches home directory name | MUST | `developer`, `windmill` | flag section extract |
 | `en_US` locale | PRACTICE (unconfirmed) | set | repo's original notes |
 | `/etc/network/interfaces` instead of netplan; DHCP | PRACTICE (unconfirmed) | ifupdown on `eth0` | repo's original notes |
@@ -66,7 +66,7 @@ Submitting a machine as Easy that plays as Medium or Hard draws unfavourable rev
 
 Describe **all** automation, with copies of the scripts (cron jobs, scheduled tasks). **MUST**.
 The template explicitly lists "clean up" as a valid reason for automation.
-Windfall automation: Windmill's nightly backup job, and the page-cache self-heal timer.
+Automation on the box: Windmill's nightly backup job (the optional page-cache timer is off by default).
 
 ## 6. Submission package
 
@@ -108,7 +108,7 @@ Submitting accepts these terms. Clauses that touch this project:
 | 3.5 / 3.6 | You are the **sole author**; co-authors must waive moral rights | AI-assisted build scripts (QA-11): confirm with HTB that this is acceptable before you submit |
 | 5.1(k) | Content is **your original work**, not copied wholly or substantially from another source | The name "Windfall" is the public exploit's name (QA-01). The CVE and public PoCs are fine to *use*; do not ship third-party exploit code on the box |
 | 5.1(i)/(j) | No infringement of third-party IP | Windmill is shipped as an unmodified upstream binary under its own licence, which is the normal practice for HTB machines running OSS. State it in "Key processes" |
-| 5.1(m) | No harmful software that could affect HTB's or third-party systems | The box makes no outbound connections; the cleanup timer only touches local page cache |
+| 5.1(m) | No harmful software that could affect HTB's or third-party systems | The box makes no outbound connections |
 | 2.6, 5.1(n) | Until HTB accepts or rejects: **do not use the content elsewhere or let third parties use it** | Keep this repository **private** (it is private as of 2026-11-18). Do not publish the build, the write-up or the QA docs |
 | 2.3(b) | HTB may request modifications, at your cost | Keep the build reproducible (`make` stages from `base`) so changes are cheap |
 | 4.2 | Outside US/EU/UK, payment **only via Wise or PayPal** in your name; otherwise the content is deemed rejected | Have a Wise or PayPal account in your own name before you submit |

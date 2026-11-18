@@ -1,7 +1,10 @@
-# Windfall — HTB machine build
+# Sluice — HTB machine build
+
+(Repository name `windfall` is historical; the machine was renamed from "Windfall"
+because that is the name of the public exploit for its foothold CVE — QA-01.)
 
 Easy Linux machine for Hack The Box. Ubuntu 24.04, a self-hosted workflow-automation
-app behind nginx, two steps to root. This README is spoiler-light; the solution is
+app behind HAProxy, two steps to root. This README is spoiler-light; the solution is
 only in `design/BLUEPRINT.md` and `qa/`.
 
 > **Next steps:** give `handoff/MASTER-HANDOFF.md` to the executing model; track work
@@ -43,13 +46,13 @@ Anywhere, before building: `make lint` and `sudo make test-local`.
 build/
   config.env              All tunables (name, versions, kernel, flag modes)
   00-kernel.sh            Install + pin the target kernel (2 passes)
-  01-provision.sh         Packages, users, key, flags, PostgreSQL, Windmill, nginx
+  01-provision.sh         Packages, users, key, flags, PostgreSQL, Windmill, HAProxy
   02-seed-windmill.sh     Workspace content; retires the vendor default admin
   03-harden.sh            Close unintended paths, SSH, network, history
   04-finalize.sh          Remove creds/logs/repo, power off (last step)
   verify.sh               ~75 pre-submission checks through player-facing interfaces
   lib/                    Shared helpers, SUID allow-list
-  nginx/ systemd/ cleanup/
+  haproxy/ systemd/ cleanup/
 tests/                    Off-VM tests (mock upstream, mock API, runner)
 tools/                    Host side: VirtualBox VM creation, ssh+evidence runner, import test, scrubber
 handoff/                  Execution handoff: master prompt, roadmap, playbook, progress tracker

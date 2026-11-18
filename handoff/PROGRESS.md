@@ -21,10 +21,11 @@
 
 | ID | Task | Owner | Prereq | Status | Evidence / result |
 |---|---|---|---|---|---|
-| H0.1 | Name decision (QA-01) | H | — | TODO | |
+| H0.1 | Name decision (QA-01) | H | — | DONE | owner 2026-11-18: rename → **`sluice`** (implemented session 4, R1) |
 | H0.2 | AI-policy question to HTB (QA-11) | H | — | TODO | |
 | H0.3 | Root step kept (QA-02) | H | — | TODO (default keep) | |
-| H0.4 | Heal timer kept (QA-03) | H | — | TODO (default keep) | |
+| H0.4 | Heal timer kept (QA-03) | H | — | DONE | owner 2026-11-18: **off** (`ENABLE_PAGECACHE_HEAL=0`) — HTB Dedispawn gives per-player instances |
+| H0.5 | Front end nginx → HAProxy (QA-05) | H | — | DONE | owner 2026-11-18: **HAProxy** (implemented session 4; local tests 21/21) |
 | T1.1 | Host tooling present | M | — | DONE | `evidence/host-T1.1-tooling.log` → **VirtualBox 7.2.22r175245** (≥7.0); vboxdrv/vboxnetflt/vboxnetadp built for host kernel `7.1.13+parrot7-amd64` and loaded, `vboxdrv` active+enabled. nmap/ssh/git/python3/rsync/curl/docker present. `jq`+`shellcheck` deliberately not on host — unused by `tools/`, supplied by the `windfall-test` container. Host: Parrot 7.4 (Debian 13.6), VT-x on 16 threads, 108 GB free. See I-03 |
 | T1.2 | Repo on work branch | M | T1.1 | DONE | branch head `714ab79` merged to `main` (PR #1, `652ce83`); trees identical; session-3 work committed on `claude/brave-bohr-zi2ne1` per handoff rule 7 |
 | T1.3 | Baseline lint + test-local 17/17 | M | T1.2 | DONE | `evidence/host-T1.3-lint.log`, `evidence/host-T1.3-test-local.log` → lint OK, 17/0. **C1 PASS** |
@@ -44,13 +45,13 @@
 | T4.7 | Snapshot `built` | M | T4.6 | DONE | **refreshed** after the P5 fixes: `built` UUID `1dcd3d6c-813b-4b98-a671-0da2e21be3e6`, child of `base`, powered off. (First `built` `09d80611` deleted — it predated I-12 and so had Windmill on `0.0.0.0:8000`.) |
 | T5.1 | Pre-harden verify, only allowed FAILs; NOTE values recorded (QA-05) | M | T4.7 | DONE | `evidence/20261118T073605Z-verify-preharden-final.log` → **64 passed / 12 failed**, `check-preharden.sh` → **0 unexpected** (exit 0). Required fixes I-12/I-13/I-14/I-15. NOTEs recorded in QA-05: literal `../`×3 → **200** (encoding not required), `..%2f`×8 → **400**. Earlier runs invalid/failing: `…072547Z` was taken at `up 0 minutes` (premature, 50/26 — discarded); `…072752Z` settled at 63/13 with 4 unexpected |
 | T5.2 | UI realism check + screenshots (off-repo) | M | T4.7 | PARTIAL (API verified; screenshots need the owner) | `evidence/…T5.2-ui-realism-api.log`, `…T5.2-queue-and-username.log` → workspace **'Ops Automation'**, 3 scripts (`workspace_backup`, `db_health`, `disk_report`), 1 enabled schedule `0 0 3 * * *` UTC, **2 completed runs both `success:true`, 0 failed jobs**, no stuck queue (the one queued item is `scheduled_for 2026-11-19T03:00:00Z` = tomorrow's run). No placeholder text. **Browser screenshots not taken** — needs a GUI session; they are an owner step. Cosmetic finding I-18 |
-| T5.3 | Public tool + Metasploit stop at file read (QA-04/07) | M | T4.7 | DONE (Metasploit N/A) | `evidence/host-T5.3-pubtool-matrix.log` → **PASS: at most file read**. Intended works (`/etc/passwd`, `id_rsa` 38 PEM lines). Blocked: `root.txt`, `user.txt`, `/etc/shadow`, `--leak-postgres`, `--dump-tokens`, `--dump-secrets`, `--dump-all`, `--leak-users`, **`-c` RCE** (`All credential leak methods failed`), **`--host-cmd`** Docker escape. So CVE-2026-23696 SQLi→super_admin→RCE is unreachable: it needs credentials the traversal cannot yield. Metasploit not installed on this host → not run (the python tool covers both CVEs). Found I-16 |
+| T5.3 | Public tool + Metasploit stop at file read (QA-04/07) | M | T4.7 | DONE (Metasploit N/A) | `evidence/host-T5.3-pubtool-matrix.log` → **PASS: at most file read**. Intended works (`/etc/passwd`, `id_rsa` 38 PEM lines). Blocked: `root.txt`, `user.txt`, `/etc/shadow`, `--leak-postgres`, `--dump-tokens`, `--dump-secrets`, `--dump-all`, `--leak-users`, **`-c` RCE** (`All credential leak methods failed`), **`--host-cmd`** Docker escape. So CVE-2026-23696 SQLi→super_admin→RCE is unreachable: it needs credentials the traversal cannot yield. Metasploit not installed on this host → not run (the python tool covers both CVEs). Found I-16 | **Correction (session 4):** this run edited the tool (`TRAVERSAL_DEPTH` is a hard-coded constant, 6, with no CLI/env override); the unmodified tool fails through nginx. Superseded by P6 step 5a (unmodified tool vs HAProxy).
 | T5.4 | linpeas/lse as developer: nothing unintended | M | T4.7 | DONE | `evidence/20261118T090254Z-T5.4-lse-full.log` (lse `-l2`, 2225 lines) → **all 53 critical tests `nope`**; `evidence/20261118T090526Z-T5.4-linpeas.log` (2285 lines) → **zero 'You have write permissions'**. Expected findings only (kernel version, readable `id_rsa`). linpeas additionally **confirmed the intended primitive fires**: `Copy Fail (CVE-2026-31431) VULNERABLE: non-destructive AF_ALG/splice page-cache write triggered`. sudo disproved as a vector (`…T5.4-sudo-check.log` → PATCHED for CVE-2025-32463). Found I-17. Tools + probe file deleted (`…T5.4-cleanup.log`). **Caveat:** linpeas's Kernel Exploit Registry lists further CVEs matched on *upstream* version ranges that ignore Ubuntu backports — not shown exploitable, not disproved either; inherent to QA-02 |
 | T5.5 | Reboot stability, `systemctl --failed` = 0 | M | T4.7 | DONE | `evidence/20261118T090758Z-T5.5-verify-before-reboot.log` (66/14) vs `…091032Z-T5.5-verify-after-reboot.log` (**66/14 — identical**), `0 unexpected` both sides. **`systemctl --failed` → `0 loaded units listed`**. Flags survive: sha256 identical to T4.6. Post-reboot the whole foothold still works incl. `stolen key logs in over SSH`; all step-skips still blocked; kernel still `6.8.0-111-generic`, one kernel, held, `algif_aead` not blocked |
-| H5.1 | Human solve on a clone of `hardened` (foothold → user → root) | H | T6.5 | TODO | |
+| H5.1 | Human solve on a **finalized** clone of `hardened` (foothold → user → root) | H | T6.5 | TODO | |
 | H5.2 | Root step ×2 same boot, ×1 after reboot | H | H5.1 | TODO | |
-| H5.3 | Heal test: `su` prompts normally after 90 s | H | H5.2 | TODO | |
-| R1 | Rename (only if H0.1 = rename) | M | H0.1 | TODO / N/A | |
+| H5.3 | Reset test: after a reboot `su` prompts normally (timer off) | H | H5.2 | TODO | |
+| R1 | Rename (only if H0.1 = rename) | M | H0.1 | DONE | `BOX_NAME="sluice"`; shipped sshd drop-in renamed `00-hardening.conf`; docs updated; VM renamed at P7 1a |
 | T6.1 | Fresh build from `base` on final commit `<hash>` | M | H0.*, T5.*, R1 | TODO | |
 | T6.2 | Harden complete | M | T6.1 | TODO | |
 | T6.3 | Post-reboot verify **0 failed** (×2 boots) | M | T6.2 | TODO | |
@@ -89,6 +90,12 @@ SSH public keys appear). Review corrections:
 - Boundary note: T5.4's linpeas ran a *non-destructive* Copy Fail probe. Acceptable as
   white-box QA, but the root exploit itself stays the owner's (rule 5).
 
+## Decisions and changes, session 4 (owner approved 2026-11-18)
+
+Rename to `sluice` · HAProxy instead of nginx · cleanup timer off · H5 on a finalized
+clone. Tested: HAProxy behaviour with the shipped config (21/21 local tests). **The built
+VM and the `built` snapshot predate all of this**, so P6 (fresh build from `base`) is required.
+
 ## Test record
 
 Append one row per test run. Never edit old rows.
@@ -97,6 +104,7 @@ Append one row per test run. Never edit old rows.
 |---|---|---|---|---|---|
 | 2026-11-17 | e5d4f2c+ | make lint | OK | session | baseline |
 | 2026-11-17 | e5d4f2c+ | make test-local | 17/0 | session | baseline |
+| 2026-11-18 | session 4 (HAProxy/rename) | make lint + make test-local | OK; 21 passed / 0 failed | session | +2 (I-18 test earlier; HAProxy suite replaces nginx suite) |
 | 2026-11-17T14:06Z | 652ce83 | make lint (session 3, in `windfall-test` container) | OK | `host-T1.3-lint.log` | same as baseline |
 | 2026-11-17T14:06Z | 652ce83 | make test-local (session 3, container) | 17 passed / 0 failed | `host-T1.3-test-local.log` | same as baseline — baseline reproduced on a second host |
 | 2026-11-17T14:07Z | 652ce83+sha-pin | make lint + make test-local | OK; 17 passed / 0 failed | `host-T2.1-regression-after-sha-pin.log` | no change after pinning `WM_SHA256` |
@@ -129,4 +137,6 @@ Append one row per test run. Never edit old rows.
 | I-20 | session 4 review | Variable created at `u/admin/backup_host` while the workspace user is `admin2` (I-18): orphan owner shown in the UI | Path depended on the auto-assigned username | `f/ops/backup_host` (folder-owned, like the scripts); seed renames `admin2`→`admin` via `POST /users/rename/{email}` (in the 1.603.0 client), warn-only | Mock reproduces `admin2` then renames; new test (19th). Real-server rename untested → T6.1 | CLOSED (VM proof at T6.1) |
 | I-21 | session 4 review | `dpkg -s P && apt-get purge P \|\| true` in harden hides a failed purge | `\|\| true` binds to the whole list | `if dpkg -s; then purge \|\| fail; fi` | lint OK | CLOSED |
 | I-22 | session 4 review | H5 planned on pre-harden `built`: no human plays the shipped configuration | Roadmap order | P6 → snapshot `hardened` → H5 on its clone → P6b finalize from `hardened` | Roadmap/PROGRESS updated | CLOSED |
+| I-23 | session 4 research | Public tools fail unmodified: `windfall.py` and the Metasploit library hard-code `TRAVERSAL_DEPTH = 6`; nginx 400s anything deeper than 5 | nginx resolves `../` and rejects above-root paths; not configurable | Front end switched to HAProxy (stock, no `normalize-uri`); verify gains `public-tool depth 6` + `literal ../` checks; nginx purged if present | HAProxy 2.8.30 (noble pkg) + mock upstream: ..%2F x3–x12 and literal x3–x8 → 200, redirect OK; local tests 21/21. VM proof at T6.3 + P6 5a | CLOSED (VM proof pending) |
+| I-24 | session 4 review | T5.3 evidence did not state the public tool was edited to depth 4 | Evidence omission | T5.3 row corrected; P6 step 5a requires an unmodified clone (`git status --porcelain` empty) | — | CLOSED |
 | I-03 | T1.1, session 3 | `VBoxManage` absent; `virtualbox*` has no candidate in Parrot 7.4 repos | VirtualBox is not packaged in Parrot. Two follow-on errors during the fix: (a) repo line written as `https://virtualbox.org` instead of `https://download.virtualbox.org/virtualbox/debian`, so apt got an HTML page → `Clearsigned file isn't valid, got 'NOSPLIT'`, and the keyring filename in the line (`oracle-virtualbox-2016.gpg`) did not match the one the key command wrote (`oracle-vbox-2016.gpg`); (b) collateral: `/usr/share/keyrings/brave-browser-archive-keyring.gpg` was overwritten with brave.com HTML, breaking an unrelated repo | Verified both real keys by fingerprint (Oracle `B9F8D658…2980AECF`, Brave `DBF1A116…20038257`), restored both keyrings and wrote the correct repo URL; installed `virtualbox-7.2` 7.2.22-175245~Debian~trixie | `VBoxManage --version` = 7.2.22r175245; DKMS modules built for kernel `7.1.13+parrot7-amd64` and loaded; `apt-get update` clean on both repos (`host-T1.1-tooling.log`) | CLOSED |

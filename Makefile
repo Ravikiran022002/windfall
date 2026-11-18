@@ -1,7 +1,7 @@
 # Windfall — build orchestration
 #
 # Targets marked [VM] run ON THE BUILD VM (Ubuntu 24.04), as root.
-# 'lint' and 'test-local' run anywhere with bash, shellcheck, nginx and python3.
+# 'lint' and 'test-local' run anywhere with bash, shellcheck, haproxy and python3.
 
 SHELL := /bin/bash
 .DEFAULT_GOAL := help
@@ -44,7 +44,7 @@ finalize: ## [VM] Wipe credentials, logs and this repo; power off (LAST step)
 	bash build/04-finalize.sh
 
 status: ## [VM] Show service state
-	systemctl --no-pager status nginx windmill postgresql ssh | grep -E 'Loaded|Active|●'
+	systemctl --no-pager status haproxy windmill postgresql ssh | grep -E 'Loaded|Active|●'
 
 logs: ## [VM] Tail the Windmill journal
 	journalctl -u windmill -f
@@ -55,5 +55,5 @@ lint: ## Static checks: bash -n + shellcheck on every script
 	python3 -m py_compile build/cleanup/pagecache-heal.py
 	@echo "lint OK"
 
-test-local: ## Off-VM tests: nginx proxy behaviour + seed flow against a mock API
+test-local: ## Off-VM tests: HAProxy front-end behaviour + seed flow against a mock API
 	bash tests/run-local-tests.sh

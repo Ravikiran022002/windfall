@@ -12,9 +12,9 @@
           tcp/22 │                       tcp/80 │
                  ▼                              ▼
           ┌────────────┐              ┌──────────────────┐
-          │  OpenSSH   │              │      nginx       │  default_server: 301 → http://windfall.htb/
-          │ key-only,  │              │  vhost windfall  │  windfall.htb: reverse proxy,
-          │ no root    │              │  .htb            │  proxy_pass …$request_uri (raw URI)
+          │  OpenSSH   │              │     HAProxy      │  other Host / bare IP: 301 → http://sluice.htb/
+          │ key-only,  │              │  vhost windfall  │  sluice.htb: reverse proxy,
+          │ no root    │              │  .htb            │  forwards the path untouched (stock HAProxy)
           └────────────┘              └────────┬─────────┘
                                                │ 127.0.0.1:8000
                                                ▼
@@ -29,7 +29,7 @@
                                      │  PostgreSQL 16   │
                                      └──────────────────┘
 
-   root-only: pagecache-heal.timer (60 s) → /root/cleanup/pagecache-heal.py
+   (optional, OFF by default: root-only pagecache-heal.timer — see config.env)
 ```
 
 ## Hosts, accounts, files
@@ -38,20 +38,20 @@
 |---|---|
 | OS / kernel | Ubuntu 24.04 · `6.8.0-111-generic`, sole installed kernel, held |
 | Network | ifupdown, `eth0` DHCP (`net.ifnames=0`), netplan/cloud-init/snapd removed |
-| Listeners | `0.0.0.0:22` sshd · `0.0.0.0:80` nginx · `127.0.0.1:8000` Windmill · `127.0.0.1:5432` PostgreSQL |
+| Listeners | `0.0.0.0:22` sshd · `0.0.0.0:80` HAProxy · `127.0.0.1:8000` Windmill · `127.0.0.1:5432` PostgreSQL |
 | `root` | password set at build, no SSH login |
 | `developer` | `/bin/bash`, SSH key-only, no sudo, no privileged groups, owns `/srv/workspace` |
 | `windmill` | system account, `/usr/sbin/nologin`, home `/home/windmill` 750 |
 | Flags | `/home/developer/user.txt` `root:developer 640` · `/root/root.txt` `root:root 640` |
 | Windmill config | `/etc/windmill.env` `root:windmill 640` (DATABASE_URL, no SUPERADMIN_SECRET) |
-| Windmill app admin | `admin@windfall.htb`, random password (recorded off-box only); vendor default account deleted |
+| Windmill app admin | `admin@sluice.htb`, random password (recorded off-box only); vendor default account deleted |
 
 ## Automation
 
 | What | Runs as | Schedule | Purpose |
 |---|---|---|---|
 | Windmill schedule `f/ops/workspace_backup` | `windmill` | 03:00 UTC daily | Scenario realism: tars `/srv/workspace` into Windmill's private `/tmp`, keeps 7 days |
-| `pagecache-heal.timer` | `root` | every 60 s | Cleanup: evicts setuid binaries, `/etc/passwd` and `/etc/group` from the page cache so one player's in-memory kernel-exploit write does not persist for the next player |
+| `pagecache-heal.timer` | `root` | every 60 s | **Not installed** (`ENABLE_PAGECACHE_HEAL=0`). HTB now gives each player a dedicated instance, so the shared-instance problem it solved is gone; kept as opt-in |
 
 No cron jobs, no custom firewall rules, no Docker.
 
@@ -59,7 +59,7 @@ No cron jobs, no custom firewall rules, no Docker.
 
 ```
 00-kernel.sh   (pass 1) install + pin target kernel → reboot → (pass 2) purge others
-01-provision.sh hold kernel/kmod, full userspace upgrade, users, key, flags, PG, Windmill, nginx, heal timer
+01-provision.sh hold kernel/kmod, full userspace upgrade, users, key, flags, PG, Windmill, HAProxy (heal timer only if ENABLE_PAGECACHE_HEAL=1)
 02-seed-windmill.sh  workspace content via API; retires vendor default admin (fails if it cannot)
    ── author solves the box by hand ──
 03-harden.sh   close unintended paths, sshd, cloud-init, eth0/ifupdown, history → reboot
