@@ -1,0 +1,21 @@
+# T2.3 — Ubuntu ISO downloaded and verified (host, 2026-11-17T15:55:52Z)
+
+Chosen: ubuntu-24.04.5-live-server-amd64.iso (latest 24.04 point release;
+releases.ubuntu.com/24.04 also offers 24.04.3 and 24.04.4).
+
+$ curl -sI .../ubuntu-24.04.5-live-server-amd64.iso
+HTTP/1.1 200 OK
+Content-Length: 4080486400
+
+NOTE: first attempt died at 1769/3891 MiB with 'curl: (56) Recv failure:
+Connection reset by peer' (transient host network, not a bad mirror). Resumed
+with 'curl -C - --retry 10 --retry-all-errors'; remaining 2121 MiB completed.
+
+$ ls -l ubuntu-24.04.5-live-server-amd64.iso
+4080486400   # == Content-Length, so the file is complete
+
+$ sha256sum -c   (expected hash from https://releases.ubuntu.com/24.04/SHA256SUMS)
+97f3d7ffb032c3eb3b23d2c8be9cc76e60c2c1f2c0146ba5ba9fe01cafae0fd8  ubuntu-24.04.5-live-server-amd64.iso
+ubuntu-24.04.5-live-server-amd64.iso: OK
+
+RESULT: PASS. Stored at ~/Downloads/ (outside the repo; *.iso is gitignored).

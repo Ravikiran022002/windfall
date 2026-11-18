@@ -25,14 +25,14 @@
 | H0.2 | AI-policy question to HTB (QA-11) | H | — | TODO | |
 | H0.3 | Root step kept (QA-02) | H | — | TODO (default keep) | |
 | H0.4 | Heal timer kept (QA-03) | H | — | TODO (default keep) | |
-| T1.1 | Host tooling present | M | — | TODO | |
-| T1.2 | Repo on work branch | M | T1.1 | TODO | |
-| T1.3 | Baseline lint + test-local 17/17 | M | T1.2 | TODO | |
-| T2.1 | Windmill asset confirmed, SHA-256 pinned | M | T1.3 | TODO | |
-| T2.2 | Kernel 6.8.0-111 available | M | T1.3 | TODO | |
-| T2.3 | ISO downloaded + checksum OK | M | — | TODO | |
-| T3.1 | VM created (tools/vbox-create.sh) | M | T2.* | TODO | |
-| T3.2 | Ubuntu installed, SSH 2222 works | H | T3.1 | TODO | |
+| T1.1 | Host tooling present | M | — | DONE | `evidence/host-T1.1-tooling.log` → **VirtualBox 7.2.22r175245** (≥7.0); vboxdrv/vboxnetflt/vboxnetadp built for host kernel `7.1.13+parrot7-amd64` and loaded, `vboxdrv` active+enabled. nmap/ssh/git/python3/rsync/curl/docker present. `jq`+`shellcheck` deliberately not on host — unused by `tools/`, supplied by the `windfall-test` container. Host: Parrot 7.4 (Debian 13.6), VT-x on 16 threads, 108 GB free. See I-03 |
+| T1.2 | Repo on work branch | M | T1.1 | DONE | branch head `714ab79` merged to `main` (PR #1, `652ce83`); trees identical; session-3 work committed on `claude/brave-bohr-zi2ne1` per handoff rule 7 |
+| T1.3 | Baseline lint + test-local 17/17 | M | T1.2 | DONE | `evidence/host-T1.3-lint.log`, `evidence/host-T1.3-test-local.log` → lint OK, 17/0. **C1 PASS** |
+| T2.1 | Windmill asset confirmed, SHA-256 pinned | M | T1.3 | DONE | `evidence/host-T2.1-windmill-asset.log` → HTTP 200, 542 MiB x86-64 ELF, `WM_SHA256` pinned to `fa993d89…05115`; regression `evidence/host-T2.1-regression-after-sha-pin.log` 17/0 |
+| T2.2 | Kernel 6.8.0-111 available | M | T1.3 | DONE | `evidence/host-T2.2-kernel-availability.log` → image+modules Candidate `6.8.0-111.111` in noble-updates; `6.8.0-117` (the fix) confirmed present; GA `kmod 31+20240202-2ubuntu7` still in noble/main (hold is satisfiable) |
+| T2.3 | ISO downloaded + checksum OK | M | — | DONE | `evidence/host-T2.3-ubuntu-iso.log` → `ubuntu-24.04.5-live-server-amd64.iso`, 4080486400 B, `sha256sum -c` = **OK** (`97f3d7ff…e0fd8`). At `~/Downloads/`, off-repo. Resumed once after a transient reset (I-02) |
+| T3.1 | VM created (tools/vbox-create.sh) | M | T2.* | DONE | `evidence/host-T3.1-vbox-create.log` → VM `windfall` UUID `ff5872af-…d186d`; **Memory 2048MB, CPUs 2**, NIC 1 NAT + both rules (2222→22, 8080→80), NICs 2–8 disabled (one-NIC invariant holds), 15 GB VDI, ISO on IDE. State: powered off. First real run of `tools/vbox-create.sh` — script worked unmodified |
+| T3.2 | Ubuntu installed, SSH 2222 works | H | T3.1 | BLOCKED(waiting on owner) | ~15 min of GUI install clicks; see ROADMAP T3.2 for the exact choices |
 | T3.3 | Snapshot `base` | M | T3.2 | TODO | |
 | T4.1 | Repo rsynced to VM | M | T3.3 | TODO | |
 | T4.2 | Kernel pass 1 + reboot | M | T4.1 | TODO | |
@@ -69,9 +69,14 @@ Append one row per test run. Never edit old rows.
 |---|---|---|---|---|---|
 | 2026-11-17 | e5d4f2c+ | make lint | OK | session | baseline |
 | 2026-11-17 | e5d4f2c+ | make test-local | 17/0 | session | baseline |
+| 2026-11-17T14:06Z | 652ce83 | make lint (session 3, in `windfall-test` container) | OK | `host-T1.3-lint.log` | same as baseline |
+| 2026-11-17T14:06Z | 652ce83 | make test-local (session 3, container) | 17 passed / 0 failed | `host-T1.3-test-local.log` | same as baseline — baseline reproduced on a second host |
+| 2026-11-17T14:07Z | 652ce83+sha-pin | make lint + make test-local | OK; 17 passed / 0 failed | `host-T2.1-regression-after-sha-pin.log` | no change after pinning `WM_SHA256` |
 
 ## Issue log
 
 | ID | Found in | Symptom | Root cause | Fix (commit) | Verification | Status |
 |---|---|---|---|---|---|---|
 | I-01 | design review, session 2 | Installer admin account (sudo) would ship on image | No build step removed it | finalize removes UID≥1000 except developer; verify checks (e5d4f2c) | lint only; **VM test pending (T6.4)** | OPEN-untested |
+| I-02 | T2.3, session 3 | ISO download aborted at 1769/3891 MiB, `curl: (56) Recv failure: Connection reset by peer`; sha256 then mismatched | Incomplete file (1855897600 of 4080486400 B) from a transient host-network reset — not a corrupt mirror or a repo defect | none needed (environmental); re-fetched with `curl -C - --retry 10 --retry-all-errors` | Final size == Content-Length and `sha256sum -c` = OK (`host-T2.3-ubuntu-iso.log`) | CLOSED |
+| I-03 | T1.1, session 3 | `VBoxManage` absent; `virtualbox*` has no candidate in Parrot 7.4 repos | VirtualBox is not packaged in Parrot. Two follow-on errors during the fix: (a) repo line written as `https://virtualbox.org` instead of `https://download.virtualbox.org/virtualbox/debian`, so apt got an HTML page → `Clearsigned file isn't valid, got 'NOSPLIT'`, and the keyring filename in the line (`oracle-virtualbox-2016.gpg`) did not match the one the key command wrote (`oracle-vbox-2016.gpg`); (b) collateral: `/usr/share/keyrings/brave-browser-archive-keyring.gpg` was overwritten with brave.com HTML, breaking an unrelated repo | Verified both real keys by fingerprint (Oracle `B9F8D658…2980AECF`, Brave `DBF1A116…20038257`), restored both keyrings and wrote the correct repo URL; installed `virtualbox-7.2` 7.2.22-175245~Debian~trixie | `VBoxManage --version` = 7.2.22r175245; DKMS modules built for kernel `7.1.13+parrot7-amd64` and loaded; `apt-get update` clean on both repos (`host-T1.1-tooling.log`) | CLOSED |

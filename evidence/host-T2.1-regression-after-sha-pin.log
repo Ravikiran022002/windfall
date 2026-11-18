@@ -1,0 +1,6 @@
+python3 -m py_compile build/cleanup/pagecache-heal.py
+lint OK
+---
+PASS  pagecache-heal runs and tolerates missing paths
+
+local tests: 17 passed / 0 failed

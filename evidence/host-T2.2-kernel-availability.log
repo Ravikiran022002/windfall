@@ -1,0 +1,50 @@
+=== linux-image-6.8.0-111-generic ===
+linux-image-6.8.0-111-generic:
+  Installed: (none)
+  Candidate: 6.8.0-111.111
+  Version table:
+     6.8.0-111.111 500
+        500 http://archive.ubuntu.com/ubuntu noble-updates/main amd64 Packages
+=== linux-modules-6.8.0-111-generic ===
+linux-modules-6.8.0-111-generic:
+  Installed: (none)
+  Candidate: 6.8.0-111.111
+  Version table:
+     6.8.0-111.111 500
+        500 http://archive.ubuntu.com/ubuntu noble-updates/main amd64 Packages
+=== all available 6.8.0-N image ABIs ===
+linux-image-6.8.0-41-generic
+linux-image-6.8.0-53-generic
+linux-image-6.8.0-71-generic
+linux-image-6.8.0-100-generic
+linux-image-6.8.0-101-generic
+linux-image-6.8.0-106-generic
+linux-image-6.8.0-107-generic
+linux-image-6.8.0-110-generic
+linux-image-6.8.0-111-generic
+linux-image-6.8.0-117-generic
+linux-image-6.8.0-124-generic
+linux-image-6.8.0-134-generic
+linux-image-6.8.0-136-generic
+linux-image-6.8.0-137-generic
+linux-image-6.8.0-138-generic
+linux-image-6.8.0-139-generic
+linux-image-6.8.0-142-generic
+linux-image-6.8.0-146-generic
+linux-image-6.8.0-147-generic
+linux-image-6.8.0-149-generic
+=== kmod/libkmod2 policy ===
+kmod:
+  Installed: (none)
+  Candidate: 31+20240202-2ubuntu7.2
+  Version table:
+     31+20240202-2ubuntu7.2 500
+        500 http://archive.ubuntu.com/ubuntu noble-updates/main amd64 Packages
+        500 http://security.ubuntu.com/ubuntu noble-security/main amd64 Packages
+     31+20240202-2ubuntu7 500
+        500 http://archive.ubuntu.com/ubuntu noble/main amd64 Packages
+libkmod2:
+  Installed: (none)
+  Candidate: 31+20240202-2ubuntu7.2
+  Version table:
+     31+20240202-2ubuntu7.2 500

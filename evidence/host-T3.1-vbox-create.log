@@ -1,0 +1,29 @@
+Virtual machine 'windfall' is created and registered.
+UUID: ff5872af-cb58-4754-b789-d3a0812d186d
+Settings file: '/home/ravik/VirtualBox VMs/windfall/windfall.vbox'
+0%...10%...20%...30%...40%...50%...60%...70%...80%...90%...100%
+Medium created. UUID: 77dabe50-60ba-439e-b7bb-52b6fed8d9b4
+Memory size:                 2048MB
+Number of CPUs:              2
+NIC 1:                       MAC: 08002768E3EC, Attachment: NAT, Cable connected: on, Trace: off (file: none), Type: 82540EM, Reported speed: 0 Mbps, Boot priority: 0, Promisc Policy: deny, Bandwidth group: none
+NIC 1 Settings:
+NIC 1 Rule(0):   name = http, protocol = tcp, host ip = 127.0.0.1, host port = 8080, guest ip = , guest port = 80
+NIC 1 Rule(1):   name = ssh, protocol = tcp, host ip = 127.0.0.1, host port = 2222, guest ip = , guest port = 22
+Created windfall. Start it with: VBoxManage startvm windfall --type gui   (human installs Ubuntu)
+
+=== NIC invariant check (ROADMAP T3.1: exactly one NIC) ===
+NIC 1:                       MAC: 08002768E3EC, Attachment: NAT, Cable connected: on, Trace: off (file: none), Type: 82540EM, Reported speed: 0 Mbps, Boot priority: 0, Promisc Policy: deny, Bandwidth group: none
+NIC 1 Settings:
+NIC 1 Rule(0):   name = http, protocol = tcp, host ip = 127.0.0.1, host port = 8080, guest ip = , guest port = 80
+NIC 1 Rule(1):   name = ssh, protocol = tcp, host ip = 127.0.0.1, host port = 2222, guest ip = , guest port = 22
+NIC 2:                       disabled
+NIC 3:                       disabled
+NIC 4:                       disabled
+NIC 5:                       disabled
+NIC 6:                       disabled
+NIC 7:                       disabled
+NIC 8:                       disabled
+
+=== storage ===
+#0: 'SATA', Type: IntelAhci, Instance: 0, Ports: 30 (max 30), Bootable
+#1: 'IDE', Type: PIIX4, Instance: 0, Ports: 2 (max 2), Bootable

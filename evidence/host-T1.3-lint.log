@@ -1,0 +1,5 @@
+=== make lint ===
+shellcheck -x -S warning build/*.sh build/lib/common.sh tests/*.sh tools/*.sh
+python3 -m py_compile build/cleanup/pagecache-heal.py
+lint OK
+EXIT=0
