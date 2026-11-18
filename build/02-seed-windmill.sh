@@ -127,9 +127,11 @@ else
 fi
 
 # ─── 3. Variables (referenced by jobs, never inlined) ─────────────────────────
-if ! api GET "/w/$WS/variables/get/u/admin/backup_host" >/dev/null 2>&1; then
+# Folder-owned (f/ops), like the scripts that use it. A u/<user>/ path would depend
+# on the username Windmill assigns, which is 'admin2' until the rename below (I-18).
+if ! api GET "/w/$WS/variables/get/f/ops/backup_host" >/dev/null 2>&1; then
     api POST "/w/$WS/variables/create" "$(jq -nc --arg h "backup01.$BOX_FQDN" \
-        '{path:"u/admin/backup_host",value:$h,is_secret:false,
+        '{path:"f/ops/backup_host",value:$h,is_secret:false,
           description:"Destination host for nightly workspace backups"}')" >/dev/null \
         || fail "Could not create variable"
 fi
@@ -205,6 +207,19 @@ api DELETE "/users/delete/$DEFAULT_EMAIL" >/dev/null 2>&1 \
 CODE="$(login_code "$DEFAULT_EMAIL" "$DEFAULT_PASS")"
 [[ ! "$CODE" =~ ^2 ]] || fail "$DEFAULT_EMAIL / $DEFAULT_PASS STILL logs in (HTTP $CODE). Do not ship."
 ok "Vendor default login rejected (HTTP $CODE)"
+
+# Windmill derives usernames from the email local-part. Ours was created while the
+# vendor account still held 'admin', so it became 'admin2' — visible all over the UI
+# as the author of every job (I-18). The vendor account is gone now; take the name back.
+CUR_USER="$(api GET "/w/$WS/users/list" 2>/dev/null \
+    | jq -r --arg e "$WM_ADMIN_EMAIL" '.[] | select(.email==$e) | .username' 2>/dev/null || true)"
+if [[ "$CUR_USER" == "admin" ]]; then
+    ok "Workspace username is 'admin'"
+elif api POST "/users/rename/$WM_ADMIN_EMAIL" '{"new_username":"admin"}' >/dev/null; then
+    ok "Renamed workspace username '${CUR_USER:-?}' -> 'admin'"
+else
+    warn "Could not rename '${CUR_USER:-?}' to 'admin' (cosmetic; jobs show the old name)"
+fi
 
 # ─── 7. Self-check ────────────────────────────────────────────────────────────
 for p in f/ops/workspace_backup f/ops/db_health f/ops/disk_report; do

@@ -48,9 +48,16 @@ info "Removing build/installer accounts..."
 trap '' HUP
 for U in $(awk -F: -v d="$DEV_USER" '$3>=1000 && $3<65534 && $1!=d {print $1}' /etc/passwd); do
     userdel -f -r "$U" 2>/dev/null || userdel -f "$U"
-    rm -f "/etc/sudoers.d/$U" "/var/lib/sudo/lectured/$U"
+    # Any sudoers drop-in that names this account, whatever its file name — the build
+    # operator's NOPASSWD rule lives in e.g. /etc/sudoers.d/90-builder, not .../builder.
+    for F in /etc/sudoers.d/*; do
+        [[ -f "$F" && "$(basename "$F")" != README ]] || continue
+        grep -qw -- "$U" "$F" && { rm -f "$F"; warn "  removed sudoers drop-in $F"; }
+    done
+    rm -f "/var/lib/sudo/lectured/$U"
     warn "  removed account $U"
 done
+visudo -c >/dev/null || fail "sudoers no longer parses after account removal"
 EXTRA="$(awk -F: -v d="$DEV_USER" '$3>=1000 && $3<65534 && $1!=d {print $1}' /etc/passwd)"
 [[ -z "$EXTRA" ]] || fail "Accounts still present: $EXTRA"
 [[ -z "$(getent group sudo | cut -d: -f4)" ]] || fail "sudo group not empty: $(getent group sudo)"

@@ -12,6 +12,7 @@ import http.server, json, sys, secrets
 BROKEN = "--broken-retire" in sys.argv
 users = {"admin@windmill.dev": "changeme"}
 tokens, workspaces, variables, scripts, schedules = {}, set(), set(), {}, set()
+usernames = {}   # email -> workspace username, derived from the local-part like 1.603.0
 
 class H(http.server.BaseHTTPRequestHandler):
     def log_message(self, *a): pass
@@ -37,6 +38,8 @@ class H(http.server.BaseHTTPRequestHandler):
         # Report the 1.603.0 default so the mock matches the real server.
         if p == "/settings/global/automate_username_creation":
             return self._send(200, json.dumps(True))
+        if p.endswith("/users/list"):
+            return self._send(200, [{"email": e, "username": u} for e, u in usernames.items()])
         if p.endswith("/workspaces/get_settings"):
             ws = p.split("/")[2]
             return self._send(200, {}) if ws in workspaces else self._send(404, "no ws")
@@ -64,7 +67,17 @@ class H(http.server.BaseHTTPRequestHandler):
             if b["email"] in users:
                 return self._send(400, "an account with the email %s already exists" % b["email"])
             users[b["email"]] = b["password"]
+            base = b["email"].split("@")[0]; name = base; n = 1
+            while name in usernames.values() or (base == "admin" and "admin@windmill.dev" in users and name == "admin"):
+                n += 1; name = "%s%d" % (base, n)
+            usernames[b["email"]] = name
             return self._send(201, "created")
+        if p.startswith("/users/rename/"):
+            e = p.split("/users/rename/")[1]
+            if e not in users: return self._send(404, "no such user")
+            new = b["new_username"]
+            if new in [v for k, v in usernames.items() if k != e]: return self._send(400, "username taken")
+            usernames[e] = new; return self._send(200, "ok")
         if p == "/users/setpassword":
             if not BROKEN: users[who] = b["password"]
             return self._send(200, "ok")

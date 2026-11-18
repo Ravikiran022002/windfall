@@ -60,7 +60,7 @@ fi
 # verify flags and that nothing on a server needs (I-14). Removing PackageKit
 # also takes software-properties-common, which is likewise unused here.
 for P in packagekit packagekit-tools software-properties-common libgstreamer1.0-0; do
-    dpkg -s "$P" &>/dev/null && apt-get purge -y -qq "$P" || true
+    if dpkg -s "$P" &>/dev/null; then apt-get purge -y -qq "$P" || fail "could not purge $P"; fi
 done
 ok "PackageKit and libgstreamer removed (dropped gst-ptp-helper's capabilities)"
 
@@ -126,7 +126,7 @@ fi
 # HTB instance never reaches. It is removed because it is unnecessary surface
 # that enumeration flags, not because an exploit was proven.
 for P in apport apport-core-dump-handler apport-symptoms; do
-    dpkg -s "$P" &>/dev/null && apt-get purge -y -qq "$P" || true
+    if dpkg -s "$P" &>/dev/null; then apt-get purge -y -qq "$P" || fail "could not purge $P"; fi
 done
 rm -rf /var/crash /etc/cron.daily/apport
 ok "apport removed (/var/crash 3777 + its root cron job are gone)"
