@@ -13,7 +13,7 @@ P1 host prep ─┼─► P2 pre-flight facts ─► P3 VM creation (H install) 
               │                                                               │
               │                                         snapshot "built" ◄────┘
               │                                                │
-              │                              H5 human solve + root-step test (on a CLONE)
+              │                     H5 human solve on a CLONE of "hardened" (after P6 harden+verify)
               │                                                │
               └────────────────► P6 final fresh build from "base" ─► harden ─► verify ─► finalize
                                                                 │
@@ -49,8 +49,8 @@ testing. Any change to `build/` after P6 starts means P6 starts again.
 **T1.3 Baseline static checks** (prereq T1.2)
 - Run: `make lint`. Expected last line: `lint OK`.
 - Run `make test-local` **only inside a disposable Linux VM/container** (it edits `/etc/ssh/sshd_config.d`, runs nginx). Needs root + nginx, openssh-server, jq, python3.
-- Expected: `local tests: 18 passed / 0 failed`. (Was 17 before session 3 added the I-11 regression test.)
-- Pass criterion = the baseline. Any later change must keep 17/17 and lint OK.
+- Expected: `local tests: 19 passed / 0 failed`. (17 originally; +I-11 test in session 3; +I-18 test in session 4.)
+- Pass criterion = the baseline. Any later change must keep every test passing (19/19 since session 4) and lint OK.
 
 ## P2 — Pre-flight external facts [M] (prereq P1)
 
@@ -158,18 +158,12 @@ tar -czf - --exclude=.git --exclude=evidence --exclude=__pycache__ . \
 
 **T5.5 Reboot stability** → reboot `built`, wait 90 s, `bash build/verify.sh` → same result as T5.1. `systemctl --failed` → 0 units.
 
-## H5 — Human solve and root-step test (prereq T5.*, on a CLONE)
+## P6 — Final fresh build up to `hardened` [M] (prereq H0.*, all fixes committed)
 
-`VBoxManage clonevm windfall --snapshot built --name windfall-solve --register`, then
-switch the clone's NIC to host-only. Do **not** solve on the build VM.
-
-- [H] From an attacker VM: nmap → web → foothold → user.txt → root step → root.txt. Take screenshots. The model must not do this (HTB: AI must not solve the machine for you).
-- [H] Root step twice on one boot; then reboot and once more.
-- [H] **Heal test (QA-03):** after a root step, exit every root shell, wait 90 s. In a **new** SSH session as developer, run `su` → it must prompt for a password. Record the result in PROGRESS.md.
-- [H] Report the results to the model (pass/fail per item). The model records them; it never invents them.
-- Delete the clone afterwards.
-
-## P6 — Final fresh build [M] (prereq H0.*, H5 passed, all fixes committed)
+> **Order changed in session 4.** The owner's solve (H5) now runs on a clone of the
+> **hardened** final build, not on pre-harden `built`. Otherwise no human ever plays
+> the configuration that ships: harden changes SSH, packages, cron, network naming and
+> services. It also saves one full rebuild.
 
 1. `VBoxManage snapshot windfall restore base` (VM powered off) → start.
 2. Repeat T4.1–T4.5 on the final commit. Record the commit hash.
@@ -177,8 +171,30 @@ switch the clone's NIC to host-only. Do **not** solve on the build VM.
 4. Reboot. The VM keeps NAT + port forwards; eth0 = the single NIC, so SSH still works.
 5. `tools/vm.sh verify-final 'cd ~builder/windfall && bash build/verify.sh'` → **`0 failed`**. The only allowed NOTEs are the traversal notes and the operator note.
 6. Second reboot → `bash build/verify.sh` again → `0 failed`.
-7. `tools/vm.sh -n 'cd ~builder/windfall && printf "FINALIZE\n" | bash build/04-finalize.sh'`. The connection drops at poweroff, which is expected.
-8. `VBoxManage showvminfo windfall | grep State` → `powered off`. **Do not start it again.**
+7. Power off cleanly. `VBoxManage snapshot windfall take hardened`. **Do not finalize yet.**
+
+## H5 — Human solve and root-step test [H] (prereq P6, on a CLONE of `hardened`)
+
+```bash
+VBoxManage clonevm windfall --snapshot hardened --name windfall-solve --register
+VBoxManage modifyvm windfall-solve --nic1 hostonly --hostonlyadapter1 vboxnet0 --natpf1 delete ssh --natpf1 delete http
+```
+(Create `vboxnet0` first: PLAYBOOK §4.1.) Boot the clone headless, find it with
+`nmap -sn 192.168.56.0/24`, and play it from the attacker machine. Never log in to it.
+
+- [H] From an attacker VM: nmap → web → foothold → user.txt → root step → root.txt. Take screenshots. The model must not do this (HTB: AI must not solve the machine for you).
+- [H] Root step twice on one boot; then reboot and once more.
+- [H] **Heal test (QA-03):** after a root step, exit every root shell, wait 90 s. In a **new** SSH session as developer, run `su` → it must prompt for a password. Record the result in PROGRESS.md.
+- [H] Screenshots of the Windmill UI (T5.2's remaining part) can be taken on this clone.
+- [H] Report the results to the model (pass/fail per item). The model records them; it never invents them.
+- Delete the clone afterwards: `VBoxManage unregistervm windfall-solve --delete`.
+- **If H5 needs any fix:** fix it in `build/`, then P6 again from `base`, then H5 again.
+
+## P6b — Finalize [M] (prereq H5 PASS)
+
+1. `VBoxManage snapshot windfall restore hardened` → start (still NAT + port forwards).
+2. `tools/vm.sh -n 'cd ~builder/windfall && printf "FINALIZE\n" | bash build/04-finalize.sh'`. The connection drops at poweroff, which is expected. If finalize aborts (e.g. "Unexpected rule in /etc/sudoers.d"), the VM is still up: read the message, fix `04-finalize.sh`, restore `hardened`, retry.
+3. `VBoxManage showvminfo windfall | grep State` → `powered off`. **Do not start it again.**
 
 ## P7 — Export and import test [M]
 
@@ -204,5 +220,5 @@ only to check facts. Submit two links (VM, write-up), as `qa/SUBMISSION-CHECKLIS
 
 1. `build/config.env`: `BOX_NAME="<newname>"` (lowercase, letters only).
 2. `grep -rIl -i windfall --exclude-dir=.git . ` → update docs, `submission/MACHINE-FACTS.md`, and README titles. **Leave** the nginx file name `windfall.conf` and references to the public tool `Chocapikk/Windfall` (that is the real tool's name).
-3. `make lint && make test-local` → 17/17. Commit `checkpoint: rename to <newname>`.
+3. `make lint && make test-local` → all pass (19/19). Commit `checkpoint: rename to <newname>`.
 4. P6 from `base` (the hostname is set by provision).

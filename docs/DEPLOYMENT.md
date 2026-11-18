@@ -14,7 +14,10 @@
 
 ## 2. Build (on the build VM, as root)
 
-Copy the repository to the VM, e.g. `/root/windfall-build`, then:
+Copy the repository to the VM, e.g. `/root/windfall-build` (on a minimized install,
+which has no `rsync`, use `tar` over SSH: see handoff/ROADMAP.md T4.1). The commands
+below use `make`; a minimized install has no `make` either, so run the equivalent
+`sudo bash build/<NN>-<stage>.sh` instead, and don't install `make` on the build VM.
 
 ```bash
 cd /root/windfall-build
@@ -25,8 +28,9 @@ sudo make provision     # COPY /root/.windfall-credentials OFF THE VM afterwards
 sudo make seed
 ```
 
-Take snapshot **`built`** now. Then solve the box yourself (§4) and capture your
-screenshots. Then:
+Take snapshot **`built`** now. Then harden, reboot and verify (below), take snapshot
+**`hardened`**, and solve a *clone* of `hardened` yourself (§4) before finalizing,
+so you play the configuration that ships. Then:
 
 ```bash
 sudo make harden

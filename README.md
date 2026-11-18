@@ -29,6 +29,11 @@ sudo make verify                     # must report 0 failed
 sudo make finalize                   # wipes creds/logs/repo, powers off -> export
 ```
 
+"Ubuntu Server (minimized)" has no `make` (or `rsync`). Do not install them on the
+build VM; run the stage scripts directly instead: `sudo bash build/00-kernel.sh`,
+`… 01-provision.sh`, `… 02-seed-windmill.sh`, `… 03-harden.sh`, `… verify.sh`,
+`… 04-finalize.sh`. Each `make` target is only that call plus a root check.
+
 Full instructions, reset and troubleshooting: [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md).
 Anywhere, before building: `make lint` and `sudo make test-local`.
 

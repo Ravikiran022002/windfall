@@ -68,6 +68,8 @@ python3 tests/mock_windmill_api.py 18001 & sleep 1
 export WM_API_OVERRIDE="http://127.0.0.1:18001/api" WM_ADMIN_CACHE="$W/wm-admin"
 t "seed completes against a cooperative API"   bash build/02-seed-windmill.sh
 t "seed is re-runnable (idempotent)"           bash build/02-seed-windmill.sh
+t "seed leaves the workspace username 'admin' (I-18)" \
+    bash -c "bash build/02-seed-windmill.sh 2>&1 | grep -q \"Workspace username is 'admin'\""
 python3 tests/mock_windmill_api.py 18002 --broken-retire & sleep 1
 rm -f "$W/wm-admin"
 WM_API_OVERRIDE="http://127.0.0.1:18002/api" bash build/02-seed-windmill.sh > "$W/neg.log" 2>&1; rc=$?

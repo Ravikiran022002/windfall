@@ -207,3 +207,27 @@ No regressions: lint OK, 17/17.
 template; the Content Submission Terms were reviewed (`docs/HTB-REQUIREMENTS.md` §9). New
 item from the Terms: **keep the repo private until HTB decides** (2.6, 5.1(n)). Have
 Wise/PayPal ready (4.2).
+
+## 6. Review of session 3, second run (P3–P5), 2026-11-18
+
+Scope: 9 commits `6752712`…`aa6205a`, merged as #4. All claims checked against evidence.
+
+**Verified fixes by the executing model (real-binary findings the design had missed):**
+I-07 Windmill migrations need four PG roles (created NOLOGIN; DB user stays non-superuser) ·
+I-08 provision now probes `/api/version` instead of trusting `systemctl` ·
+I-09 clock sync before apt after snapshot restore ·
+I-10/I-11 seed against real 1.603.0 (automated usernames, interrupted re-run) ·
+**I-12 Windmill listened on `0.0.0.0:8000`, reachable around nginx: fixed with `SERVER_BIND_ADDR`** ·
+I-13/I-14 lxd wrapper and gst-ptp-helper capabilities removed ·
+I-15 sshd socket activation → standing daemon ·
+I-16 build commentary had leaked into player-readable `/etc/windmill.env` ·
+I-17 apport `/var/crash` 3777 + root cron removed.
+Evidence for T5.1/T5.3/T5.4/T5.5 supports PASS: QA-05 confirmed (literal `../`×3 = 200,
+×8 = 400); the public tool stops at file read; lse/linpeas clean; reboot-stable.
+
+**Corrected in this review:** I-19 (finalize would abort on `90-builder`; false DONE
+claim), I-20 (variable path/username), I-21 (purge errors swallowed), I-22 (H5 now on a
+clone of the hardened build). lint OK; local tests 19/19.
+
+**Still open:** Metasploit modules not run (not installed on the host) ·
+T5.2 screenshots (owner, now in H5) · QA-01/02/03/11 decisions · everything from P6 on.
