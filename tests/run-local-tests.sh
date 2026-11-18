@@ -73,6 +73,22 @@ rm -f "$W/wm-admin"
 WM_API_OVERRIDE="http://127.0.0.1:18002/api" bash build/02-seed-windmill.sh > "$W/neg.log" 2>&1; rc=$?
 t "seed REFUSES to finish if changeme still logs in" bash -c "[[ $rc -ne 0 ]] && grep -q 'STILL logs in' '$W/neg.log'"
 
+# I-11 regression. The idempotency test above re-runs against a COOPERATIVE mock, so
+# the second run takes the cached-password branch and never retries /users/create.
+# The uncovered case is a run that died after creating the admin but before retiring
+# the vendor login: the vendor login still works, the admin already exists, and the
+# cache is present. The re-run must get PAST user creation and fail only at the
+# retire check — not abort with "Could not create".
+python3 tests/mock_windmill_api.py 18003 --broken-retire & sleep 1
+WM_API_OVERRIDE="http://127.0.0.1:18003/api" WM_ADMIN_CACHE="$W/wm-admin-i11" \
+    bash build/02-seed-windmill.sh > "$W/i11a.log" 2>&1
+WM_API_OVERRIDE="http://127.0.0.1:18003/api" WM_ADMIN_CACHE="$W/wm-admin-i11" \
+    bash build/02-seed-windmill.sh > "$W/i11b.log" 2>&1
+t "seed re-runs after an interrupted first run (I-11)" \
+    bash -c "grep -q 'already exists from an interrupted run' '$W/i11b.log' \
+             && ! grep -q 'Could not create' '$W/i11b.log' \
+             && grep -q 'STILL logs in' '$W/i11b.log'"
+
 # ── self-heal script ─────────────────────────────────────────────────────────
 printf '# c\n/usr/bin/su\n/etc/passwd\n/nonexistent\n' > "$W/targets"
 t "pagecache-heal runs and tolerates missing paths" env HEAL_TARGETS_OVERRIDE="$W/targets" python3 build/cleanup/pagecache-heal.py

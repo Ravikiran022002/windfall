@@ -1,0 +1,40 @@
+# vm  : builder@127.0.0.1:2222
+# cmd : echo "--- /api/version loopback ---"; curl -s -m 5 http://127.0.0.1:8000/api/version; echo
+echo "--- /api/version via nginx vhost ---"; curl -s -m 5 -H "Host: windfall.htb" http://127.0.0.1/api/version; echo
+echo "--- IP access must 301 to the vhost ---"; curl -s -o /dev/null -D - -m 5 http://127.0.0.1/ | head -2
+echo "--- windmill unit ---"; systemctl is-active windmill; systemctl is-enabled windmill
+echo "--- PG roles (name|super|createrole|bypassrls) ---"; sudo -u postgres psql -tAc "SELECT rolname, rolsuper, rolcreaterole, rolbypassrls FROM pg_roles ORDER BY 1" | grep -E "windmill|custom_instance|ducklake"
+echo "--- kmod must be GA 2ubuntu7 (no .2) ---"; dpkg-query -W -f="\${Package} \${Version}\n" kmod libkmod2
+echo "--- algif_aead ---"; modprobe algif_aead && echo ALGIF_LOADABLE
+echo "--- flags ---"; stat -c "%n %U:%G %a" /home/developer/user.txt /root/root.txt
+echo "--- intended misconfig ---"; stat -c "%n %U:%G %a" /home/developer /home/developer/.ssh /home/developer/.ssh/id_rsa
+# utc : Wednesday 18 November 2026 07:09:34 AM UTC
+--- /api/version loopback ---
+CE v1.603.0
+--- /api/version via nginx vhost ---
+CE v1.603.0
+--- IP access must 301 to the vhost ---
+HTTP/1.1 301 Moved Permanently
+Server: nginx
+--- windmill unit ---
+active
+enabled
+--- PG roles (name|super|createrole|bypassrls) ---
+custom_instance_user|f|f|f
+ducklake_user|f|f|f
+windmill|f|f|f
+windmill_admin|f|f|t
+windmill_user|f|f|f
+--- kmod must be GA 2ubuntu7 (no .2) ---
+kmod 31+20240202-2ubuntu7
+libkmod2 31+20240202-2ubuntu7
+--- algif_aead ---
+ALGIF_LOADABLE
+--- flags ---
+/home/developer/user.txt root:developer 640
+/root/root.txt root:root 640
+--- intended misconfig ---
+/home/developer developer:developer 755
+/home/developer/.ssh developer:developer 755
+/home/developer/.ssh/id_rsa developer:developer 644
+# exit: 0

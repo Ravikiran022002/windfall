@@ -20,7 +20,7 @@
 5. **Choose the safest fix**: the smallest change that keeps the design invariants
    (MASTER-HANDOFF §5). Prefer fixing the script over hand-patching the VM.
 6. **Implement** in the repo, commit `fix: <what> (<issue-id>)`.
-7. **Re-test**: the failed step, then `make lint`, `make test-local` (17/17), and
+7. **Re-test**: the failed step, then `make lint`, `make test-local` (18/18), and
    from `base` if the change affects build output.
 8. **Document** in `handoff/PROGRESS.md` → Issue log: ID, symptom, root cause, fix,
    commit, evidence file, regression result.
@@ -179,7 +179,7 @@ by hand.
 
 ## §11 Regression failures
 
-- `make test-local` drops below 17/17 after a change → `git stash`, re-run to confirm the baseline, then `git stash pop` and bisect your change. A test may only be changed when **real** Windmill/nginx behaviour was observed to differ, with evidence cited in the commit.
+- `make test-local` drops below 18/18 after a change → `git stash`, re-run to confirm the baseline, then `git stash pop` and bisect your change. A test may only be changed when **real** Windmill/nginx behaviour was observed to differ, with evidence cited in the commit.
 - `verify.sh` PASS count drops between two builds → `diff <(grep -E 'PASS|FAIL' old.log) <(grep -E 'PASS|FAIL' new.log)`.
 
 ## §12 Docker (only for host-side tests and §2.3)

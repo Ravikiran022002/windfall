@@ -72,9 +72,24 @@ grep -q "${WM_VERSION//./\\.}" <<< "$VERSION" || fail "Expected v$WM_VERSION. Go
 ADMIN_PASS="$(tr -dc 'A-Za-z0-9' </dev/urandom | head -c 28 || true)"
 if TOKEN="$(login "$DEFAULT_EMAIL" "$DEFAULT_PASS")" && [[ -n "$TOKEN" ]]; then
     info "First-run login works — creating $WM_ADMIN_EMAIL..."
-    api POST /users/create "$(jq -nc --arg e "$WM_ADMIN_EMAIL" --arg p "$ADMIN_PASS" \
-        '{email:$e,password:$p,super_admin:true,name:"Ops Admin"}')" >/dev/null \
-        || fail "Could not create $WM_ADMIN_EMAIL"
+    # A working vendor login does NOT imply the admin is absent (I-11): a run that
+    # died between creating the admin and retiring the vendor login lands here
+    # again, and /users/create then returns
+    #   HTTP 400 "an account with the email ... already exists".
+    # Only that specific error is tolerated, and only with a cached password —
+    # anything else must still fail loudly. api() reports errors on stderr.
+    CREATE_ERR=""
+    if ! CREATE_ERR="$(api POST /users/create "$(jq -nc --arg e "$WM_ADMIN_EMAIL" --arg p "$ADMIN_PASS" \
+        '{email:$e,password:$p,super_admin:true,name:"Ops Admin"}')" 2>&1 >/dev/null)"; then
+        if grep -qi 'already exists' <<< "$CREATE_ERR" && [[ -s "$ADMIN_CACHE" ]]; then
+            ADMIN_PASS="$(cat "$ADMIN_CACHE")"
+            warn "$WM_ADMIN_EMAIL already exists from an interrupted run; reusing the cached password"
+        elif grep -qi 'already exists' <<< "$CREATE_ERR"; then
+            fail "$WM_ADMIN_EMAIL exists but $ADMIN_CACHE is missing, so its password is unknown. Rebuild from the 'base' snapshot."
+        else
+            fail "Could not create $WM_ADMIN_EMAIL: $CREATE_ERR"
+        fi
+    fi
     DEFAULT_TOKEN="$TOKEN"
 elif [[ -f "$ADMIN_CACHE" ]]; then
     warn "First-run login already disabled; re-using cached admin password"
@@ -94,10 +109,21 @@ ok "Logged in as $WM_ADMIN_EMAIL"
 if api GET "/w/$WS/workspaces/get_settings" >/dev/null 2>&1; then
     ok "Workspace '$WS' already exists"
 else
-    api POST /workspaces/create "$(jq -nc --arg id "$WS" \
-        '{id:$id,name:"Ops Automation",username:"admin"}')" >/dev/null \
+    # Windmill 1.603.0 ships automate_username_creation=true, and in that mode
+    # /workspaces/create REJECTS an explicit username (I-10):
+    #   HTTP 400 "username is not allowed when username creation is automated"
+    # With automation disabled the username is required instead, so ask the
+    # instance rather than assuming. Anything other than an explicit "false" is
+    # treated as automated, which is both the shipped default and the safe guess.
+    AUTO_USERNAME="$(api GET /settings/global/automate_username_creation 2>/dev/null | tr -d '"' || true)"
+    if [[ "$AUTO_USERNAME" == "false" ]]; then
+        WS_BODY="$(jq -nc --arg id "$WS" '{id:$id,name:"Ops Automation",username:"admin"}')"
+    else
+        WS_BODY="$(jq -nc --arg id "$WS" '{id:$id,name:"Ops Automation"}')"
+    fi
+    api POST /workspaces/create "$WS_BODY" >/dev/null \
         || fail "Could not create workspace '$WS'"
-    ok "Workspace '$WS' created"
+    ok "Workspace '$WS' created (automate_username_creation=${AUTO_USERNAME:-unset})"
 fi
 
 # ─── 3. Variables (referenced by jobs, never inlined) ─────────────────────────

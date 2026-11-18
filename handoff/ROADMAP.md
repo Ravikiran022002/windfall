@@ -49,7 +49,7 @@ testing. Any change to `build/` after P6 starts means P6 starts again.
 **T1.3 Baseline static checks** (prereq T1.2)
 - Run: `make lint`. Expected last line: `lint OK`.
 - Run `make test-local` **only inside a disposable Linux VM/container** (it edits `/etc/ssh/sshd_config.d`, runs nginx). Needs root + nginx, openssh-server, jq, python3.
-- Expected: `local tests: 17 passed / 0 failed`.
+- Expected: `local tests: 18 passed / 0 failed`. (Was 17 before session 3 added the I-11 regression test.)
 - Pass criterion = the baseline. Any later change must keep 17/17 and lint OK.
 
 ## P2 — Pre-flight external facts [M] (prereq P1)

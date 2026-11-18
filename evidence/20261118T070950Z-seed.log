@@ -1,0 +1,12 @@
+# vm  : builder@127.0.0.1:2222
+# cmd : cd ~builder/windfall && bash build/02-seed-windmill.sh
+# utc : Wednesday 18 November 2026 07:09:51 AM UTC
+[*] Waiting for the Windmill API...
+[+] Windmill responding: CE v1.603.0
+[*] First-run login works — creating admin@windfall.htb...
+[+] Logged in as admin@windfall.htb
+[-] POST /workspaces/create -> HTTP 400
+Bad request: username is not allowed when username creation is automated
+
+[-] Could not create workspace 'default'
+# exit: 1
