@@ -19,6 +19,10 @@ no file capabilities beyond ping/mtr-packet
 #         disabled), so this cannot pass before harden switches it to a plain
 #         always-on daemon. The check itself was NOT weakened.
 ssh active and enabled
+#   I-17: 03-harden purges apport and removes /var/crash (which ships 3777) plus
+#         /etc/cron.daily/apport. Both of these can only pass after that step.
+apport not installed
+no world-writable dir in cron paths
 SSH: passwords disabled (effective)
 SSH: root login disabled (effective)
 root .bash_history -> /dev/null

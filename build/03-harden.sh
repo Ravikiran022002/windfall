@@ -116,6 +116,28 @@ if dpkg -s cloud-init &>/dev/null; then
     ok "cloud-init removed"
 fi
 
+# apport: crash reporting is useless on a challenge image and it is recurring
+# privilege-escalation surface. Concretely (found by lse at T5.4, I-17):
+#   * /var/crash ships 3777, so 'developer' can write into a directory that the
+#     root cron job /etc/cron.daily/apport then walks,
+#   * apport-core-dump-handler points kernel.core_pattern at a root-run helper.
+# Neither is a demonstrated root path here — that cron job prunes at depth 1,
+# never follows symlinks, and its rm -Rf branch needs -mtime +7, which a fresh
+# HTB instance never reaches. It is removed because it is unnecessary surface
+# that enumeration flags, not because an exploit was proven.
+for P in apport apport-core-dump-handler apport-symptoms; do
+    dpkg -s "$P" &>/dev/null && apt-get purge -y -qq "$P" || true
+done
+rm -rf /var/crash /etc/cron.daily/apport
+ok "apport removed (/var/crash 3777 + its root cron job are gone)"
+
+# motd-news phones ubuntu.com on a timer. Pointless on an isolated HTB network
+# and it adds outbound traffic plus noise in the player's enumeration.
+systemctl disable --now motd-news.timer &>/dev/null || true
+systemctl mask motd-news.service &>/dev/null || true
+rm -f /etc/update-motd.d/50-motd-news
+ok "motd-news disabled (no outbound calls from the image)"
+
 # ─── 5. Network: ifupdown on eth0 ─────────────────────────────────────────────
 # The NIC name on the build hypervisor (ens33, enp0s3, ...) will not match HTB's.
 # Classic naming makes the first NIC eth0 everywhere, so the interfaces file below

@@ -1,0 +1,32 @@
+# vm  : builder@127.0.0.1:2222
+# cmd : echo "=== /var/crash mode/owner ==="; stat -c "%n %U:%G %a" /var/crash
+echo "=== which cron references /var/crash ==="; grep -rl "var/crash" /etc/cron* /etc/crontab 2>/dev/null; echo "--- content ---"; grep -rn "var/crash" /etc/cron* /etc/crontab 2>/dev/null | head
+echo "=== apport / whoopsie installed? ==="; dpkg -l | grep -iE "^ii +(apport|whoopsie)" || echo "neither installed"
+echo "=== can developer actually write there? ==="; sudo -u developer touch /var/crash/.t5_4_probe 2>&1 && echo "WRITE OK" && ls -l /var/crash/.t5_4_probe && rm -f /var/crash/.t5_4_probe
+echo "=== systemd timers as root ==="; systemctl list-timers --all --no-pager | head -8
+# utc : Wednesday 18 November 2026 09:04:54 AM UTC
+=== /var/crash mode/owner ===
+/var/crash root:root 3777
+=== which cron references /var/crash ===
+/etc/cron.daily/apport
+--- content ---
+/etc/cron.daily/apport:3:[ -d /var/crash ] || exit 0
+/etc/cron.daily/apport:4:find /var/crash/. ! -name . -prune -type f \( \( -size 0 -a \! -name '*.upload*' -a \! -name '*.drkonqi*' \) -o -mtime +7 \) -exec rm -f -- '{}' \;
+/etc/cron.daily/apport:5:find /var/crash/. ! -name . -prune -type d -regextype posix-extended -regex '.*/[0-9]{12}$' \( -mtime +7 \) -exec rm -Rf -- '{}' \;
+=== apport / whoopsie installed? ===
+ii  apport                           2.28.3-0ubuntu0.1                 all          automatically generate crash reports for debugging
+ii  apport-core-dump-handler         2.28.3-0ubuntu0.1                 all          Kernel core dump handler for Apport
+ii  apport-symptoms                  0.25                              all          symptom scripts for apport
+=== can developer actually write there? ===
+WRITE OK
+-rw-rw-r-- 1 developer root 0 Nov 18 09:04 /var/crash/.t5_4_probe
+=== systemd timers as root ===
+NEXT                          LEFT LAST                         PASSED UNIT                         ACTIVATES
+Wed 2026-11-18 09:04:56 UTC     1s Wed 2026-11-18 09:03:56 UTC 58s ago pagecache-heal.timer         pagecache-heal.service
+Wed 2026-11-18 22:05:37 UTC    13h Wed 2026-11-18 07:07:54 UTC       - motd-news.timer              motd-news.service
+Thu 2026-11-19 00:00:00 UTC    14h Wed 2026-11-18 01:22:57 UTC       - dpkg-db-backup.timer         dpkg-db-backup.service
+Thu 2026-11-19 00:00:00 UTC    14h Wed 2026-11-18 07:03:56 UTC       - logrotate.timer              logrotate.service
+Thu 2026-11-19 09:04:36 UTC    23h Wed 2026-11-18 09:04:36 UTC 18s ago systemd-tmpfiles-clean.timer systemd-tmpfiles-clean.service
+Sun 2026-11-22 03:10:47 UTC 3 days Tue 2026-11-17 17:38:11 UTC       - e2scrub_all.timer            e2scrub_all.service
+Mon 2026-11-23 00:15:08 UTC 4 days Tue 2026-11-17 17:38:11 UTC       - fstrim.timer                 fstrim.service
+# exit: 0

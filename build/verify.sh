@@ -118,6 +118,11 @@ chk "root-owned service files not writable"  bash -c "for f in /etc/systemd/syst
 chk "sudo patched for CVE-2025-32463"        dpkg --compare-versions "$(dpkg-query -W -f='${Version}' sudo)" ge 1.9.15p5-3ubuntu5.24.04.1
 chk "OpenSSH patched for CVE-2024-6387"      dpkg --compare-versions "$(dpkg-query -W -f='${Version}' openssh-server)" ge 1:9.6p1-3ubuntu13.3
 chk "snapd not installed"                    bash -c '! dpkg -s snapd'
+# I-17: /var/crash shipped 3777 and was walked by a root cron job; apport also
+# redirects kernel.core_pattern to a root helper. Unnecessary surface on a
+# challenge image, and enumeration flags it.
+chk "apport not installed"                   bash -c '! dpkg -s apport && [[ ! -e /var/crash ]] && [[ ! -e /etc/cron.daily/apport ]]'
+chk "no world-writable dir in cron paths"    bash -c "! find /etc/cron.daily /etc/cron.hourly /etc/cron.weekly -type f -exec grep -hoE '/(var|srv|tmp)/[a-zA-Z0-9_./-]+' {} + 2>/dev/null | sort -u | while read -r d; do [[ -d \$d ]] && [[ \$(stat -c %a \"\$d\") =~ [2367]\$ ]] && echo \"\$d\"; done | grep -q ."
 chk "Docker / LXD not installed"             bash -c '! command -v docker && ! command -v lxc'
 OPERATOR="${SUDO_USER:-}"
 chk "no human accounts besides $DEV and the build operator '${OPERATOR:-none}'" \
