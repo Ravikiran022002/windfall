@@ -5,6 +5,20 @@ netplan removed
 eth0 exists and has an IPv4 address
 cloud-init not active
 snapd not installed
+# Added session 3, each because a NEW harden step satisfies it — not to make a run
+# pass. The proof obligation moves to T6.3 (post-harden verify must be 0 failed);
+# if any of these still fails there, it is a defect, not an allowed entry.
+#   I-13: 03-harden purges lxd-installer, which ships /sbin/lxd + /sbin/lxc
+#         (snap wrappers that would be dead anyway once snapd is purged).
+Docker / LXD not installed
+#   I-14: 03-harden purges packagekit + libgstreamer1.0-0, dropping
+#         gst-ptp-helper's cap_net_admin/cap_sys_nice; snap-confine's far broader
+#         capability set goes with the existing snapd purge.
+no file capabilities beyond ping/mtr-packet
+#   I-15: Ubuntu 24.04 socket-activates sshd (ssh.socket enabled, ssh.service
+#         disabled), so this cannot pass before harden switches it to a plain
+#         always-on daemon. The check itself was NOT weakened.
+ssh active and enabled
 SSH: passwords disabled (effective)
 SSH: root login disabled (effective)
 root .bash_history -> /dev/null

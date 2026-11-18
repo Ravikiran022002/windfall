@@ -59,8 +59,18 @@ needs ≥ 3. So the original learning objective ("URL-encode to survive the prox
 false. The real hurdle is not overshooting the depth, and public tools or scanners that
 spray `../../../../../../` will get 400. Options: (a) keep it and describe the real
 lesson (fair, slightly fiddly for Easy); (b) drop nginx in front (not realistic for a
-`.htb` vhost). Recommendation: (a). **Unverified:** whether real Windmill routes a
-literal `../` in the path parameter. `verify.sh` prints this as a NOTE on the VM.
+`.htb` vhost). Recommendation: (a).
+
+**Confirmed on the real box (T5.1, `evidence/20261118T073605Z-verify-preharden-final.log`):**
+```
+NOTE  literal ../ x3 via nginx -> HTTP 200
+NOTE  deep ..%2f x8 via nginx -> HTTP 400
+```
+So real Windmill *does* route a literal `../` in the path parameter — the previously
+unverified part. Encoding is **not** required: a plain `../../../` reaches the endpoint
+and returns 200. The hurdle is purely depth, and the 400 at x8 is nginx, not Windmill.
+This makes option (a) the right call and the "URL-encode to beat the proxy" framing
+definitively wrong; the write-up must not teach it.
 
 ### QA-06 — Database password readable through the foothold · Low (accept)
 `/etc/windmill.env` (group `windmill`) and `/proc/self/environ` expose `DATABASE_URL`.

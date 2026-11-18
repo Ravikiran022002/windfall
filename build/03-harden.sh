@@ -47,6 +47,23 @@ if dpkg -s snapd &>/dev/null; then
     ok "snapd removed"
 fi
 
+# lxd-installer ships /sbin/lxd and /sbin/lxc as wrappers that install the LXD
+# snap on demand. snapd is gone by now so they could never work, but verify's
+# "Docker / LXD not installed" check sees /usr/sbin/lxd and rightly fails (I-13).
+if dpkg -s lxd-installer &>/dev/null; then
+    apt-get purge -y -qq lxd-installer
+    ok "lxd-installer removed (snap wrapper for /sbin/lxd, /sbin/lxc)"
+fi
+
+# PackageKit pulls in libgstreamer1.0-0, whose gst-ptp-helper carries
+# cap_net_bind_service,cap_net_admin,cap_sys_nice=ep — file capabilities that
+# verify flags and that nothing on a server needs (I-14). Removing PackageKit
+# also takes software-properties-common, which is likewise unused here.
+for P in packagekit packagekit-tools software-properties-common libgstreamer1.0-0; do
+    dpkg -s "$P" &>/dev/null && apt-get purge -y -qq "$P" || true
+done
+ok "PackageKit and libgstreamer removed (dropped gst-ptp-helper's capabilities)"
+
 UNEXPECTED="$(comm -13 <(grep -v '^#' "$SCRIPT_DIR/lib/suid-allowlist.txt" | sort) \
                        <(find / -xdev -perm -4000 -type f 2>/dev/null | sort))"
 [[ -z "$UNEXPECTED" ]] || fail "SUID files not in the allowlist:\n$UNEXPECTED"
@@ -75,8 +92,20 @@ sshd -t || fail "sshd config invalid"
 EFFECTIVE="$(sshd -T 2>/dev/null)"
 grep -qx 'passwordauthentication no' <<< "$EFFECTIVE" || fail "sshd still allows passwords"
 grep -qx 'permitrootlogin no'        <<< "$EFFECTIVE" || fail "sshd still allows root login"
+# Ubuntu 24.04 ships sshd socket-activated: ssh.socket is enabled and
+# ssh.service is 'disabled', so sshd only starts when a connection arrives.
+# For an HTB image that must be reachable the moment it boots, make it a plain
+# always-running daemon instead (I-15). This also makes verify's
+# "ssh active and enabled" check meaningful rather than a false alarm.
+if [[ "$(systemctl is-enabled ssh.socket 2>/dev/null)" == "enabled" ]]; then
+    systemctl disable --now ssh.socket
+    ok "ssh.socket disabled (was socket-activating sshd on demand)"
+fi
+systemctl enable ssh
 systemctl restart ssh
-ok "SSH is key-only, no root login (checked with sshd -T)"
+[[ "$(systemctl is-enabled ssh)" == "enabled" ]] || fail "ssh.service is not enabled: $(systemctl is-enabled ssh)"
+ss -ltnH | grep -q ':22$' || fail "nothing is listening on 22 after restarting sshd"
+ok "SSH is key-only, no root login, enabled as a standalone daemon (checked with sshd -T)"
 
 # ─── 4. cloud-init ────────────────────────────────────────────────────────────
 # On first boot in HTB's hypervisor cloud-init sees a new instance-id and can

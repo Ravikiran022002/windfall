@@ -1,0 +1,30 @@
+# vm  : builder@127.0.0.1:2222
+# cmd : echo "=== who owns gst-ptp-helper ==="; dpkg -S /usr/lib/x86_64-linux-gnu/gstreamer1.0/gstreamer-1.0/gst-ptp-helper
+echo "--- why is it installed (reverse deps) ---"; apt-cache rdepends --installed $(dpkg -S /usr/lib/x86_64-linux-gnu/gstreamer1.0/gstreamer-1.0/gst-ptp-helper | cut -d: -f1) 2>/dev/null | head -12
+echo; echo "=== lxd-installer contents ==="; dpkg -L lxd-installer | grep -E "bin|sbin"
+echo "--- is it just a snap wrapper? ---"; head -5 /usr/sbin/lxd 2>/dev/null
+echo; echo "=== simulate purge of both (safety check) ==="; apt-get -s purge lxd-installer gstreamer1.0-plugins-base 2>&1 | grep -E "^(Remv|Purg|Inst)" | head -20
+# utc : Wednesday 18 November 2026 07:29:41 AM UTC
+=== who owns gst-ptp-helper ===
+libgstreamer1.0-0:amd64: /usr/lib/x86_64-linux-gnu/gstreamer1.0/gstreamer-1.0/gst-ptp-helper
+--- why is it installed (reverse deps) ---
+libgstreamer1.0-0
+Reverse Depends:
+  packagekit
+  packagekit
+
+=== lxd-installer contents ===
+/sbin
+diverted by base-files to: /sbin.usr-is-merged
+/sbin/lxc
+/sbin/lxd
+--- is it just a snap wrapper? ---
+#!/bin/sh
+SNAP_BIN="/snap/bin/$(basename "$0")"
+if [ ! -f "${SNAP_BIN}" ]; then
+    if [ ! -w "/run/lxd-installer.socket" ]; then
+      echo "Unable to trigger the installation of the LXD snap." >&2
+
+=== simulate purge of both (safety check) ===
+Purg lxd-installer [4ubuntu0.1]
+# exit: 0

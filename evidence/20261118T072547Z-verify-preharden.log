@@ -1,0 +1,135 @@
+# vm  : builder@127.0.0.1:2222
+# cmd : cd ~builder/windfall && bash build/verify.sh
+# utc : Wednesday 18 November 2026 07:25:47 AM UTC
+
+── Platform requirements ─────────────────────────────
+ PASS  OS is Ubuntu 24.04
+ PASS  hostname is exactly 'windfall'
+ PASS  windfall.htb resolves locally
+ PASS  locale is en_US.UTF-8
+ PASS  timezone is UTC
+ PASS  root filesystem used < 15 GB
+ PASS  RAM visible to the OS <= 2 GB
+ PASS  vCPUs <= 2
+ FAIL  netplan removed
+ FAIL  /etc/network/interfaces uses eth0
+ PASS  a DHCP client for ifupdown is installed
+ FAIL  eth0 exists and has an IPv4 address
+ PASS  cloud-init not active
+
+── Flags ─────────────────────────────
+ PASS  user.txt is 32 lowercase hex
+ PASS  root.txt is 32 lowercase hex
+ PASS  user.txt owned root:developer (HTB must)
+ PASS  user.txt mode 640
+ PASS  root.txt owned root:root (HTB must)
+ PASS  root.txt mode 640
+ PASS  developer can read user.txt
+ PASS  flags differ
+
+── Services and exposure ─────────────────────────────
+ PASS  nginx active and enabled
+ FAIL  windmill active and enabled
+ FAIL  postgresql active and enabled
+ FAIL  ssh active and enabled
+ PASS  windmill runs as 'windmill'
+ PASS  external TCP listeners are exactly 22,80
+ PASS  no external UDP listeners (except DHCP client)
+ PASS  IP / unknown Host is redirected to windfall.htb
+ FAIL  windfall.htb serves the Windmill UI
+ FAIL  SSH: passwords disabled (effective)
+ FAIL  SSH: root login disabled (effective)
+
+── Foothold (intended) ─────────────────────────────
+ FAIL  Windmill reports v1.603.0
+ FAIL  traversal reads /etc/passwd via nginx
+ FAIL  traversal reveals developer
+ NOTE  literal ../ x3 via nginx -> HTTP 502 (200 = encoding not needed; record in QA)
+ NOTE  deep ..%2f x8 via nginx -> HTTP 400 (400 expected: nginx rejects over-deep traversal)
+ FAIL  traversal reads developer id_rsa
+ FAIL  stolen key logs in over SSH
+ FAIL  vendor default login rejected (4xx)
+
+── Step-skips through the file read (each MUST fail) ─────────────────────────────
+ FAIL  cannot read /root/root.txt
+ FAIL  cannot read /home/developer/user.txt
+ FAIL  cannot read /etc/shadow
+ FAIL  cannot read /proc/1/environ
+ PASS  no SUPERADMIN_SECRET in Windmill env
+ FAIL  PostgreSQL data dir unreadable
+ PASS  windmill cannot read postgres /proc
+
+── Privilege escalation (intended) ─────────────────────────────
+ PASS  running kernel is 6.8.0-111-generic
+ PASS  exactly one kernel installed
+ PASS  kernel + kmod/libkmod2 held
+ PASS  kmod is the pre-mitigation version
+ PASS  algif_aead not blocked (effective cfg)
+ PASS  algif_aead module available
+ PASS  unattended upgrades off
+ PASS  /usr/bin/su is setuid root
+ PASS  python3 available
+
+── Unintended paths ─────────────────────────────
+ PASS  no sudoers entry for developer
+ PASS  developer holds no privileged group
+ PASS  SUID set matches the allowlist
+ FAIL  no file capabilities beyond ping/mtr-packet
+ PASS  no world-writable files outside tmp
+ PASS  no user crontabs
+ PASS  root-owned service files not writable
+ PASS  sudo patched for CVE-2025-32463
+ PASS  OpenSSH patched for CVE-2024-6387
+ FAIL  snapd not installed
+ FAIL  Docker / LXD not installed
+ PASS  no human accounts besides developer and the build operator 'builder'
+ PASS  sudo group has no member besides the build operator
+ NOTE  build operator 'builder' (sudo) is removed by 'make finalize' — never export before it
+ PASS  no planted hint/TODO files
+ PASS  page-cache heal timer active
+ PASS  heal script root-only
+ PASS  heal script runs cleanly
+
+── Image cleanliness (finalize repeats these) ─────────────────────────────
+ FAIL  root .bash_history -> /dev/null
+ FAIL  developer .bash_history -> /dev/null
+ FAIL  history symlinks root-owned
+ PASS  root has no authorized_keys
+ PASS  developer authorized_keys = its own key
+
+Result: 50 passed / 26 failed
+   ✗ netplan removed
+   ✗ /etc/network/interfaces uses eth0
+   ✗ eth0 exists and has an IPv4 address
+   ✗ windmill active and enabled
+   ✗ postgresql active and enabled
+   ✗ ssh active and enabled
+   ✗ windfall.htb serves the Windmill UI
+   ✗ SSH: passwords disabled (effective)
+   ✗ SSH: root login disabled (effective)
+   ✗ Windmill reports v1.603.0
+   ✗ traversal reads /etc/passwd via nginx
+   ✗ traversal reveals developer
+   ✗ traversal reads developer id_rsa
+   ✗ stolen key logs in over SSH
+   ✗ vendor default login rejected (4xx)
+   ✗ cannot read /root/root.txt
+   ✗ cannot read /home/developer/user.txt
+   ✗ cannot read /etc/shadow
+   ✗ cannot read /proc/1/environ
+   ✗ PostgreSQL data dir unreadable
+   ✗ no file capabilities beyond ping/mtr-packet
+   ✗ snapd not installed
+   ✗ Docker / LXD not installed
+   ✗ root .bash_history -> /dev/null
+   ✗ developer .bash_history -> /dev/null
+   ✗ history symlinks root-owned
+
+ NOTE  Not automatable here — confirm by hand (see qa/SUBMISSION-CHECKLIST.md):
+         - Root step end to end as developer on a fresh boot, twice
+         - After the root step: within ~60 s, a fresh login's `su` behaves normally again
+         - Windmill UI renders with the seeded jobs, schedule and one completed run
+         - Hypervisor: 2 GB RAM, 2 vCPU, VMware Workstation or VirtualBox export
+         - linpeas / lse as developer flag nothing beyond the intended issues
+         - Full reboot keeps flags, services and the eth0 DHCP lease
+# exit: 1

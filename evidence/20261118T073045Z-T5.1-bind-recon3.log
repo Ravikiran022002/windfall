@@ -1,0 +1,49 @@
+# vm  : builder@127.0.0.1:2222
+# cmd : echo "=== BIND_ADDR context (raw) ==="; grep -aoE ".{0,60}BIND_ADDR.{0,40}" /usr/local/bin/windmill | head -3
+echo; echo "=== 0.0.0.0 literals ==="; grep -aoE "0\.0\.0\.0" /usr/local/bin/windmill | wc -l
+echo; echo "=== systemd unit (does it set anything?) ==="; cat /etc/systemd/system/windmill.service
+# utc : Wednesday 18 November 2026 07:30:45 AM UTC
+=== BIND_ADDR context (raw) ===
+ook_cwindmill_emails/add worker groupdedicated_workerSERVER_BIND_ADDR̫E<GǠ!o
+  SERVER_BIND_ADDR =                   IP to bind the serv
+
+=== 0.0.0.0 literals ===
+28
+
+=== systemd unit (does it set anything?) ===
+[Unit]
+Description=Windmill workflow engine
+Documentation=https://www.windmill.dev/docs/advanced/self_host
+After=network-online.target postgresql.service
+Wants=network-online.target
+Requires=postgresql.service
+
+[Service]
+Type=simple
+User=windmill
+Group=windmill
+WorkingDirectory=/home/windmill
+EnvironmentFile=/etc/windmill.env
+ExecStart=/usr/local/bin/windmill
+Restart=always
+RestartSec=5
+
+# Unprivileged and boxed in. The CVE gives arbitrary READ as this user; these
+# directives make sure it cannot become anything more than that.
+# ProtectHome is deliberately NOT set: the intended path reads /home/developer.
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=full
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+RestrictSUIDSGID=true
+LockPersonality=true
+
+# Resource ceiling so a runaway job cannot destabilise a 2 GB / 2 CPU HTB instance.
+MemoryMax=1200M
+CPUQuota=150%
+
+[Install]
+WantedBy=multi-user.target
+# exit: 0

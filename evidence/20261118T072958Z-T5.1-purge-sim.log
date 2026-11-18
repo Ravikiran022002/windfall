@@ -1,0 +1,26 @@
+# vm  : builder@127.0.0.1:2222
+# cmd : echo "=== simulate purge: packagekit + libgstreamer + lxd-installer ==="; apt-get -s purge packagekit packagekit-tools libgstreamer1.0-0 lxd-installer 2>&1 | grep -E "^(Remv|Purg|Inst)"
+echo; echo "=== anything important depend on packagekit? ==="; apt-cache rdepends --installed packagekit 2>/dev/null | head -8
+echo; echo "=== does BIND_ADDR work? test it live ==="; cp /etc/windmill.env /tmp/wm.env.bak; echo "BIND_ADDR=127.0.0.1" >> /etc/windmill.env; systemctl restart windmill; sleep 20; ss -ltnp | grep 8000; echo "--- api still up? ---"; curl -s -m 5 http://127.0.0.1:8000/api/version; echo; echo "--- through nginx? ---"; curl -s -m 5 -H "Host: windfall.htb" http://127.0.0.1/api/version
+# utc : Wednesday 18 November 2026 07:29:58 AM UTC
+=== simulate purge: packagekit + libgstreamer + lxd-installer ===
+Purg software-properties-common [0.99.49.4]
+Purg packagekit-tools [1.2.8-2ubuntu1.5]
+Purg packagekit [1.2.8-2ubuntu1.5]
+Purg libgstreamer1.0-0 [1.24.2-1ubuntu0.1]
+Purg lxd-installer [4ubuntu0.1]
+
+=== anything important depend on packagekit? ===
+packagekit
+Reverse Depends:
+  software-properties-common
+  packagekit-tools
+  software-properties-common
+  packagekit-tools
+
+=== does BIND_ADDR work? test it live ===
+LISTEN 0      4096         0.0.0.0:8000      0.0.0.0:*    users:(("windmill",pid=2192,fd=23))                                         
+--- api still up? ---
+CE v1.603.0
+--- through nginx? ---
+CE v1.603.0# exit: 0

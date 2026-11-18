@@ -210,6 +210,15 @@ DATABASE_URL=postgres://${DB_USER}:${DB_PASS}@127.0.0.1:5432/${DB_NAME}?sslmode=
 MODE=standalone
 NUM_WORKERS=1
 PORT=${WM_PORT}
+# Bind the app to loopback so nginx is the only way in (I-12). Without this
+# Windmill listens on 0.0.0.0:${WM_PORT} and is reachable directly from the HTB
+# network, which bypasses the vhost redirect and nginx's URL normalisation, and
+# breaks the "only 22/80 external" invariant. There is no firewall on this box,
+# so the bind address is the only control. The variable name is NOT BIND_ADDR:
+# measured against the 1.603.0 binary, only SERVER_BIND_ADDR has any effect
+# (BIND_ADDR, WM_BIND_ADDR, BIND_ADDRESS, ADDRESS, HOST, LISTEN_ADDR and
+# WINDMILL_BIND_ADDR all left it on 0.0.0.0).
+SERVER_BIND_ADDR=127.0.0.1
 BASE_URL=http://${BOX_FQDN}
 BASE_INTERNAL_URL=http://127.0.0.1:${WM_PORT}
 RUST_LOG=info
