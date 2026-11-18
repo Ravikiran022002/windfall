@@ -1,0 +1,46 @@
+# vm  : builder@127.0.0.1:2222
+# cmd : echo "--- /api/version via loopback ---"; curl -s http://127.0.0.1:8000/api/version; echo; echo "--- via nginx vhost ---"; curl -s -H "Host: windfall.htb" http://127.0.0.1/api/version; echo; echo "--- kmod version (must be GA 2ubuntu7) ---"; dpkg-query -W -f="\${Package} \${Version}\n" kmod libkmod2; echo "--- holds ---"; apt-mark showhold; echo "--- algif_aead ---"; modprobe algif_aead && lsmod | grep -c algif
+# utc : Wednesday 18 November 2026 03:18:21 AM UTC
+--- /api/version via loopback ---
+
+--- via nginx vhost ---
+<html>
+<head><title>502 Bad Gateway</title></head>
+<body>
+<center><h1>502 Bad Gateway</h1></center>
+<hr><center>nginx</center>
+</body>
+</html>
+
+--- kmod version (must be GA 2ubuntu7) ---
+kmod 31+20240202-2ubuntu7
+libkmod2 31+20240202-2ubuntu7
+--- holds ---
+kmod
+libkmod2
+linux-firmware-amd-graphics
+linux-firmware-amd-misc
+linux-firmware-broadcom-wireless
+linux-firmware-intel-graphics
+linux-firmware-intel-misc
+linux-firmware-intel-wireless
+linux-firmware-marvell-prestera
+linux-firmware-marvell-wireless
+linux-firmware-mediatek
+linux-firmware-mellanox-spectrum
+linux-firmware-misc
+linux-firmware-netronome
+linux-firmware-nvidia-graphics
+linux-firmware-qlogic
+linux-firmware-qualcomm-graphics
+linux-firmware-qualcomm-misc
+linux-firmware-qualcomm-wireless
+linux-firmware-realtek
+linux-image-6.8.0-111-generic
+linux-modules-6.8.0-111-generic
+linux-tools-6.8.0-149
+linux-tools-6.8.0-149-generic
+linux-tools-common
+--- algif_aead ---
+2
+# exit: 0

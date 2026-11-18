@@ -156,6 +156,24 @@ sudo -u postgres psql -tAc "SELECT 1 FROM pg_roles WHERE rolname='$DB_USER'" | g
 sudo -u postgres psql -qc "ALTER ROLE $DB_USER NOSUPERUSER NOCREATEROLE PASSWORD '$DB_PASS';"
 sudo -u postgres psql -tAc "SELECT 1 FROM pg_database WHERE datname='$DB_NAME'" | grep -q 1 \
     || sudo -u postgres createdb -O "$DB_USER" "$DB_NAME"
+
+# Windmill's startup migrations GRANT/REVOKE/ALTER these roles but never create them,
+# and $DB_USER is deliberately NOCREATEROLE (a superuser DB role would hand the
+# foothold an RCE via COPY PROGRAM). So postgres pre-creates them NOLOGIN, and
+# $DB_USER gets ADMIN OPTION so its own GRANT/REVOKE statements are permitted.
+# Without this, migration 20221211192539 fails with 'role "windmill_admin" does not
+# exist' and windmill.service crash-loops (I-07). The list is every role named in the
+# binary's migrations: grep -aoE '(GRANT|REVOKE|ALTER|CREATE) ?(ROLE)?[A-Za-z ,_]*(TO|FROM|ROLE) [a-z_]+'
+for R in windmill_user windmill_admin custom_instance_user ducklake_user; do
+    sudo -u postgres psql -tAc "SELECT 1 FROM pg_roles WHERE rolname='$R'" | grep -q 1 \
+        || sudo -u postgres psql -qc "CREATE ROLE $R NOLOGIN;"
+    sudo -u postgres psql -qc "GRANT $R TO $DB_USER WITH ADMIN OPTION;"
+done
+# windmill_admin must bypass row-level security; Windmill relies on this for its
+# per-workspace RLS policies.
+sudo -u postgres psql -qc "ALTER ROLE windmill_admin BYPASSRLS;"
+ok "PostgreSQL roles for Windmill's migrations present (${DB_USER} stays NOSUPERUSER NOCREATEROLE)"
+
 PGCONF="$(sudo -u postgres psql -tAc 'SHOW config_file')"
 sed -i "s/^#\?listen_addresses.*/listen_addresses = 'localhost'/" "$PGCONF"
 systemctl restart postgresql
@@ -202,7 +220,24 @@ chmod 640 /etc/windmill.env
 install -m 644 "$SCRIPT_DIR/systemd/windmill.service" /etc/systemd/system/windmill.service
 systemctl daemon-reload
 systemctl enable --now windmill.service
-ok "Windmill v${WM_VERSION} running as '$WM_USER' on 127.0.0.1:${WM_PORT}"
+
+# `systemctl enable --now` returns once systemd has FORKED the unit, not once the app
+# is healthy, and windmill.service sets Restart=always. A crash-looping Windmill
+# therefore satisfied the old unconditional ok() (I-08): stage 1 reported success
+# while /api/version was dead and nginx served 502. Probe the API for real instead.
+WM_SEEN=""
+for _ in $(seq 1 60); do
+    WM_SEEN="$(curl -fsS -m 3 "http://127.0.0.1:${WM_PORT}/api/version" 2>/dev/null || true)"
+    [[ -n "$WM_SEEN" ]] && break
+    sleep 2
+done
+[[ -n "$WM_SEEN" ]] || fail "Windmill never answered /api/version (120 s). State=$(systemctl is-active windmill). Last log: $(journalctl -u windmill -n 15 --no-pager 2>&1 | tail -4)"
+[[ "$WM_SEEN" == *"$WM_VERSION"* ]] \
+    || fail "Windmill reports '$WM_SEEN' but WM_VERSION is $WM_VERSION (the foothold CVE needs < 1.603.3)"
+# Community Edition is a design requirement: the EE build gates features behind a
+# licence and does not match the intended chain.
+[[ "$WM_SEEN" != *EE* ]] || fail "Windmill is an Enterprise build ('$WM_SEEN'); WM_ASSET must be the CE amd64 binary"
+ok "Windmill '$WM_SEEN' answering on 127.0.0.1:${WM_PORT} as '$WM_USER'"
 
 # ─── 9. Nginx ─────────────────────────────────────────────────────────────────
 info "Configuring nginx..."
