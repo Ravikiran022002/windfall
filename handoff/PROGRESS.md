@@ -32,7 +32,8 @@
 | T2.2 | Kernel 6.8.0-111 available | M | T1.3 | DONE | `evidence/host-T2.2-kernel-availability.log` → image+modules Candidate `6.8.0-111.111` in noble-updates; `6.8.0-117` (the fix) confirmed present; GA `kmod 31+20240202-2ubuntu7` still in noble/main (hold is satisfiable) |
 | T2.3 | ISO downloaded + checksum OK | M | — | DONE | `evidence/host-T2.3-ubuntu-iso.log` → `ubuntu-24.04.5-live-server-amd64.iso`, 4080486400 B, `sha256sum -c` = **OK** (`97f3d7ff…e0fd8`). At `~/Downloads/`, off-repo. Resumed once after a transient reset (I-02) |
 | T3.1 | VM created (tools/vbox-create.sh) | M | T2.* | DONE | `evidence/host-T3.1-vbox-create.log` → VM `windfall` UUID `ff5872af-…d186d`; **Memory 2048MB, CPUs 2**, NIC 1 NAT + both rules (2222→22, 8080→80), NICs 2–8 disabled (one-NIC invariant holds), 15 GB VDI, ISO on IDE. State: powered off. First real run of `tools/vbox-create.sh` — script worked unmodified |
-| T3.2 | Ubuntu installed, SSH 2222 works | H | T3.1 | BLOCKED(waiting on owner) | ~15 min of GUI install clicks; see ROADMAP T3.2 for the exact choices |
+| T3.2 | Ubuntu installed, SSH 2222 works | H | T3.1 | DONE (owner-reported 2026-11-18) | owner: "installed VM and added Ubuntu"; acceptance → T3.2a |
+| T3.2a | Acceptance check of the install (ROADMAP T3.2a) | M | T3.2 | TODO | |
 | T3.3 | Snapshot `base` | M | T3.2 | TODO | |
 | T4.1 | Repo rsynced to VM | M | T3.3 | TODO | |
 | T4.2 | Kernel pass 1 + reboot | M | T4.1 | TODO | |
@@ -61,6 +62,16 @@
 | H9.1 | Write-up written by human | H | T8.1 | TODO | |
 | H9.2 | Submitted (two links) | H | H9.1 | TODO | |
 
+## Review of session 3 (Opus, 2026-11-18)
+
+Session 3's claims match its evidence. Corrections applied: host username and home path
+redacted from `host-T1.1` and `host-T3.1` logs; `tools/scrub.sh` now redacts host
+identifiers; new hard rules 9–10 in MASTER-HANDOFF (host changes need approval; no host
+PII). Evidence gaps to close later, not blockers: (a) the CE-vs-EE claim for
+`windmill-amd64` rests on the file name, so confirm `/api/version` starts with `CE` at T4.4;
+(b) the GA `libkmod2` version line is cut off in `host-T2.2`, so the downgrade at T4.4 proves it.
+Details: `qa/QA-REPORT.md` §5.
+
 ## Test record
 
 Append one row per test run. Never edit old rows.
@@ -79,4 +90,5 @@ Append one row per test run. Never edit old rows.
 |---|---|---|---|---|---|---|
 | I-01 | design review, session 2 | Installer admin account (sudo) would ship on image | No build step removed it | finalize removes UID≥1000 except developer; verify checks (e5d4f2c) | lint only; **VM test pending (T6.4)** | OPEN-untested |
 | I-02 | T2.3, session 3 | ISO download aborted at 1769/3891 MiB, `curl: (56) Recv failure: Connection reset by peer`; sha256 then mismatched | Incomplete file (1855897600 of 4080486400 B) from a transient host-network reset — not a corrupt mirror or a repo defect | none needed (environmental); re-fetched with `curl -C - --retry 10 --retry-all-errors` | Final size == Content-Length and `sha256sum -c` = OK (`host-T2.3-ubuntu-iso.log`) | CLOSED |
+| I-04 | session 3 review | Host username, group list and home path committed in evidence | Host-side logs were not scrubbed; scrub.sh only covered secrets | scrub.sh redacts `/home/<user>` + `$USER`; existing logs re-scrubbed; handoff rule 10 | grep for the username across the repo = 0 hits | CLOSED |
 | I-03 | T1.1, session 3 | `VBoxManage` absent; `virtualbox*` has no candidate in Parrot 7.4 repos | VirtualBox is not packaged in Parrot. Two follow-on errors during the fix: (a) repo line written as `https://virtualbox.org` instead of `https://download.virtualbox.org/virtualbox/debian`, so apt got an HTML page → `Clearsigned file isn't valid, got 'NOSPLIT'`, and the keyring filename in the line (`oracle-virtualbox-2016.gpg`) did not match the one the key command wrote (`oracle-vbox-2016.gpg`); (b) collateral: `/usr/share/keyrings/brave-browser-archive-keyring.gpg` was overwritten with brave.com HTML, breaking an unrelated repo | Verified both real keys by fingerprint (Oracle `B9F8D658…2980AECF`, Brave `DBF1A116…20038257`), restored both keyrings and wrote the correct repo URL; installed `virtualbox-7.2` 7.2.22-175245~Debian~trixie | `VBoxManage --version` = 7.2.22r175245; DKMS modules built for kernel `7.1.13+parrot7-amd64` and loaded; `apt-get update` clean on both repos (`host-T1.1-tooling.log`) | CLOSED |

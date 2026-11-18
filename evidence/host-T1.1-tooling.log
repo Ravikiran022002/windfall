@@ -35,7 +35,7 @@ jq / shellcheck: NOT installed on the host. Nothing in tools/ uses them
 (grep -n jq tools/*.sh is empty); make lint + make test-local run inside the
 disposable 'windfall-test' Ubuntu 24.04 container, which provides both.
 
-ravik is NOT in group vboxusers (id -nG: ravik dialout cdrom floppy sudo audio dip video plugdev kvm netdev scanner bluetooth lpadmin docker podman libvirt).
+<host-user> is NOT in group vboxusers (id -nG: <host-user> dialout cdrom floppy sudo audio dip video plugdev kvm netdev scanner bluetooth lpadmin docker podman libvirt).
 Not required here: vboxusers governs host USB passthrough; VM create/start and
 NAT port forwarding do not need it. Revisit only if a VBoxManage call is denied.
 
