@@ -1,0 +1,17 @@
+# vm  : builder@127.0.0.1:2222
+# cmd : lsb_release -ds; uname -r; nproc; free -m | awk "/Mem/{print \$2}"; \
+  lsblk -dno SIZE /dev/sda; ip -br link | grep -v "^lo"; id builder; systemctl is-active ssh; \
+  (snap list 2>&1 | head -3); ls /etc/netplan; apt-get -s dist-upgrade | grep -c "^Inst"
+# utc : Wednesday 18 November 2026 03:06:31 AM UTC
+Ubuntu 24.04.5 LTS
+6.8.0-149-generic
+2
+1967
+ 15G
+enp0s3           UP             08:00:27:68:e3:ec <BROADCAST,MULTICAST,UP,LOWER_UP> 
+uid=1000(builder) gid=1000(builder) groups=1000(builder),4(adm),24(cdrom),27(sudo),30(dip),46(plugdev),101(lxd)
+active
+No snaps are installed yet. Try 'snap install hello-world'.
+50-cloud-init.yaml
+22
+# exit: 0

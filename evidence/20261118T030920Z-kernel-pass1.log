@@ -1,0 +1,5 @@
+# vm  : builder@127.0.0.1:2222
+# cmd : cd ~builder/windfall && make kernel
+# utc : Wednesday 18 November 2026 03:09:20 AM UTC
+bash: line 1: make: command not found
+# exit: 127

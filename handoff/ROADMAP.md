@@ -101,21 +101,33 @@ settings (powered off); `builder` missing → use the account the owner created 
 
 ## P4 — Build [M] (prereq P3; all output via `tools/vm.sh` so evidence is kept)
 
-**T4.1 Copy the repo** → `rsync -a --delete --exclude .git --exclude evidence -e 'ssh -p 2222' ./ builder@127.0.0.1:windfall/`
+> **Minimized-install note (I-05, session 3).** "Ubuntu Server (minimized)" ships
+> neither `rsync` nor `make`, so the two forms below replace the originals. Do **not**
+> install those packages on the VM: `base` is already snapshotted, and anything added
+> there lands in the exported image. Every `make <stage>` target is only
+> `bash build/<NN>-<stage>.sh` plus a root check, and `tools/vm.sh` already runs as
+> root, so calling the script directly is equivalent.
 
-**T4.2 Kernel pass 1** → `tools/vm.sh kernel-pass1 'cd ~builder/windfall && make kernel'`
+**T4.1 Copy the repo** (instead of `rsync`; same delete-then-copy semantics) →
+```bash
+tar -czf - --exclude=.git --exclude=evidence --exclude=__pycache__ . \
+  | ssh -p 2222 -i ~/.ssh/windfall_build builder@127.0.0.1 \
+    'rm -rf ~/windfall && mkdir -p ~/windfall && tar -xzf - -C ~/windfall && echo COPY_OK'
+```
+
+**T4.2 Kernel pass 1** → `tools/vm.sh kernel-pass1 'cd ~builder/windfall && bash build/00-kernel.sh'`
 - Expected: `GRUB will boot 6.8.0-111-generic` and `Reboot now`.
 - Then `tools/vm.sh -n 'reboot'`, wait about 60 s until `ssh` answers.
 
-**T4.3 Kernel pass 2** → `tools/vm.sh kernel-pass2 'cd ~builder/windfall && make kernel && uname -r && ls /boot/vmlinuz-*'`
+**T4.3 Kernel pass 2** → `tools/vm.sh kernel-pass2 'cd ~builder/windfall && bash build/00-kernel.sh && uname -r && ls /boot/vmlinuz-*'`
 - Expected: `Only 6.8.0-111-generic is installed`, `uname -r` = `6.8.0-111-generic`, exactly one vmlinuz.
 - Reboot once more and re-check `uname -r` (proves GRUB_DEFAULT=0 still boots it).
 
-**T4.4 Provision** → `tools/vm.sh provision 'cd ~builder/windfall && make provision'`
+**T4.4 Provision** → `tools/vm.sh provision 'cd ~builder/windfall && bash build/01-provision.sh'`
 - Expected: ends with `Stage 1 complete.`; contains `algif_aead is loadable`, `PostgreSQL ready`, `Windmill v1.603.0 running`, `nginx serving windfall.htb`, `pagecache-heal.timer active`, and `matches pinned SHA-256` (T2.1 done).
 - Then copy creds **off-repo**: `ssh -p 2222 builder@127.0.0.1 'sudo cat /root/.windfall-credentials' > ~/windfall-secrets/credentials.txt && chmod 600 ~/windfall-secrets/credentials.txt`. **Never** inside the repo, never into evidence/.
 
-**T4.5 Seed** → `tools/vm.sh seed 'cd ~builder/windfall && make seed'`
+**T4.5 Seed** → `tools/vm.sh seed 'cd ~builder/windfall && bash build/02-seed-windmill.sh'`
 - Expected: `schedule cron: …`, `Vendor default login rejected (HTTP 4xx)`, `Seed self-check passed`, `Stage 2 complete.`
 - This is the **first run against real Windmill** (QA-09). On any API failure → PLAYBOOK §5.3. Fix the script, never the check.
 
@@ -125,7 +137,7 @@ settings (powered off); `builder` missing → use the account the owner created 
 
 ## P5 — White-box QA on `built` [M] (prereq P4)
 
-**T5.1 Pre-harden verify** → `tools/vm.sh verify-preharden 'cd ~builder/windfall && make verify'`
+**T5.1 Pre-harden verify** → `tools/vm.sh verify-preharden 'cd ~builder/windfall && bash build/verify.sh'`
 - Then run: `tools/check-preharden.sh evidence/<that log>` → must end `0 unexpected` (exit 0). The allowed list is `tools/preharden-allowed-fails.txt`: checks that only harden + reboot can satisfy. Never add an entry to that list just to make a run pass; an entry needs a reason that harden/reboot fixes it.
 - **Any other FAIL is a defect** → PLAYBOOK, fix, rebuild from `base` (P4 again).
 - Record both NOTE lines (literal `../` x3 result; deep x8 = 400). Literal x3 = 200 means encoding is not needed: update QA-05 with the fact.
@@ -144,7 +156,7 @@ settings (powered off); `builder` missing → use the account the owner created 
 - Expected findings: kernel version (intended), readable `id_rsa` (intended). Anything else that leads to root or to another user → PLAYBOOK §9.
 - Delete the tools afterwards.
 
-**T5.5 Reboot stability** → reboot `built`, wait 90 s, `make verify` → same result as T5.1. `systemctl --failed` → 0 units.
+**T5.5 Reboot stability** → reboot `built`, wait 90 s, `bash build/verify.sh` → same result as T5.1. `systemctl --failed` → 0 units.
 
 ## H5 — Human solve and root-step test (prereq T5.*, on a CLONE)
 
@@ -161,11 +173,11 @@ switch the clone's NIC to host-only. Do **not** solve on the build VM.
 
 1. `VBoxManage snapshot windfall restore base` (VM powered off) → start.
 2. Repeat T4.1–T4.5 on the final commit. Record the commit hash.
-3. `tools/vm.sh harden 'cd ~builder/windfall && make harden'` → expect `Stage 3 complete`.
+3. `tools/vm.sh harden 'cd ~builder/windfall && bash build/03-harden.sh'` → expect `Stage 3 complete`.
 4. Reboot. The VM keeps NAT + port forwards; eth0 = the single NIC, so SSH still works.
-5. `tools/vm.sh verify-final 'cd ~builder/windfall && make verify'` → **`0 failed`**. The only allowed NOTEs are the traversal notes and the operator note.
-6. Second reboot → `make verify` again → `0 failed`.
-7. `tools/vm.sh -n 'cd ~builder/windfall && printf "FINALIZE\n" | make finalize'`. The connection drops at poweroff, which is expected.
+5. `tools/vm.sh verify-final 'cd ~builder/windfall && bash build/verify.sh'` → **`0 failed`**. The only allowed NOTEs are the traversal notes and the operator note.
+6. Second reboot → `bash build/verify.sh` again → `0 failed`.
+7. `tools/vm.sh -n 'cd ~builder/windfall && printf "FINALIZE\n" | bash build/04-finalize.sh'`. The connection drops at poweroff, which is expected.
 8. `VBoxManage showvminfo windfall | grep State` → `powered off`. **Do not start it again.**
 
 ## P7 — Export and import test [M]
