@@ -1,0 +1,10 @@
+# vm  : builder@127.0.0.1:2222
+# cmd : cd ~builder/windfall && bash build/01-provision.sh
+# utc : Wednesday 18 November 2026 06:59:58 AM UTC
+[*] Verifying host...
+[+] Base OS: Ubuntu 24.04.5 LTS
+[+] Kernel 6.8.0-111-generic (CVE-2026-31431 in range), algif_aead present
+[*] Holding kernel + kmod, then upgrading everything else...
+E: Release file for http://security.ubuntu.com/ubuntu/dists/noble-security/InRelease is not valid yet (invalid for another 44min 38s). Updates for this repository will not be applied.
+E: Release file for http://in.archive.ubuntu.com/ubuntu/dists/noble-updates/InRelease is not valid yet (invalid for another 45min 34s). Updates for this repository will not be applied.
+# exit: 100

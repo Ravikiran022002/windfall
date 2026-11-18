@@ -46,6 +46,7 @@ ok "Kernel $TARGET_KERNEL (CVE-2026-31431 in range), algif_aead present"
 # an older version". Only the kernel and kmod are held back, and only because the
 # intended root step needs them.
 info "Holding kernel + kmod, then upgrading everything else..."
+wait_for_clock_sync
 apt-get update -qq
 if dpkg --compare-versions "$(dpkg-query -W -f='${Version}' kmod)" gt "$KMOD_HOLD_VERSION"; then
     # Already upgraded (e.g. the installer applied updates). Downgrade to the GA

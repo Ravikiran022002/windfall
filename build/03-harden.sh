@@ -25,6 +25,7 @@ algif_aead_blocked && fail "algif_aead is blocked by: $(modprobe -c | grep algif
 ok "Kernel $(uname -r) and kmod held; algif_aead loadable"
 
 info "Checking that nothing except the held packages is out of date..."
+wait_for_clock_sync
 apt-get update -qq
 PENDING="$(apt-get -s dist-upgrade | awk '/^Inst /{print $2}')"
 [[ -z "$PENDING" ]] || fail "Packages still upgradable (box must be fully updated): $PENDING"

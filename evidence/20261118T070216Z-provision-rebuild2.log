@@ -1,0 +1,36 @@
+# vm  : builder@127.0.0.1:2222
+# cmd : cd ~builder/windfall && bash build/01-provision.sh
+# utc : Wednesday 18 November 2026 07:02:16 AM UTC
+[*] Verifying host...
+[+] Base OS: Ubuntu 24.04.5 LTS
+[+] Kernel 6.8.0-111-generic (CVE-2026-31431 in range), algif_aead present
+[*] Holding kernel + kmod, then upgrading everything else...
+debconf: delaying package configuration, since apt-utils is not installed
+dpkg: warning: downgrading kmod from 31+20240202-2ubuntu7.2 to 31+20240202-2ubuntu7
+(Reading database ... (Reading database ... 5%(Reading database ... 10%(Reading database ... 15%(Reading database ... 20%(Reading database ... 25%(Reading database ... 30%(Reading database ... 35%(Reading database ... 40%(Reading database ... 45%(Reading database ... 50%(Reading database ... 55%(Reading database ... 60%(Reading database ... 65%(Reading database ... 70%(Reading database ... 75%(Reading database ... 80%(Reading database ... 85%(Reading database ... 90%(Reading database ... 95%(Reading database ... 100%(Reading database ... 37824 files and directories currently installed.)
+Preparing to unpack .../kmod_31+20240202-2ubuntu7_amd64.deb ...
+Unpacking kmod (31+20240202-2ubuntu7) over (31+20240202-2ubuntu7.2) ...
+dpkg: warning: downgrading libkmod2:amd64 from 31+20240202-2ubuntu7.2 to 31+20240202-2ubuntu7
+Preparing to unpack .../libkmod2_31+20240202-2ubuntu7_amd64.deb ...
+Unpacking libkmod2:amd64 (31+20240202-2ubuntu7) over (31+20240202-2ubuntu7.2) ...
+Setting up libkmod2:amd64 (31+20240202-2ubuntu7) ...
+Setting up kmod (31+20240202-2ubuntu7) ...
+Processing triggers for libc-bin (2.39-0ubuntu8.12) ...
+Processing triggers for initramfs-tools (0.142ubuntu25.8) ...
+update-initramfs: Generating /boot/initrd.img-6.8.0-111-generic
+
+Running kernel seems to be up-to-date.
+
+Restarting services...
+ /etc/needrestart/restart.d/systemd-manager
+ systemctl restart systemd-journald.service systemd-networkd.service systemd-resolved.service systemd-timedated.service systemd-timesyncd.service systemd-udevd.service
+
+Service restarts being deferred:
+ systemctl restart systemd-logind.service
+
+No containers need to be restarted.
+
+User sessions running outdated binaries:
+ builder @ user manager service: systemd[1237]
+
+No VM guests are running outdated hypervisor (qemu) binaries on this host.

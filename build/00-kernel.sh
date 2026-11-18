@@ -37,6 +37,7 @@ ok "Automatic updates disabled"
 if [[ "$(uname -r)" != "$TARGET_KERNEL" ]]; then
     # ── Pass 1 ────────────────────────────────────────────────────────────────
     info "Pass 1: installing linux-image-$TARGET_KERNEL..."
+    wait_for_clock_sync
     apt-get update -qq
     apt-get install -y -qq "linux-image-$TARGET_KERNEL" "linux-modules-$TARGET_KERNEL" \
         || fail "Could not install $TARGET_KERNEL. Check 'apt-cache policy linux-image-$TARGET_KERNEL'."
