@@ -1,0 +1,60 @@
+# vm  : builder@127.0.0.1:2222
+# cmd : systemctl is-active windmill; echo "--- status ---"; systemctl status windmill --no-pager -n 20 2>&1 | tail -22; echo "--- listening on 8000? ---"; ss -ltnp | grep -E "8000|windmill" || echo "NOT LISTENING"; echo "--- ldd missing libs (PLAYBOOK 2.4) ---"; ldd /usr/local/bin/windmill 2>&1 | grep -E "not found" || echo "no missing libs"; echo "--- file ---"; file /usr/local/bin/windmill; echo "--- journal ---"; journalctl -u windmill -n 40 --no-pager 2>&1 | tail -40
+# utc : Wednesday 18 November 2026 03:18:39 AM UTC
+activating
+--- status ---
+● windmill.service - Windmill workflow engine
+     Loaded: loaded (/etc/systemd/system/windmill.service; enabled; preset: enabled)
+     Active: activating (auto-restart) (Result: exit-code) since Wed 2026-11-18 03:18:37 UTC; 3s ago
+       Docs: https://www.windmill.dev/docs/advanced/self_host
+    Process: 14611 ExecStart=/usr/local/bin/windmill (code=exited, status=1/FAILURE)
+   Main PID: 14611 (code=exited, status=1/FAILURE)
+        CPU: 183ms
+--- listening on 8000? ---
+NOT LISTENING
+--- ldd missing libs (PLAYBOOK 2.4) ---
+no missing libs
+--- file ---
+bash: line 1: file: command not found
+--- journal ---
+Nov 18 03:18:26 windfall windmill[14523]: Connecting to database...
+Nov 18 03:18:26 windfall windmill[14523]: PostgreSQL version: PostgreSQL 16.15 (Ubuntu 16.15-0ubuntu0.24.04.1) on x86_64-pc-linux-gnu, compiled by gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0, 64-bit (windmill require PG >= 14)
+Nov 18 03:18:26 windfall windmill[14523]: Database connected
+Nov 18 03:18:26 windfall windmill[14523]: 2026-11-18T03:18:26.312473Z  INFO windmill-api/src/db.rs:100: Acquiring global PG lock for potential migration with pid: Some(14558)
+Nov 18 03:18:26 windfall windmill[14523]: 2026-11-18T03:18:26.316936Z  INFO windmill-api/src/db.rs:126: Acquired global PG lock
+Nov 18 03:18:26 windfall windmill[14523]: 2026-11-18T03:18:26.326432Z  INFO windmill-api/src/db.rs:163: Started applying migration 20221211192539: grant usage
+Nov 18 03:18:26 windfall windmill[14523]: 2026-11-18T03:18:26.328527Z  INFO windmill-api/src/db.rs:191: Finished applying migration 20221211192539
+Nov 18 03:18:26 windfall windmill[14523]: Error: Error migrating db: Migrating database: while executing migration 20221211192539: error returned from database: role "windmill_admin" does not exist
+Nov 18 03:18:26 windfall systemd[1]: windmill.service: Main process exited, code=exited, status=1/FAILURE
+Nov 18 03:18:26 windfall systemd[1]: windmill.service: Failed with result 'exit-code'.
+Nov 18 03:18:31 windfall systemd[1]: windmill.service: Scheduled restart job, restart counter is at 8.
+Nov 18 03:18:31 windfall systemd[1]: Started windmill.service - Windmill workflow engine.
+Nov 18 03:18:31 windfall windmill[14564]: Binary is in 'standalone' mode
+Nov 18 03:18:31 windfall windmill[14564]: Running in standalone mode
+Nov 18 03:18:31 windfall windmill[14564]: jemalloc enabled
+Nov 18 03:18:31 windfall windmill[14564]: Connecting to database...
+Nov 18 03:18:31 windfall windmill[14564]: PostgreSQL version: PostgreSQL 16.15 (Ubuntu 16.15-0ubuntu0.24.04.1) on x86_64-pc-linux-gnu, compiled by gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0, 64-bit (windmill require PG >= 14)
+Nov 18 03:18:31 windfall windmill[14564]: Database connected
+Nov 18 03:18:31 windfall windmill[14564]: 2026-11-18T03:18:31.559418Z  INFO windmill-api/src/db.rs:100: Acquiring global PG lock for potential migration with pid: Some(14599)
+Nov 18 03:18:31 windfall windmill[14564]: 2026-11-18T03:18:31.561075Z  INFO windmill-api/src/db.rs:126: Acquired global PG lock
+Nov 18 03:18:31 windfall windmill[14564]: 2026-11-18T03:18:31.564369Z  INFO windmill-api/src/db.rs:163: Started applying migration 20221211192539: grant usage
+Nov 18 03:18:31 windfall windmill[14564]: 2026-11-18T03:18:31.565070Z  INFO windmill-api/src/db.rs:191: Finished applying migration 20221211192539
+Nov 18 03:18:31 windfall windmill[14564]: Error: Error migrating db: Migrating database: while executing migration 20221211192539: error returned from database: role "windmill_admin" does not exist
+Nov 18 03:18:31 windfall systemd[1]: windmill.service: Main process exited, code=exited, status=1/FAILURE
+Nov 18 03:18:31 windfall systemd[1]: windmill.service: Failed with result 'exit-code'.
+Nov 18 03:18:36 windfall systemd[1]: windmill.service: Scheduled restart job, restart counter is at 9.
+Nov 18 03:18:36 windfall systemd[1]: Started windmill.service - Windmill workflow engine.
+Nov 18 03:18:36 windfall windmill[14611]: Binary is in 'standalone' mode
+Nov 18 03:18:36 windfall windmill[14611]: Running in standalone mode
+Nov 18 03:18:36 windfall windmill[14611]: jemalloc enabled
+Nov 18 03:18:36 windfall windmill[14611]: Connecting to database...
+Nov 18 03:18:36 windfall windmill[14611]: PostgreSQL version: PostgreSQL 16.15 (Ubuntu 16.15-0ubuntu0.24.04.1) on x86_64-pc-linux-gnu, compiled by gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0, 64-bit (windmill require PG >= 14)
+Nov 18 03:18:36 windfall windmill[14611]: Database connected
+Nov 18 03:18:36 windfall windmill[14611]: 2026-11-18T03:18:36.994877Z  INFO windmill-api/src/db.rs:100: Acquiring global PG lock for potential migration with pid: Some(14646)
+Nov 18 03:18:36 windfall windmill[14611]: 2026-11-18T03:18:36.997506Z  INFO windmill-api/src/db.rs:126: Acquired global PG lock
+Nov 18 03:18:37 windfall windmill[14611]: 2026-11-18T03:18:37.003472Z  INFO windmill-api/src/db.rs:163: Started applying migration 20221211192539: grant usage
+Nov 18 03:18:37 windfall windmill[14611]: 2026-11-18T03:18:37.005309Z  INFO windmill-api/src/db.rs:191: Finished applying migration 20221211192539
+Nov 18 03:18:37 windfall windmill[14611]: Error: Error migrating db: Migrating database: while executing migration 20221211192539: error returned from database: role "windmill_admin" does not exist
+Nov 18 03:18:37 windfall systemd[1]: windmill.service: Main process exited, code=exited, status=1/FAILURE
+Nov 18 03:18:37 windfall systemd[1]: windmill.service: Failed with result 'exit-code'.
+# exit: 0

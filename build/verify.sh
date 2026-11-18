@@ -89,6 +89,10 @@ chk "cannot read $DEV_HOME/user.txt"         bash -c "cant_read $DEV_HOME/user.t
 chk "cannot read /etc/shadow"                bash -c "cant_read /etc/shadow"
 chk "cannot read /proc/1/environ"            bash -c "cant_read /proc/1/environ"
 chk "no SUPERADMIN_SECRET in Windmill env"   bash -c "P=\$(systemctl show windmill -p MainPID --value); [[ \$P -gt 0 ]] && ! grep -q SUPERADMIN_SECRET /etc/windmill.env && ! tr '\0' '\n' < /proc/\$P/environ | grep -q SUPERADMIN_SECRET"
+# The foothold lets the player read this file, so it must look like an ops team's
+# config and not like build output: no '#' commentary, no issue IDs (I-16).
+chk "Windmill env has no build commentary"   bash -c "! grep -qE '^[[:space:]]*#|I-[0-9]{2}' /etc/windmill.env"
+chk "Windmill binds loopback only"           bash -c "grep -qx 'SERVER_BIND_ADDR=127.0.0.1' /etc/windmill.env && ss -ltnH | awk '{print \$4}' | grep -qx '127.0.0.1:${WM_PORT}'"
 chk "PostgreSQL data dir unreadable"         bash -c "D=\$(sudo -u postgres psql -tAc 'SHOW data_directory'); [[ -f \$D/global/pg_control ]] && cant_read \$D/global/pg_control && ! sudo -u $WM_USER test -r \$D/global/pg_control"
 chk "windmill cannot read postgres /proc"    bash -c "P=\$(pgrep -u postgres -o postgres) && ! sudo -u $WM_USER cat /proc/\$P/environ"
 
@@ -114,6 +118,11 @@ chk "root-owned service files not writable"  bash -c "for f in /etc/systemd/syst
 chk "sudo patched for CVE-2025-32463"        dpkg --compare-versions "$(dpkg-query -W -f='${Version}' sudo)" ge 1.9.15p5-3ubuntu5.24.04.1
 chk "OpenSSH patched for CVE-2024-6387"      dpkg --compare-versions "$(dpkg-query -W -f='${Version}' openssh-server)" ge 1:9.6p1-3ubuntu13.3
 chk "snapd not installed"                    bash -c '! dpkg -s snapd'
+# I-17: /var/crash shipped 3777 and was walked by a root cron job; apport also
+# redirects kernel.core_pattern to a root helper. Unnecessary surface on a
+# challenge image, and enumeration flags it.
+chk "apport not installed"                   bash -c '! dpkg -s apport && [[ ! -e /var/crash ]] && [[ ! -e /etc/cron.daily/apport ]]'
+chk "no world-writable dir in cron paths"    bash -c "! find /etc/cron.daily /etc/cron.hourly /etc/cron.weekly -type f -exec grep -hoE '/(var|srv|tmp)/[a-zA-Z0-9_./-]+' {} + 2>/dev/null | sort -u | while read -r d; do [[ -d \$d ]] && [[ \$(stat -c %a \"\$d\") =~ [2367]\$ ]] && echo \"\$d\"; done | grep -q ."
 chk "Docker / LXD not installed"             bash -c '! command -v docker && ! command -v lxc'
 OPERATOR="${SUDO_USER:-}"
 chk "no human accounts besides $DEV and the build operator '${OPERATOR:-none}'" \

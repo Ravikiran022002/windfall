@@ -1,0 +1,2225 @@
+# vm  : builder@127.0.0.1:2222
+# cmd : sudo -u developer /tmp/l.sh -l2 -i 2>&1
+# utc : Wednesday 18 November 2026 09:02:54 AM UTC
+
+ LSE Version: 4.14nw
+
+        User: developer
+     User ID: 1001
+    Password: none
+        Home: /home/developer
+        Path: /usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/snap/bin
+       umask: 0002
+
+    Hostname: windfall
+       Linux: 6.8.0-111-generic
+Distribution: Ubuntu 24.04.5 LTS
+Architecture: x86_64
+
+=====================( Current Output Verbosity Level: 2 )======================
+===============================================================( humanity )=====
+[!] nowar0 Should we question autocrats and their "military operations"?... yes!
+---
+                                      NO   
+                                      WAR  
+---
+==================================================================( users )=====
+[i] usr000 Current user groups............................................. yes!
+---
+developer
+---
+[*] usr010 Is current user in an administrative group?..................... nope
+[*] usr020 Are there other users in administrative groups?................. yes!
+---
+[Kadm[K:x:4[K:builder[K
+[Ksudo[K:x:27[K:builder[K
+---
+[*] usr030 Other users with shell.......................................... yes!
+---
+root:x:0:0:root:/root[K:/bin/bash[K
+builder:x:1000:1000:builder:/home/builder[K:/bin/bash[K
+postgres:x:105:106:PostgreSQL administrator,,,:/var/lib/postgresql[K:/bin/bash[K
+developer:x:1001:1001:Developer:/home/developer[K:/bin/bash[K
+---
+[i] usr040 Environment information......................................... yes!
+---
+SUDO_GID=0
+MAIL=/var/mail/developer
+LC_TIME=en_IN
+USER=developer
+HOME=/home/developer
+LC_MONETARY=en_IN
+SUDO_UID=0
+LOGNAME=developer
+TERM=unknown
+PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/snap/bin:/sbin:/usr/sbin
+LC_ADDRESS=en_IN
+LANG=en_US.UTF-8
+LC_TELEPHONE=en_IN
+SUDO_COMMAND=/tmp/l.sh -l2 -i
+LC_NAME=en_IN
+SHELL=/bin/bash
+SUDO_USER=root
+LC_MEASUREMENT=en_IN
+LC_IDENTIFICATION=en_IN
+LC_ALL=en_US.UTF-8
+PWD=/home/builder
+LC_NUMERIC=en_IN
+LC_PAPER=en_IN
+---
+[i] usr050 Groups for other users.......................................... yes!
+---
+root:x:0:
+daemon:x:1:
+bin:x:2:
+sys:x:3:
+adm:x:4:builder
+tty:x:5:
+disk:x:6:
+lp:x:7:
+mail:x:8:
+news:x:9:
+uucp:x:10:
+man:x:12:
+proxy:x:13:
+kmem:x:15:
+dialout:x:20:
+fax:x:21:
+voice:x:22:
+cdrom:x:24:builder
+floppy:x:25:
+tape:x:26:
+sudo:x:27:builder
+audio:x:29:
+dip:x:30:builder
+www-data:x:33:
+backup:x:34:
+operator:x:37:
+list:x:38:
+irc:x:39:
+src:x:40:
+shadow:x:42:
+utmp:x:43:
+video:x:44:
+sasl:x:45:
+plugdev:x:46:builder
+staff:x:50:
+games:x:60:
+users:x:100:
+nogroup:x:65534:
+systemd-journal:x:999:
+systemd-network:x:998:
+systemd-timesync:x:997:
+input:x:996:
+sgx:x:995:
+kvm:x:994:
+render:x:993:
+lxd:x:101:builder
+messagebus:x:102:
+systemd-resolve:x:992:
+_ssh:x:103:
+polkitd:x:991:
+builder:x:1000:
+ssl-cert:x:104:postgres
+netdev:x:105:
+postgres:x:106:
+windmill:x:990:
+developer:x:1001:
+---
+[i] usr060 Other users..................................................... yes!
+---
+root:x:0:0:root:/root:/bin/bash
+daemon:x:1:1:daemon:/usr/sbin:/usr/sbin/nologin
+bin:x:2:2:bin:/bin:/usr/sbin/nologin
+sys:x:3:3:sys:/dev:/usr/sbin/nologin
+sync:x:4:65534:sync:/bin:/bin/sync
+games:x:5:60:games:/usr/games:/usr/sbin/nologin
+man:x:6:12:man:/var/cache/man:/usr/sbin/nologin
+lp:x:7:7:lp:/var/spool/lpd:/usr/sbin/nologin
+mail:x:8:8:mail:/var/mail:/usr/sbin/nologin
+news:x:9:9:news:/var/spool/news:/usr/sbin/nologin
+uucp:x:10:10:uucp:/var/spool/uucp:/usr/sbin/nologin
+proxy:x:13:13:proxy:/bin:/usr/sbin/nologin
+www-data:x:33:33:www-data:/var/www:/usr/sbin/nologin
+backup:x:34:34:backup:/var/backups:/usr/sbin/nologin
+list:x:38:38:Mailing List Manager:/var/list:/usr/sbin/nologin
+irc:x:39:39:ircd:/run/ircd:/usr/sbin/nologin
+_apt:x:42:65534::/nonexistent:/usr/sbin/nologin
+nobody:x:65534:65534:nobody:/nonexistent:/usr/sbin/nologin
+systemd-network:x:998:998:systemd Network Management:/:/usr/sbin/nologin
+systemd-timesync:x:997:997:systemd Time Synchronization:/:/usr/sbin/nologin
+dhcpcd:x:100:65534:DHCP Client Daemon,,,:/usr/lib/dhcpcd:/bin/false
+messagebus:x:101:102::/nonexistent:/usr/sbin/nologin
+systemd-resolve:x:992:992:systemd Resolver:/:/usr/sbin/nologin
+pollinate:x:102:1::/var/cache/pollinate:/bin/false
+polkitd:x:991:991:User for polkitd:/:/usr/sbin/nologin
+usbmux:x:103:46:usbmux daemon,,,:/var/lib/usbmux:/usr/sbin/nologin
+builder:x:1000:1000:builder:/home/builder:/bin/bash
+sshd:x:104:65534::/run/sshd:/usr/sbin/nologin
+postgres:x:105:106:PostgreSQL administrator,,,:/var/lib/postgresql:/bin/bash
+windmill:x:999:990:Windmill service account:/home/windmill:/usr/sbin/nologin
+developer:x:1001:1001:Developer:/home/developer:/bin/bash
+---
+[*] usr070 PATH variables defined inside /etc.............................. yes!
+---
+/bin
+/sbin
+/usr/bin
+/usr/games
+/usr/lib/sysstat
+/usr/local/bin
+/usr/local/games
+/usr/local/sbin
+/usr/sbin
+---
+[!] usr080 Is '.' in a PATH variable defined inside /etc?.................. nope
+===================================================================( sudo )=====
+[!] sud000 Can we sudo without a password?................................. nope
+[!] sud010 Can we list sudo commands without a password?................... nope
+[*] sud040 Can we read sudoers files?...................................... nope
+[*] sud050 Do we know if any other users used sudo?........................ nope
+============================================================( file system )=====
+[*] fst000 Writable files outside user's home.............................. yes!
+---
+/run/snapd-snap.socket
+/run/snapd.socket
+/run/postgresql/.s.PGSQL.5432
+/run/dbus/system_bus_socket
+/run/systemd/resolve/io.systemd.Resolve
+/run/systemd/journal/stdout
+/run/systemd/journal/socket
+/run/systemd/journal/dev-log
+/run/systemd/io.systemd.ManagedOOM
+/run/systemd/userdb/io.systemd.DynamicUser
+/run/systemd/notify
+/run/lock
+/tmp
+/tmp/tmp.s8v0CPcP3N
+/tmp/tmp.tXvSTwbk0k
+/tmp/.font-unix
+/tmp/.ICE-unix
+/tmp/.X11-unix
+/tmp/.XIM-unix
+/var/tmp
+/var/crash
+/srv/workspace
+/srv/workspace/README.md
+---
+[*] fst010 Binaries with setuid bit........................................ yes!
+---
+/usr/bin/chfn
+/usr/bin/chsh
+/usr/bin/su
+/usr/bin/gpasswd
+/usr/bin/passwd
+/usr/bin/mount
+/usr/bin/sudo
+/usr/bin/newgrp
+/usr/bin/umount
+/usr/bin/fusermount3
+/usr/lib/openssh/ssh-keysign
+/usr/lib/polkit-1/polkit-agent-helper-1
+/usr/lib/dbus-1.0/dbus-daemon-launch-helper
+---
+[!] fst020 Uncommon setuid binaries........................................ nope
+[!] fst030 Can we write to any setuid binary?.............................. nope
+[*] fst040 Binaries with setgid bit........................................ skip
+[!] fst050 Uncommon setgid binaries........................................ skip
+[!] fst060 Can we write to any setgid binary?.............................. skip
+[*] fst070 Can we read /root?.............................................. nope
+[*] fst080 Can we read subdirectories under /home?......................... nope
+[*] fst090 SSH files in home directories................................... nope
+[*] fst100 Useful binaries................................................. yes!
+---
+/usr/bin/curl
+/usr/bin/wget
+---
+[*] fst110 Other interesting files in home directories..................... nope
+[!] fst120 Are there any credentials in fstab/mtab?........................ nope
+[*] fst130 Does 'developer' have mail?..................................... nope
+[!] fst140 Can we access other users mail?................................. nope
+[*] fst150 Looking for GIT/SVN repositories................................ nope
+[!] fst160 Can we write to critical files?................................. nope
+[!] fst170 Can we write to critical directories?........................... nope
+[!] fst180 Can we write to directories from PATH defined in /etc?.......... nope
+[!] fst190 Can we read any backup?......................................... nope
+[!] fst200 Are there possible credentials in any shell history file?....... nope
+[!] fst210 Are there NFS exports with 'no_root_squash' option?............. nope
+[*] fst220 Are there NFS exports with 'no_all_squash' option?.............. nope
+[i] fst500 Files owned by user 'developer'................................. nope
+[i] fst510 SSH files anywhere.............................................. nope
+[i] fst520 Check hosts.equiv file and its contents......................... nope
+[i] fst530 List NFS server shares.......................................... nope
+[i] fst540 Dump fstab file................................................. yes!
+---
+# /etc/fstab: static file system information.
+#
+# Use 'blkid' to print the universally unique identifier for a
+# device; this may be used with UUID= as a more robust way to name devices
+# that works even if disks are added and removed. See fstab(5).
+#
+# <file system> <mount point>   <type>  <options>       <dump>  <pass>
+# / was on /dev/ubuntu-vg/ubuntu-lv during curtin installation
+/dev/disk/by-id/dm-uuid-LVM-CLtntlG7lHyOYOr9mU8VAbELg26MVUcTEFcupvqJ7Bw0X1GpclkBd55wL4QZ10NV / ext4 defaults 0 1
+# /boot was on /dev/sda2 during curtin installation
+/dev/disk/by-uuid/396a7c5b-12ed-443c-b7d2-3cbf94ba705a /boot ext4 defaults 0 1
+/swap.img	none	swap	sw	0	0
+---
+=================================================================( system )=====
+[i] sys000 Who is logged in................................................ yes!
+---
+ 09:02:56 up 13 min,  1 user,  load average: 0.83, 0.50, 0.32
+USER     TTY      FROM             LOGIN@   IDLE   JCPU   PCPU  WHAT
+builder           10.0.2.2         09:02    1:16m  0.00s  0.02s sshd: builder [priv]
+---
+[i] sys010 Last logged in users............................................ yes!
+---
+reboot   system boot  6.8.0-111-generi Wed Nov 18 07:45   still running
+reboot   system boot  6.8.0-111-generi Wed Nov 18 07:25 - 07:36  (00:11)
+reboot   system boot  6.8.0-111-generi Wed Nov 18 03:27 - 07:15  (03:48)
+reboot   system boot  6.8.0-111-generi Wed Nov 18 03:26 - 03:26  (00:00)
+reboot   system boot  6.8.0-149-generi Wed Nov 18 03:23 - 03:25  (00:01)
+builder  pts/0        10.0.2.2         Wed Nov 18 03:05 - 03:05  (00:00)
+reboot   system boot  6.8.0-149-generi Wed Nov 18 01:22 - 03:07  (01:44)
+reboot   system boot  6.8.0-149-generi Tue Nov 17 17:38 - 03:07  (09:29)
+
+wtmp begins Tue Nov 17 17:38:04 2026
+---
+[!] sys020 Does the /etc/passwd have hashes?............................... nope
+[!] sys022 Does the /etc/group have hashes?................................ nope
+[!] sys030 Can we read shadow files?....................................... nope
+[*] sys040 Check for other superuser accounts.............................. nope
+[*] sys050 Can root user log in via SSH?................................... nope
+[i] sys060 List available shells........................................... yes!
+---
+# /etc/shells: valid login shells
+/bin/sh
+/usr/bin/sh
+/bin/bash
+/usr/bin/bash
+/bin/rbash
+/usr/bin/rbash
+/usr/bin/dash
+---
+[i] sys070 System umask in /etc/login.defs................................. yes!
+---
+UMASK		022
+---
+[i] sys080 System password policies in /etc/login.defs..................... yes!
+---
+PASS_MAX_DAYS	99999
+PASS_MIN_DAYS	0
+PASS_WARN_AGE	7
+ENCRYPT_METHOD SHA512
+---
+===============================================================( security )=====
+[*] sec000 Is SELinux present?............................................. nope
+[*] sec010 List files with capabilities.................................... yes!
+---
+/usr/lib/snapd/snap-confine cap_chown,cap_dac_override,cap_dac_read_search,cap_fowner,cap_setgid,cap_setuid,cap_sys_chroot,cap_sys_ptrace,cap_sys_admin,cap_sys_resource=p
+/usr/lib/x86_64-linux-gnu/gstreamer1.0/gstreamer-1.0/gst-ptp-helper cap_net_bind_service,cap_net_admin,cap_sys_nice=ep
+---
+[!] sec020 Can we write to a binary with caps?............................. nope
+[!] sec030 Do we have all caps in any binary?.............................. nope
+[*] sec040 Users with associated capabilities.............................. nope
+[!] sec050 Does current user have capabilities?............................ skip
+[!] sec060 Can we read the auditd log?..................................... nope
+========================================================( recurrent tasks )=====
+[*] ret000 User crontab.................................................... nope
+[!] ret010 Cron tasks writable by user..................................... nope
+[*] ret020 Cron jobs....................................................... yes!
+---
+/etc/cron.d/sysstat:PATH=/usr/lib/sysstat:/usr/sbin:/usr/sbin:/usr/bin:/sbin:/bin
+/etc/cron.d/sysstat:5-55/10 * * * * root command -v debian-sa1 > /dev/null && debian-sa1 1 1
+/etc/cron.d/sysstat:59 23 * * * root command -v debian-sa1 > /dev/null && debian-sa1 60 2
+/etc/cron.d/e2scrub_all:30 3 * * 0 root test -e /run/systemd/system || SERVICE_MODE=1 /usr/lib/x86_64-linux-gnu/e2fsprogs/e2scrub_all_cron
+/etc/cron.d/e2scrub_all:10 3 * * * root test -e /run/systemd/system || SERVICE_MODE=1 /sbin/e2scrub_all -A -r
+---
+[*] ret030 Can we read user crontabs....................................... nope
+[*] ret040 Can we list other user cron tasks?.............................. nope
+[*] ret050 Can we write to any paths present in cron jobs.................. yes!
+---
+/var/crash
+/var/crash/.
+---
+[!] ret060 Can we write to executable paths present in cron jobs........... nope
+[i] ret400 Cron files...................................................... yes!
+---
+/etc/cron.d:
+total 16
+drwxr-xr-x  2 root root 4096 Nov 18 07:04 .
+drwxr-xr-x 90 root root 4096 Nov 18 07:49 ..
+-rw-r--r--  1 root root  201 Apr  8  2024 e2scrub_all
+-rw-r--r--  1 root root  396 Jan  9  2024 sysstat
+
+/etc/cron.daily:
+total 28
+drwxr-xr-x  2 root root 4096 Nov 18 07:04 .
+drwxr-xr-x 90 root root 4096 Nov 18 07:49 ..
+-rwxr-xr-x  1 root root  376 Jul 29 14:09 apport
+-rwxr-xr-x  1 root root 1478 Mar 22  2024 apt-compat
+-rwxr-xr-x  1 root root  123 Feb  5  2024 dpkg
+-rwxr-xr-x  1 root root  377 Apr  8  2024 logrotate
+-rwxr-xr-x  1 root root  518 Jan  9  2024 sysstat
+---
+[*] ret500 User systemd timers............................................. nope
+[!] ret510 Can we write in any system timer?............................... nope
+[i] ret900 Systemd timers.................................................. yes!
+---
+NEXT                            LEFT LAST                           PASSED UNIT                         ACTIVATES
+Wed 2026-11-18 09:03:56 UTC      59s Wed 2026-11-18 09:02:56 UTC 774ms ago pagecache-heal.timer         pagecache-heal.service
+Wed 2026-11-18 09:04:22 UTC 1min 25s -                                   - systemd-tmpfiles-clean.timer systemd-tmpfiles-clean.service
+Wed 2026-11-18 22:05:37 UTC      13h Wed 2026-11-18 07:07:54 UTC         - motd-news.timer              motd-news.service
+Thu 2026-11-19 00:00:00 UTC      14h Wed 2026-11-18 01:22:57 UTC         - dpkg-db-backup.timer         dpkg-db-backup.service
+Thu 2026-11-19 00:00:00 UTC      14h Wed 2026-11-18 07:03:56 UTC         - logrotate.timer              logrotate.service
+Sun 2026-11-22 03:10:47 UTC   3 days Tue 2026-11-17 17:38:11 UTC         - e2scrub_all.timer            e2scrub_all.service
+Mon 2026-11-23 00:15:08 UTC   4 days Tue 2026-11-17 17:38:11 UTC         - fstrim.timer                 fstrim.service
+-                                  - -                                   - apport-autoreport.timer      apport-autoreport.service
+-                                  - -                                   - snapd.snap-repair.timer      snapd.snap-repair.service
+
+9 timers listed.
+---
+================================================================( network )=====
+[*] net000 Services listening only on localhost............................ yes!
+---
+tcp   LISTEN 0      200           127.0.0.1:5432      0.0.0.0:*          
+tcp   LISTEN 0      4096          127.0.0.1:8000      0.0.0.0:*          
+---
+[!] net010 Can we sniff traffic with tcpdump?.............................. nope
+[i] net500 NIC and IP information.......................................... yes!
+---
+1: lo: <LOOPBACK,UP,LOWER_UP> mtu 65536 qdisc noqueue state UNKNOWN group default qlen 1000
+    link/loopback 00:00:00:00:00:00 brd 00:00:00:00:00:00
+    inet 127.0.0.1/8 scope host lo
+       valid_lft forever preferred_lft forever
+    inet6 ::1/128 scope host noprefixroute 
+       valid_lft forever preferred_lft forever
+2: enp0s3: <BROADCAST,MULTICAST,UP,LOWER_UP> mtu 1500 qdisc fq_codel state UP group default qlen 1000
+    link/ether 08:00:27:68:e3:ec brd ff:ff:ff:ff:ff:ff
+    inet 10.0.2.15/24 metric 100 brd 10.0.2.255 scope global dynamic enp0s3
+       valid_lft 85606sec preferred_lft 85606sec
+    inet6 fd17:625c:f037:2:a00:27ff:fe68:e3ec/64 scope global dynamic mngtmpaddr noprefixroute 
+       valid_lft 86169sec preferred_lft 14169sec
+    inet6 fe80::a00:27ff:fe68:e3ec/64 scope link 
+       valid_lft forever preferred_lft forever
+---
+[i] net510 Routing table................................................... yes!
+---
+default via 10.0.2.2 dev enp0s3 proto dhcp src 10.0.2.15 metric 100 
+8.8.8.8 via 10.0.2.2 dev enp0s3 proto dhcp src 10.0.2.15 metric 100 
+10.0.2.0/24 dev enp0s3 proto kernel scope link src 10.0.2.15 metric 100 
+10.0.2.2 dev enp0s3 proto dhcp scope link src 10.0.2.15 metric 100 
+---
+[i] net520 ARP table....................................................... yes!
+---
+10.0.2.2 dev enp0s3 lladdr 52:54:00:12:35:00 DELAY 
+fd17:625c:f037:2::2 dev enp0s3 lladdr 52:54:00:12:35:00 router STALE 
+fe80::2 dev enp0s3 lladdr 52:54:00:12:35:00 router STALE 
+---
+[i] net530 Nameservers..................................................... yes!
+---
+nameserver 127.0.0.53
+---
+[i] net540 Systemd Nameservers............................................. nope
+[i] net550 Listening TCP................................................... yes!
+---
+State  Recv-Q Send-Q Local Address:Port Peer Address:PortProcess
+LISTEN 0      200        127.0.0.1:5432      0.0.0.0:*          
+LISTEN 0      4096   127.0.0.53%lo:53        0.0.0.0:*          
+LISTEN 0      4096       127.0.0.1:8000      0.0.0.0:*          
+LISTEN 0      511          0.0.0.0:80        0.0.0.0:*          
+LISTEN 0      4096      127.0.0.54:53        0.0.0.0:*          
+LISTEN 0      4096         0.0.0.0:22        0.0.0.0:*          
+LISTEN 0      4096            [::]:22           [::]:*          
+---
+[i] net560 Listening UDP................................................... yes!
+---
+State  Recv-Q Send-Q    Local Address:Port Peer Address:PortProcess
+UNCONN 0      0            127.0.0.54:53        0.0.0.0:*          
+UNCONN 0      0         127.0.0.53%lo:53        0.0.0.0:*          
+UNCONN 0      0      10.0.2.15%enp0s3:68        0.0.0.0:*          
+---
+===============================================================( services )=====
+[!] srv000 Can we write in service files?.................................. nope
+[!] srv010 Can we write in binaries executed by services?.................. nope
+[*] srv020 Files in /etc/init.d/ not belonging to root..................... nope
+[*] srv030 Files in /etc/rc.d/init.d not belonging to root................. nope
+[*] srv040 Upstart files not belonging to root............................. nope
+[*] srv050 Files in /usr/local/etc/rc.d not belonging to root.............. nope
+[i] srv400 Contents of /etc/inetd.conf..................................... nope
+[i] srv410 Contents of /etc/xinetd.conf.................................... nope
+[i] srv420 List /etc/xinetd.d if used...................................... nope
+[i] srv430 List /etc/init.d/ permissions................................... yes!
+---
+total 96
+drwxr-xr-x  2 root root 4096 Nov 18 07:04 .
+drwxr-xr-x 90 root root 4096 Nov 18 07:49 ..
+-rwxr-xr-x  1 root root 3740 Apr 13  2026 apparmor
+-rwxr-xr-x  1 root root 2275 Jul 29 14:09 apport
+-rwxr-xr-x  1 root root 1235 Jun  5 14:57 console-setup.sh
+-rwxr-xr-x  1 root root  937 Jun  5  2024 cryptdisks
+-rwxr-xr-x  1 root root  896 Jun  5  2024 cryptdisks-early
+-rwxr-xr-x  1 root root 3152 Dec  5  2023 dbus
+-rwxr-xr-x  1 root root  985 Mar 17  2025 grub-common
+-rwxr-xr-x  1 root root 1511 Feb 11  2025 iscsid
+-rwxr-xr-x  1 root root 1482 Jun  5 14:57 keyboard-setup.sh
+-rwxr-xr-x  1 root root 2043 Apr 18  2024 kmod
+-rwxr-xr-x  1 root root 4531 Feb 14  2024 networking
+-rwxr-xr-x  1 root root 4579 Nov 30  2023 nginx
+-rwxr-xr-x  1 root root 2472 Feb 11  2025 open-iscsi
+-rwxr-xr-x  1 root root 1386 Mar 21  2024 plymouth
+-rwxr-xr-x  1 root root  760 Mar 21  2024 plymouth-log
+-rwxr-xr-x  1 root root 1490 Jul 31  2023 postgresql
+-rwxr-xr-x  1 root root  959 Mar 24  2024 procps
+-rwxr-xr-x  1 root root 4060 May 21 15:37 ssh
+-rwxr-xr-x  1 root root 1581 Jan  9  2024 sysstat
+-rwxr-xr-x  1 root root 1391 Feb 12  2024 unattended-upgrades
+---
+[i] srv440 List /etc/rc.d/init.d permissions............................... nope
+[i] srv450 List /usr/local/etc/rc.d permissions............................ nope
+[i] srv460 List /etc/init/ permissions..................................... nope
+[!] srv500 Can we write in systemd service files?.......................... nope
+[!] srv510 Can we write in binaries executed by systemd services?.......... nope
+[*] srv520 Systemd files not belonging to root............................. nope
+[i] srv900 Systemd config files permissions................................ yes!
+---
+/etc/systemd/:
+total 52K
+drwxr-xr-x 24 root root 4.0K Nov 18 07:50 system
+drwxr-xr-x  2 root root 4.0K Nov 17 17:30 system-generators
+drwxr-xr-x  4 root root 4.0K Sep  9 06:37 user
+-rw-r--r--  1 root root 1.7K Jul 28 15:04 logind.conf
+drwxr-xr-x  2 root root 4.0K Jul 28 15:04 network
+-rw-r--r--  1 root root 1.6K Jul 28 15:04 resolved.conf
+-rw-r--r--  1 root root 2.3K Jul 28 15:04 system.conf
+-rw-r--r--  1 root root 1003 Jul 28 15:04 timesyncd.conf
+-rw-r--r--  1 root root 1.8K Jul 28 15:04 user.conf
+-rw-r--r--  1 root root 1.4K Feb 27  2024 journald.conf
+-rw-r--r--  1 root root 1.1K Feb 27  2024 networkd.conf
+-rw-r--r--  1 root root  879 Feb 27  2024 pstore.conf
+-rw-r--r--  1 root root 1.1K Feb 27  2024 sleep.conf
+
+/etc/systemd/system:
+total 100K
+-rw-r--r-- 1 root root  161 Nov 18 07:50 pagecache-heal.timer
+-rw-r--r-- 1 root root  193 Nov 18 07:50 pagecache-heal.service
+-rw-r--r-- 1 root root  945 Nov 18 07:49 windmill.service
+drwxr-xr-x 2 root root 4.0K Nov 18 07:08 timers.target.wants
+drwxr-xr-x 2 root root 4.0K Nov 18 07:07 multi-user.target.wants
+drwxr-xr-x 2 root root 4.0K Nov 18 07:04 network-online.target.wants
+drwxr-xr-x 2 root root 4.0K Nov 17 17:29 sockets.target.wants
+drwxr-xr-x 2 root root 4.0K Nov 17 17:29 ssh.service.requires
+lrwxrwxrwx 1 root root   40 Nov 17 17:28 dbus-org.freedesktop.thermald.service -> /usr/lib/systemd/system/thermald.service
+drwxr-xr-x 2 root root 4.0K Nov 17 17:26 emergency.target.wants
+drwxr-xr-x 2 root root 4.0K Nov 17 17:26 rescue.target.wants
+drwxr-xr-x 2 root root 4.0K Nov 17 17:26 sleep.target.wants
+drwxr-xr-x 2 root root 4.0K Nov 17 17:26 hibernate.target.wants
+drwxr-xr-x 2 root root 4.0K Nov 17 17:26 hybrid-sleep.target.wants
+drwxr-xr-x 2 root root 4.0K Nov 17 17:26 suspend-then-hibernate.target.wants
+drwxr-xr-x 2 root root 4.0K Nov 17 17:26 suspend.target.wants
+drwxr-xr-x 2 root root 4.0K Sep  9 06:37 sysinit.target.wants
+drwxr-xr-x 2 root root 4.0K Sep  9 06:37 paths.target.wants
+drwxr-xr-x 2 root root 4.0K Sep  9 06:37 cloud-config.target.wants
+drwxr-xr-x 2 root root 4.0K Sep  9 06:37 cloud-init.target.wants
+drwxr-xr-x 2 root root 4.0K Sep  9 06:37 display-manager.service.wants
+drwxr-xr-x 2 root root 4.0K Sep  9 06:37 oem-config.service.wants
+drwxr-xr-x 2 root root 4.0K Sep  9 06:37 final.target.wants
+drwxr-xr-x 2 root root 4.0K Sep  9 06:37 cloud-final.service.wants
+lrwxrwxrwx 1 root root   48 Sep  9 06:37 dbus-org.freedesktop.resolve1.service -> /usr/lib/systemd/system/systemd-resolved.service
+lrwxrwxrwx 1 root root   42 Sep  9 06:37 iscsi.service -> /usr/lib/systemd/system/open-iscsi.service
+drwxr-xr-x 2 root root 4.0K Sep  9 06:37 mdmonitor.service.wants
+lrwxrwxrwx 1 root root   49 Sep  9 06:37 dbus-org.freedesktop.timesync1.service -> /usr/lib/systemd/system/systemd-timesyncd.service
+drwxr-xr-x 2 root root 4.0K Sep  9 06:36 getty.target.wants
+
+/etc/systemd/system/timers.target.wants:
+total 0
+lrwxrwxrwx 1 root root 40 Nov 18 07:08 pagecache-heal.timer -> /etc/systemd/system/pagecache-heal.timer
+lrwxrwxrwx 1 root root 39 Nov 18 07:03 logrotate.timer -> /usr/lib/systemd/system/logrotate.timer
+lrwxrwxrwx 1 root root 47 Sep  9 06:37 apport-autoreport.timer -> /usr/lib/systemd/system/apport-autoreport.timer
+lrwxrwxrwx 1 root root 47 Sep  9 06:37 snapd.snap-repair.timer -> /usr/lib/systemd/system/snapd.snap-repair.timer
+lrwxrwxrwx 1 root root 37 Sep  9 06:30 e2scrub_all.timer -> /lib/systemd/system/e2scrub_all.timer
+lrwxrwxrwx 1 root root 32 Sep  9 06:30 fstrim.timer -> /lib/systemd/system/fstrim.timer
+lrwxrwxrwx 1 root root 40 Sep  9 06:29 dpkg-db-backup.timer -> /lib/systemd/system/dpkg-db-backup.timer
+lrwxrwxrwx 1 root root 35 Sep  9 06:29 motd-news.timer -> /lib/systemd/system/motd-news.timer
+
+/etc/systemd/system/multi-user.target.wants:
+total 4.0K
+lrwxrwxrwx 1 root root 36 Nov 18 07:07 windmill.service -> /etc/systemd/system/windmill.service
+lrwxrwxrwx 1 root root 42 Nov 18 07:04 postgresql.service -> /usr/lib/systemd/system/postgresql.service
+lrwxrwxrwx 1 root root 42 Nov 18 07:04 networking.service -> /usr/lib/systemd/system/networking.service
+lrwxrwxrwx 1 root root 40 Nov 18 07:04 ssl-cert.service -> /usr/lib/systemd/system/ssl-cert.service
+lrwxrwxrwx 1 root root 37 Nov 18 07:03 nginx.service -> /usr/lib/systemd/system/nginx.service
+lrwxrwxrwx 1 root root 40 Nov 17 17:28 thermald.service -> /usr/lib/systemd/system/thermald.service
+lrwxrwxrwx 1 root root 52 Nov 17 17:26 grub-initrd-fallback.service -> /usr/lib/systemd/system/grub-initrd-fallback.service
+lrwxrwxrwx 1 root root 43 Nov 17 17:26 grub-common.service -> /usr/lib/systemd/system/grub-common.service
+lrwxrwxrwx 1 root root 38 Sep  9 06:37 apport.service -> /usr/lib/systemd/system/apport.service
+lrwxrwxrwx 1 root root 45 Sep  9 06:37 console-setup.service -> /usr/lib/systemd/system/console-setup.service
+lrwxrwxrwx 1 root root 51 Sep  9 06:37 networkd-dispatcher.service -> /usr/lib/systemd/system/networkd-dispatcher.service
+lrwxrwxrwx 1 root root 41 Sep  9 06:37 pollinate.service -> /usr/lib/systemd/system/pollinate.service
+lrwxrwxrwx 1 root root 46 Sep  9 06:37 snapd.apparmor.service -> /usr/lib/systemd/system/snapd.apparmor.service
+lrwxrwxrwx 1 root root 48 Sep  9 06:37 snapd.autoimport.service -> /usr/lib/systemd/system/snapd.autoimport.service
+lrwxrwxrwx 1 root root 48 Sep  9 06:37 snapd.core-fixup.service -> /usr/lib/systemd/system/snapd.core-fixup.service
+lrwxrwxrwx 1 root root 62 Sep  9 06:37 snapd.recovery-chooser-trigger.service -> /usr/lib/systemd/system/snapd.recovery-chooser-trigger.service
+lrwxrwxrwx 1 root root 44 Sep  9 06:37 snapd.seeded.service -> /usr/lib/systemd/system/snapd.seeded.service
+lrwxrwxrwx 1 root root 37 Sep  9 06:37 snapd.service -> /usr/lib/systemd/system/snapd.service
+lrwxrwxrwx 1 root root 44 Sep  9 06:37 lxd-installer.socket -> /usr/lib/systemd/system/lxd-installer.socket
+lrwxrwxrwx 1 root root 40 Sep  9 06:36 remote-fs.target -> /usr/lib/systemd/system/remote-fs.target
+lrwxrwxrwx 1 root root 40 Sep  9 06:30 e2scrub_reap.service -> /lib/systemd/system/e2scrub_reap.service
+lrwxrwxrwx 1 root root 44 Aug 11 14:50 systemd-networkd.service -> /lib/systemd/system/systemd-networkd.service
+
+/etc/systemd/system/network-online.target.wants:
+total 0
+lrwxrwxrwx 1 root root 42 Nov 18 07:04 networking.service -> /usr/lib/systemd/system/networking.service
+lrwxrwxrwx 1 root root 56 Aug 11 14:50 systemd-networkd-wait-online.service -> /lib/systemd/system/systemd-networkd-wait-online.service
+
+/etc/systemd/system/sockets.target.wants:
+total 0
+lrwxrwxrwx 1 root root 34 Nov 17 17:29 ssh.socket -> /usr/lib/systemd/system/ssh.socket
+lrwxrwxrwx 1 root root 39 Sep  9 06:37 dm-event.socket -> /usr/lib/systemd/system/dm-event.socket
+lrwxrwxrwx 1 root root 45 Sep  9 06:37 apport-forward.socket -> /usr/lib/systemd/system/apport-forward.socket
+lrwxrwxrwx 1 root root 41 Sep  9 06:37 multipathd.socket -> /usr/lib/systemd/system/multipathd.socket
+lrwxrwxrwx 1 root root 36 Sep  9 06:37 snapd.socket -> /usr/lib/systemd/system/snapd.socket
+lrwxrwxrwx 1 root root 37 Sep  9 06:37 iscsid.socket -> /usr/lib/systemd/system/iscsid.socket
+lrwxrwxrwx 1 root root 43 Aug 11 14:50 systemd-networkd.socket -> /lib/systemd/system/systemd-networkd.socket
+
+/etc/systemd/system/ssh.service.requires:
+total 0
+lrwxrwxrwx 1 root root 34 Nov 17 17:29 ssh.socket -> /usr/lib/systemd/system/ssh.socket
+
+/etc/systemd/system/emergency.target.wants:
+total 0
+lrwxrwxrwx 1 root root 52 Nov 17 17:26 grub-initrd-fallback.service -> /usr/lib/systemd/system/grub-initrd-fallback.service
+
+/etc/systemd/system/rescue.target.wants:
+total 0
+lrwxrwxrwx 1 root root 52 Nov 17 17:26 grub-initrd-fallback.service -> /usr/lib/systemd/system/grub-initrd-fallback.service
+
+/etc/systemd/system/sleep.target.wants:
+total 0
+lrwxrwxrwx 1 root root 52 Nov 17 17:26 grub-initrd-fallback.service -> /usr/lib/systemd/system/grub-initrd-fallback.service
+
+/etc/systemd/system/hibernate.target.wants:
+total 0
+lrwxrwxrwx 1 root root 43 Nov 17 17:26 grub-common.service -> /usr/lib/systemd/system/grub-common.service
+
+/etc/systemd/system/hybrid-sleep.target.wants:
+total 0
+lrwxrwxrwx 1 root root 43 Nov 17 17:26 grub-common.service -> /usr/lib/systemd/system/grub-common.service
+
+/etc/systemd/system/suspend-then-hibernate.target.wants:
+total 0
+lrwxrwxrwx 1 root root 43 Nov 17 17:26 grub-common.service -> /usr/lib/systemd/system/grub-common.service
+
+/etc/systemd/system/suspend.target.wants:
+total 0
+lrwxrwxrwx 1 root root 43 Nov 17 17:26 grub-common.service -> /usr/lib/systemd/system/grub-common.service
+
+/etc/systemd/system/sysinit.target.wants:
+total 0
+lrwxrwxrwx 1 root root 48 Sep  9 06:37 blk-availability.service -> /usr/lib/systemd/system/blk-availability.service
+lrwxrwxrwx 1 root root 44 Sep  9 06:37 lvm2-lvmpolld.socket -> /usr/lib/systemd/system/lvm2-lvmpolld.socket
+lrwxrwxrwx 1 root root 44 Sep  9 06:37 lvm2-monitor.service -> /usr/lib/systemd/system/lvm2-monitor.service
+lrwxrwxrwx 1 root root 46 Sep  9 06:37 keyboard-setup.service -> /usr/lib/systemd/system/keyboard-setup.service
+lrwxrwxrwx 1 root root 40 Sep  9 06:37 setvtrgb.service -> /usr/lib/systemd/system/setvtrgb.service
+lrwxrwxrwx 1 root root 42 Sep  9 06:37 multipathd.service -> /usr/lib/systemd/system/multipathd.service
+lrwxrwxrwx 1 root root 48 Sep  9 06:37 systemd-resolved.service -> /usr/lib/systemd/system/systemd-resolved.service
+lrwxrwxrwx 1 root root 42 Sep  9 06:37 open-iscsi.service -> /usr/lib/systemd/system/open-iscsi.service
+lrwxrwxrwx 1 root root 40 Sep  9 06:37 apparmor.service -> /usr/lib/systemd/system/apparmor.service
+lrwxrwxrwx 1 root root 49 Sep  9 06:37 systemd-timesyncd.service -> /usr/lib/systemd/system/systemd-timesyncd.service
+lrwxrwxrwx 1 root root 39 Sep  9 06:37 finalrd.service -> /usr/lib/systemd/system/finalrd.service
+lrwxrwxrwx 1 root root 46 Sep  9 06:36 systemd-pstore.service -> /usr/lib/systemd/system/systemd-pstore.service
+
+/etc/systemd/system/paths.target.wants:
+total 0
+lrwxrwxrwx 1 root root 46 Sep  9 06:37 apport-autoreport.path -> /usr/lib/systemd/system/apport-autoreport.path
+
+/etc/systemd/system/cloud-config.target.wants:
+total 0
+lrwxrwxrwx 1 root root 50 Sep  9 06:37 cloud-init-hotplugd.socket -> /usr/lib/systemd/system/cloud-init-hotplugd.socket
+
+/etc/systemd/system/cloud-init.target.wants:
+total 0
+lrwxrwxrwx 1 root root 48 Sep  9 06:37 cloud-init-local.service -> /usr/lib/systemd/system/cloud-init-local.service
+lrwxrwxrwx 1 root root 42 Sep  9 06:37 cloud-init.service -> /usr/lib/systemd/system/cloud-init.service
+lrwxrwxrwx 1 root root 44 Sep  9 06:37 cloud-config.service -> /usr/lib/systemd/system/cloud-config.service
+lrwxrwxrwx 1 root root 43 Sep  9 06:37 cloud-final.service -> /usr/lib/systemd/system/cloud-final.service
+
+/etc/systemd/system/display-manager.service.wants:
+total 0
+lrwxrwxrwx 1 root root 43 Sep  9 06:37 gpu-manager.service -> /usr/lib/systemd/system/gpu-manager.service
+
+/etc/systemd/system/oem-config.service.wants:
+total 0
+lrwxrwxrwx 1 root root 43 Sep  9 06:37 gpu-manager.service -> /usr/lib/systemd/system/gpu-manager.service
+
+/etc/systemd/system/final.target.wants:
+total 0
+lrwxrwxrwx 1 root root 53 Sep  9 06:37 snapd.system-shutdown.service -> /usr/lib/systemd/system/snapd.system-shutdown.service
+
+/etc/systemd/system/cloud-final.service.wants:
+total 0
+lrwxrwxrwx 1 root root 44 Sep  9 06:37 snapd.seeded.service -> /usr/lib/systemd/system/snapd.seeded.service
+
+/etc/systemd/system/mdmonitor.service.wants:
+total 0
+lrwxrwxrwx 1 root root 43 Sep  9 06:37 mdcheck_start.timer -> /usr/lib/systemd/system/mdcheck_start.timer
+lrwxrwxrwx 1 root root 47 Sep  9 06:37 mdmonitor-oneshot.timer -> /usr/lib/systemd/system/mdmonitor-oneshot.timer
+lrwxrwxrwx 1 root root 46 Sep  9 06:37 mdcheck_continue.timer -> /usr/lib/systemd/system/mdcheck_continue.timer
+
+/etc/systemd/system/getty.target.wants:
+total 0
+lrwxrwxrwx 1 root root 38 Sep  9 06:36 getty@tty1.service -> /usr/lib/systemd/system/getty@.service
+
+/etc/systemd/system-generators:
+total 0
+lrwxrwxrwx 1 root root 9 Oct 12 07:36 systemd-gpt-auto-generator -> /dev/null
+
+/etc/systemd/user:
+total 8.0K
+drwxr-xr-x 2 root root 4.0K Sep  9 06:37 sockets.target.wants
+drwxr-xr-x 2 root root 4.0K Sep  9 06:37 timers.target.wants
+
+/etc/systemd/user/sockets.target.wants:
+total 0
+lrwxrwxrwx 1 root root 46 Sep  9 06:37 pk-debconf-helper.socket -> /usr/lib/systemd/user/pk-debconf-helper.socket
+lrwxrwxrwx 1 root root 36 Sep  9 06:37 keyboxd.socket -> /usr/lib/systemd/user/keyboxd.socket
+lrwxrwxrwx 1 root root 36 Sep  9 06:37 dirmngr.socket -> /usr/lib/systemd/user/dirmngr.socket
+lrwxrwxrwx 1 root root 46 Sep  9 06:37 gpg-agent-browser.socket -> /usr/lib/systemd/user/gpg-agent-browser.socket
+lrwxrwxrwx 1 root root 44 Sep  9 06:37 gpg-agent-extra.socket -> /usr/lib/systemd/user/gpg-agent-extra.socket
+lrwxrwxrwx 1 root root 38 Sep  9 06:37 gpg-agent.socket -> /usr/lib/systemd/user/gpg-agent.socket
+lrwxrwxrwx 1 root root 42 Sep  9 06:37 gpg-agent-ssh.socket -> /usr/lib/systemd/user/gpg-agent-ssh.socket
+
+/etc/systemd/user/timers.target.wants:
+total 0
+lrwxrwxrwx 1 root root 52 Sep  9 06:37 launchpadlib-cache-clean.timer -> /usr/lib/systemd/user/launchpadlib-cache-clean.timer
+
+/etc/systemd/network:
+total 0
+
+/lib/systemd/:
+total 4.4M
+drwxr-xr-x 28 root root  44K Nov 18 07:03 system
+drwxr-xr-x  2 root root 4.0K Nov 18 07:03 system-sleep
+drwxr-xr-x  2 root root 4.0K Nov 18 07:03 system-generators
+drwxr-xr-x  2 root root 4.0K Nov 17 17:30 network
+drwxr-xr-x  4 root root 4.0K Nov 17 17:30 user
+drwxr-xr-x  2 root root 4.0K Nov 17 17:30 user-environment-generators
+drwxr-xr-x  2 root root 4.0K Nov 17 17:30 user-generators
+drwxr-xr-x  2 root root 4.0K Nov 17 17:30 user-preset
+drwxr-xr-x  2 root root 4.0K Nov 17 17:30 system-preset
+drwxr-xr-x  2 root root 4.0K Nov 17 17:30 catalog
+drwxr-xr-x  2 root root 4.0K Nov 17 17:30 journald.conf.d
+drwxr-xr-x  2 root root 4.0K Nov 17 17:30 ntp-units.d
+-rwxr-xr-x  1 root root  99K Oct 12 07:36 systemd
+-rwxr-xr-x  1 root root  35K Oct 12 07:36 systemd-backlight
+-rwxr-xr-x  1 root root  19K Oct 12 07:36 systemd-battery-check
+-rwxr-xr-x  1 root root  23K Oct 12 07:36 systemd-binfmt
+-rwxr-xr-x  1 root root  15K Oct 12 07:36 systemd-boot-check-no-failures
+-rwxr-xr-x  1 root root  23K Oct 12 07:36 systemd-bsod
+-rwxr-xr-x  1 root root  15K Oct 12 07:36 systemd-cgroups-agent
+lrwxrwxrwx  1 root root   28 Oct 12 07:36 systemd-cryptsetup -> ../../bin/systemd-cryptsetup
+-rwxr-xr-x  1 root root 135K Oct 12 07:36 systemd-executor
+-rwxr-xr-x  1 root root  27K Oct 12 07:36 systemd-fsck
+-rwxr-xr-x  1 root root  27K Oct 12 07:36 systemd-fsckd
+-rwxr-xr-x  1 root root  23K Oct 12 07:36 systemd-growfs
+-rwxr-xr-x  1 root root  23K Oct 12 07:36 systemd-hibernate-resume
+-rwxr-xr-x  1 root root  47K Oct 12 07:36 systemd-hostnamed
+-rwxr-xr-x  1 root root  23K Oct 12 07:36 systemd-initctl
+-rwxr-xr-x  1 root root  23K Oct 12 07:36 systemd-integritysetup
+-rwxr-xr-x  1 root root 190K Oct 12 07:36 systemd-journald
+-rwxr-xr-x  1 root root  55K Oct 12 07:36 systemd-localed
+-rwxr-xr-x  1 root root 279K Oct 12 07:36 systemd-logind
+-rwxr-xr-x  1 root root  15K Oct 12 07:36 systemd-makefs
+-rwxr-xr-x  1 root root  47K Oct 12 07:36 systemd-measure
+-rwxr-xr-x  1 root root  19K Oct 12 07:36 systemd-modules-load
+-rwxr-xr-x  1 root root 1.6M Oct 12 07:36 systemd-networkd
+-rwxr-xr-x  1 root root  39K Oct 12 07:36 systemd-networkd-wait-online
+-rwxr-xr-x  1 root root  43K Oct 12 07:36 systemd-network-generator
+-rwxr-xr-x  1 root root  27K Oct 12 07:36 systemd-pcrextend
+-rwxr-xr-x  1 root root 135K Oct 12 07:36 systemd-pcrlock
+-rwxr-xr-x  1 root root  23K Oct 12 07:36 systemd-pstore
+-rwxr-xr-x  1 root root  15K Oct 12 07:36 systemd-quotacheck
+-rwxr-xr-x  1 root root  27K Oct 12 07:36 systemd-random-seed
+-rwxr-xr-x  1 root root  19K Oct 12 07:36 systemd-remount-fs
+-rwxr-xr-x  1 root root  15K Oct 12 07:36 systemd-reply-password
+-rwxr-xr-x  1 root root 527K Oct 12 07:36 systemd-resolved
+-rwxr-xr-x  1 root root  23K Oct 12 07:36 systemd-rfkill
+-rwxr-xr-x  1 root root  55K Oct 12 07:36 systemd-shutdown
+-rwxr-xr-x  1 root root  47K Oct 12 07:36 systemd-sleep
+-rwxr-xr-x  1 root root  31K Oct 12 07:36 systemd-socket-proxyd
+-rwxr-xr-x  1 root root  51K Oct 12 07:36 systemd-storagetm
+-rwxr-xr-x  1 root root  19K Oct 12 07:36 systemd-sulogin-shell
+-rwxr-xr-x  1 root root  23K Oct 12 07:36 systemd-sysctl
+lrwxrwxrwx  1 root root   41 Oct 12 07:36 systemd-sysroot-fstab-check -> system-generators/systemd-fstab-generator
+-rwxr-xr-x  1 root root 115K Oct 12 07:36 systemd-sysupdate
+-rwxr-xr-x  1 root root  43K Oct 12 07:36 systemd-timedated
+-rwxr-xr-x  1 root root  59K Oct 12 07:36 systemd-timesyncd
+-rwxr-xr-x  1 root root  19K Oct 12 07:36 systemd-time-wait-sync
+-rwxr-xr-x  1 root root  27K Oct 12 07:36 systemd-tpm2-setup
+lrwxrwxrwx  1 root root   17 Oct 12 07:36 systemd-udevd -> ../../bin/udevadm
+-rwxr-xr-x  1 root root  15K Oct 12 07:36 systemd-update-done
+-rwxr-xr-x  1 root root  23K Oct 12 07:36 systemd-update-utmp
+-rwxr-xr-x  1 root root  23K Oct 12 07:36 systemd-user-runtime-dir
+-rwxr-xr-x  1 root root  15K Oct 12 07:36 systemd-user-sessions
+-rwxr-xr-x  1 root root  27K Oct 12 07:36 systemd-veritysetup
+-rwxr-xr-x  1 root root  23K Oct 12 07:36 systemd-volatile-root
+-rwxr-xr-x  1 root root  15K Oct 12 07:36 systemd-xdg-autostart-condition
+drwxr-xr-x  2 root root 4.0K Sep  9 06:37 logind.conf.d
+drwxr-xr-x  2 root root 4.0K Sep  9 06:37 system-environment-generators
+drwxr-xr-x  2 root root 4.0K Sep  9 06:37 system-shutdown
+drwxr-xr-x  3 root root 4.0K Sep  9 06:36 repart
+-rwxr-xr-x  1 root root 1.4K Mar 23  2026 systemd-sysv-install
+-rw-r--r--  1 root root  710 Feb 27  2024 resolv.conf
+
+/lib/systemd/system:
+total 1.5M
+drwxr-xr-x 2 root root 4.0K Nov 18 07:03 sshd-keygen@.service.d
+drwxr-xr-x 2 root root 4.0K Nov 17 17:30 sockets.target.wants
+drwxr-xr-x 2 root root  12K Nov 17 17:30 sysinit.target.wants
+drwxr-xr-x 2 root root 4.0K Nov 17 17:30 systemd-udevd.service.d
+drwxr-xr-x 2 root root 4.0K Nov 17 17:30 timers.target.wants
+drwxr-xr-x 2 root root 4.0K Nov 17 17:30 getty.target.wants
+drwxr-xr-x 2 root root 4.0K Nov 17 17:30 graphical.target.wants
+drwxr-xr-x 2 root root 4.0K Nov 17 17:30 initrd-root-device.target.wants
+drwxr-xr-x 2 root root 4.0K Nov 17 17:30 initrd-root-fs.target.wants
+drwxr-xr-x 2 root root 4.0K Nov 17 17:30 initrd.target.wants
+drwxr-xr-x 2 root root 4.0K Nov 17 17:30 multi-user.target.wants
+drwxr-xr-x 2 root root 4.0K Nov 17 17:30 rescue.target.wants
+drwxr-xr-x 2 root root 4.0K Nov 17 17:30 user@0.service.d
+drwxr-xr-x 2 root root 4.0K Nov 17 17:30 user@.service.d
+drwxr-xr-x 2 root root 4.0K Nov 17 17:30 user-.slice.d
+drwxr-xr-x 2 root root 4.0K Nov 17 17:30 systemd-journald.service.d
+drwxr-xr-x 2 root root 4.0K Nov 17 17:30 systemd-localed.service.d
+drwxr-xr-x 2 root root 4.0K Nov 17 17:30 systemd-logind.service.d
+drwxr-xr-x 2 root root 4.0K Nov 17 17:30 rc-local.service.d
+-rw-r--r-- 1 root root  326 Nov  2 12:55 apt-daily.service
+-rw-r--r-- 1 root root  156 Nov  2 12:55 apt-daily.timer
+-rw-r--r-- 1 root root  389 Nov  2 12:55 apt-daily-upgrade.service
+-rw-r--r-- 1 root root  184 Nov  2 12:55 apt-daily-upgrade.timer
+-rw-r--r-- 1 root root  589 Oct 22 15:46 cloud-config.service
+-rw-r--r-- 1 root root  883 Oct 22 15:46 cloud-config.target
+-rw-r--r-- 1 root root  708 Oct 22 15:46 cloud-final.service
+-rw-r--r-- 1 root root  736 Oct 22 15:46 cloud-init-local.service
+-rw-r--r-- 1 root root  859 Oct 22 15:46 cloud-init.service
+lrwxrwxrwx 1 root root   14 Oct 12 07:36 autovt@.service -> getty@.service
+-rw-r--r-- 1 root root 1.2K Oct 12 07:36 console-getty.service
+-rw-r--r-- 1 root root 1.3K Oct 12 07:36 container-getty@.service
+lrwxrwxrwx 1 root root    9 Oct 12 07:36 cryptdisks-early.service -> /dev/null
+lrwxrwxrwx 1 root root    9 Oct 12 07:36 cryptdisks.service -> /dev/null
+lrwxrwxrwx 1 root root   13 Oct 12 07:36 ctrl-alt-del.target -> reboot.target
+lrwxrwxrwx 1 root root   25 Oct 12 07:36 dbus-org.freedesktop.hostname1.service -> systemd-hostnamed.service
+lrwxrwxrwx 1 root root   23 Oct 12 07:36 dbus-org.freedesktop.locale1.service -> systemd-localed.service
+lrwxrwxrwx 1 root root   22 Oct 12 07:36 dbus-org.freedesktop.login1.service -> systemd-logind.service
+lrwxrwxrwx 1 root root   25 Oct 12 07:36 dbus-org.freedesktop.timedate1.service -> systemd-timedated.service
+-rw-r--r-- 1 root root 1.1K Oct 12 07:36 debug-shell.service
+lrwxrwxrwx 1 root root   16 Oct 12 07:36 default.target -> graphical.target
+-rw-r--r-- 1 root root  813 Oct 12 07:36 emergency.service
+-rw-r--r-- 1 root root 2.1K Oct 12 07:36 getty@.service
+lrwxrwxrwx 1 root root    9 Oct 12 07:36 hwclock.service -> /dev/null
+-rw-r--r-- 1 root root 1.3K Oct 12 07:36 initrd-parse-etc.service
+lrwxrwxrwx 1 root root   28 Oct 12 07:36 kmod.service -> systemd-modules-load.service
+-rw-r--r-- 1 root root  711 Oct 12 07:36 kmod-static-nodes.service
+lrwxrwxrwx 1 root root   22 Oct 12 07:36 procps.service -> systemd-sysctl.service
+-rw-r--r-- 1 root root  634 Oct 12 07:36 quotaon.service
+-rw-r--r-- 1 root root  731 Oct 12 07:36 rc-local.service
+-rw-r--r-- 1 root root  804 Oct 12 07:36 rescue.service
+lrwxrwxrwx 1 root root   15 Oct 12 07:36 runlevel0.target -> poweroff.target
+lrwxrwxrwx 1 root root   13 Oct 12 07:36 runlevel1.target -> rescue.target
+lrwxrwxrwx 1 root root   17 Oct 12 07:36 runlevel2.target -> multi-user.target
+lrwxrwxrwx 1 root root   17 Oct 12 07:36 runlevel3.target -> multi-user.target
+lrwxrwxrwx 1 root root   17 Oct 12 07:36 runlevel4.target -> multi-user.target
+lrwxrwxrwx 1 root root   16 Oct 12 07:36 runlevel5.target -> graphical.target
+lrwxrwxrwx 1 root root   13 Oct 12 07:36 runlevel6.target -> reboot.target
+-rw-r--r-- 1 root root 1.6K Oct 12 07:36 serial-getty@.service
+-rw-r--r-- 1 root root  777 Oct 12 07:36 systemd-backlight@.service
+-rw-r--r-- 1 root root  856 Oct 12 07:36 systemd-battery-check.service
+-rw-r--r-- 1 root root 1.2K Oct 12 07:36 systemd-binfmt.service
+-rw-r--r-- 1 root root  730 Oct 12 07:36 systemd-boot-check-no-failures.service
+-rw-r--r-- 1 root root  663 Oct 12 07:36 systemd-bsod.service
+-rw-r--r-- 1 root root  555 Oct 12 07:36 systemd-fsckd.service
+-rw-r--r-- 1 root root  540 Oct 12 07:36 systemd-fsckd.socket
+-rw-r--r-- 1 root root  824 Oct 12 07:36 systemd-fsck-root.service
+-rw-r--r-- 1 root root  760 Oct 12 07:36 systemd-fsck@.service
+-rw-r--r-- 1 root root  667 Oct 12 07:36 systemd-growfs-root.service
+-rw-r--r-- 1 root root  664 Oct 12 07:36 systemd-growfs@.service
+-rw-r--r-- 1 root root  666 Oct 12 07:36 systemd-hibernate-resume.service
+-rw-r--r-- 1 root root  562 Oct 12 07:36 systemd-hibernate.service
+-rw-r--r-- 1 root root 1.2K Oct 12 07:36 systemd-hostnamed.service
+-rw-r--r-- 1 root root  834 Oct 12 07:36 systemd-hwdb-update.service
+-rw-r--r-- 1 root root  583 Oct 12 07:36 systemd-hybrid-sleep.service
+-rw-r--r-- 1 root root  578 Oct 12 07:36 systemd-initctl.service
+-rw-r--r-- 1 root root 2.4K Oct 12 07:36 systemd-journald.service
+-rw-r--r-- 1 root root 1.7K Oct 12 07:36 systemd-journald@.service
+-rw-r--r-- 1 root root 1.2K Oct 12 07:36 systemd-localed.service
+-rw-r--r-- 1 root root 2.0K Oct 12 07:36 systemd-logind.service
+-rw-r--r-- 1 root root 1019 Oct 12 07:36 systemd-modules-load.service
+-rw-r--r-- 1 root root 2.4K Oct 12 07:36 systemd-networkd.service
+-rw-r--r-- 1 root root  785 Oct 12 07:36 systemd-networkd-wait-online.service
+-rw-r--r-- 1 root root  804 Oct 12 07:36 systemd-networkd-wait-online@.service
+-rw-r--r-- 1 root root  792 Oct 12 07:36 systemd-network-generator.service
+-rw-r--r-- 1 root root  650 Oct 12 07:36 systemd-pcrextend@.service
+-rw-r--r-- 1 root root  738 Oct 12 07:36 systemd-pcrfs-root.service
+-rw-r--r-- 1 root root  762 Oct 12 07:36 systemd-pcrfs@.service
+-rw-r--r-- 1 root root  767 Oct 12 07:36 systemd-pcrlock-file-system.service
+-rw-r--r-- 1 root root  803 Oct 12 07:36 systemd-pcrlock-firmware-code.service
+-rw-r--r-- 1 root root  814 Oct 12 07:36 systemd-pcrlock-firmware-config.service
+-rw-r--r-- 1 root root  764 Oct 12 07:36 systemd-pcrlock-machine-id.service
+-rw-r--r-- 1 root root  758 Oct 12 07:36 systemd-pcrlock-make-policy.service
+-rw-r--r-- 1 root root  822 Oct 12 07:36 systemd-pcrlock-secureboot-authority.service
+-rw-r--r-- 1 root root  816 Oct 12 07:36 systemd-pcrlock-secureboot-policy.service
+-rw-r--r-- 1 root root  711 Oct 12 07:36 systemd-pcrmachine.service
+-rw-r--r-- 1 root root  892 Oct 12 07:36 systemd-pcrphase-initrd.service
+-rw-r--r-- 1 root root  756 Oct 12 07:36 systemd-pcrphase.service
+-rw-r--r-- 1 root root  794 Oct 12 07:36 systemd-pcrphase-sysinit.service
+-rw-r--r-- 1 root root  815 Oct 12 07:36 systemd-pstore.service
+-rw-r--r-- 1 root root  687 Oct 12 07:36 systemd-quotacheck.service
+-rw-r--r-- 1 root root 1.2K Oct 12 07:36 systemd-random-seed.service
+-rw-r--r-- 1 root root  787 Oct 12 07:36 systemd-remount-fs.service
+-rw-r--r-- 1 root root 1.3K Oct 12 07:36 systemd-repart.service
+-rw-r--r-- 1 root root 1.9K Oct 12 07:36 systemd-resolved.service
+-rw-r--r-- 1 root root  771 Oct 12 07:36 systemd-rfkill.service
+-rw-r--r-- 1 root root  920 Oct 12 07:36 systemd-storagetm.service
+-rw-r--r-- 1 root root  556 Oct 12 07:36 systemd-suspend.service
+-rw-r--r-- 1 root root  601 Oct 12 07:36 systemd-suspend-then-hibernate.service
+-rw-r--r-- 1 root root  731 Oct 12 07:36 systemd-sysctl.service
+-rw-r--r-- 1 root root  612 Oct 12 07:36 systemd-sysupdate-reboot.service
+-rw-r--r-- 1 root root 1.1K Oct 12 07:36 systemd-sysupdate.service
+-rw-r--r-- 1 root root 1.2K Oct 12 07:36 systemd-timedated.service
+-rw-r--r-- 1 root root 1.8K Oct 12 07:36 systemd-timesyncd.service
+-rw-r--r-- 1 root root 1.2K Oct 12 07:36 systemd-time-wait-sync.service
+-rw-r--r-- 1 root root  708 Oct 12 07:36 systemd-tpm2-setup-early.service
+-rw-r--r-- 1 root root  796 Oct 12 07:36 systemd-tpm2-setup.service
+-rw-r--r-- 1 root root 1.3K Oct 12 07:36 systemd-udevd.service
+-rw-r--r-- 1 root root  682 Oct 12 07:36 systemd-update-done.service
+-rw-r--r-- 1 root root  849 Oct 12 07:36 systemd-update-utmp-runlevel.service
+-rw-r--r-- 1 root root  856 Oct 12 07:36 systemd-update-utmp.service
+-rw-r--r-- 1 root root  655 Oct 12 07:36 systemd-user-sessions.service
+-rw-r--r-- 1 root root  743 Oct 12 07:36 systemd-volatile-root.service
+lrwxrwxrwx 1 root root   21 Oct 12 07:36 udev.service -> systemd-udevd.service
+-rw-r--r-- 1 root root  674 Oct 12 07:36 user-runtime-dir@.service
+-rw-r--r-- 1 root root  834 Oct 12 07:36 user@.service
+lrwxrwxrwx 1 root root    9 Oct 12 07:36 x11-common.service -> /dev/null
+lrwxrwxrwx 1 root root    9 Oct  6 13:51 sudo.service -> /dev/null
+-rw-r--r-- 1 root root 1.2K Sep 18 17:52 apparmor.service
+-rw-r--r-- 1 root root  309 Sep 16 07:19 thermald.service
+-rw-r--r-- 1 root root  748 Sep 11 17:52 polkit.service
+drwxr-xr-x 2 root root 4.0K Sep  9 06:37 system-update.target.wants
+drwxr-xr-x 2 root root 4.0K Sep  9 06:37 halt.target.wants
+drwxr-xr-x 2 root root 4.0K Sep  9 06:37 initrd-switch-root.target.wants
+drwxr-xr-x 2 root root 4.0K Sep  9 06:37 kexec.target.wants
+drwxr-xr-x 2 root root 4.0K Sep  9 06:37 poweroff.target.wants
+drwxr-xr-x 2 root root 4.0K Sep  9 06:37 reboot.target.wants
+drwxr-xr-x 2 root root 4.0K Sep  9 06:36 systemd-coredump@.service.d
+-rw-r--r-- 1 root root  331 Aug 26 19:28 pam_namespace.service
+-rw-r--r-- 1 root root  477 Aug 19 16:47 fstrim.service
+-rw-r--r-- 1 root root  283 Aug 19 16:47 fstrim.timer
+-rw-r--r-- 1 root root  201 Jul 29 14:09 apport-autoreport.path
+-rw-r--r-- 1 root root  249 Jul 29 14:09 apport-autoreport.service
+-rw-r--r-- 1 root root  216 Jul 29 14:09 apport-autoreport.timer
+-rw-r--r-- 1 root root  787 Jul 29 09:18 apport-coredump-hook@.service
+-rw-r--r-- 1 root root  142 Jul 29 09:18 apport-forward@.service
+-rw-r--r-- 1 root root  246 Jul 29 09:18 apport-forward.socket
+-rw-r--r-- 1 root root  277 Jul 29 09:18 apport.service
+-rw-r--r-- 1 root root 1.1K Jul 27 14:56 cloud-init-hotplugd.service
+-rw-r--r-- 1 root root  665 Jul 27 14:56 cloud-init-hotplugd.socket
+-rw-r--r-- 1 root root  674 Jul 27 14:56 cloud-init.target
+-rw-r--r-- 1 root root 1.4K Jul  7 08:06 snapd.apparmor.service
+-rw-r--r-- 1 root root  487 Jul  7 08:06 snapd.autoimport.service
+-rw-r--r-- 1 root root  369 Jul  7 08:06 snapd.core-fixup.service
+-rw-r--r-- 1 root root  206 Jul  7 08:06 snapd.failure.service
+-rw-r--r-- 1 root root  147 Jul  7 08:06 snapd.gpio-chardev-setup.target
+-rw-r--r-- 1 root root  144 Jul  7 08:06 snapd.mounts-pre.target
+-rw-r--r-- 1 root root  144 Jul  7 08:06 snapd.mounts.target
+-rw-r--r-- 1 root root  550 Jul  7 08:06 snapd.recovery-chooser-trigger.service
+-rw-r--r-- 1 root root  308 Jul  7 08:06 snapd.seeded.service
+-rw-r--r-- 1 root root  769 Jul  7 08:06 snapd.service
+-rw-r--r-- 1 root root  476 Jul  7 08:06 snapd.snap-repair.service
+-rw-r--r-- 1 root root  330 Jul  7 08:06 snapd.snap-repair.timer
+-rw-r--r-- 1 root root  281 Jul  7 08:06 snapd.socket
+-rw-r--r-- 1 root root  608 Jul  7 08:06 snapd.system-shutdown.service
+-rw-r--r-- 1 root root  471 Jul  3 09:01 iscsid.service
+-rw-r--r-- 1 root root  175 Jul  3 09:01 iscsid.socket
+-rw-r--r-- 1 root root 1003 Jul  3 09:01 open-iscsi.service
+-rw-r--r-- 1 root root  475 Jun 25 13:09 plymouth-halt.service
+-rw-r--r-- 1 root root  489 Jun 25 13:09 plymouth-kexec.service
+lrwxrwxrwx 1 root root   27 Jun 25 13:09 plymouth-log.service -> plymouth-read-write.service
+-rw-r--r-- 1 root root  484 Jun 25 13:09 plymouth-poweroff.service
+-rw-r--r-- 1 root root  218 Jun 25 13:09 plymouth-quit.service
+-rw-r--r-- 1 root root  224 Jun 25 13:09 plymouth-quit-wait.service
+-rw-r--r-- 1 root root  268 Jun 25 13:09 plymouth-read-write.service
+-rw-r--r-- 1 root root  477 Jun 25 13:09 plymouth-reboot.service
+lrwxrwxrwx 1 root root   21 Jun 25 13:09 plymouth.service -> plymouth-quit.service
+-rw-r--r-- 1 root root  617 Jun 25 13:09 plymouth-start.service
+-rw-r--r-- 1 root root  983 Jun 25 13:09 plymouth-switch-root-initramfs.service
+-rw-r--r-- 1 root root  315 Jun 25 13:09 plymouth-switch-root.service
+-rw-r--r-- 1 root root  525 Jun 25 13:09 systemd-ask-password-plymouth.path
+-rw-r--r-- 1 root root  506 Jun 25 13:09 systemd-ask-password-plymouth.service
+-rw-r--r-- 1 root root  538 Jun 12 11:37 ssh.service
+-rw-r--r-- 1 root root  343 Jun  5 14:57 console-setup.service
+-rw-r--r-- 1 root root  287 Jun  5 14:57 keyboard-setup.service
+-rw-r--r-- 1 root root  330 Jun  5 14:57 setvtrgb.service
+-rw-r--r-- 1 root root  742 Jun  4 10:26 multipathd.service
+-rw-r--r-- 1 root root  299 Jun  4 10:26 multipathd.socket
+lrwxrwxrwx 1 root root    9 Jun  4 10:26 multipath-tools-boot.service -> /dev/null
+lrwxrwxrwx 1 root root   18 Jun  4 10:26 multipath-tools.service -> multipathd.service
+-rw-r--r-- 1 root root  184 May 21 15:37 rescue-ssh.target
+-rw-r--r-- 1 root root  296 May 21 15:37 ssh.socket
+-rw-r--r-- 1 root root  400 Apr 20  2026 packagekit-offline-update.service
+-rw-r--r-- 1 root root  392 Apr 20  2026 packagekit.service
+-rw-r--r-- 1 root root  366 Mar 24  2026 getty-static.service
+-rw-r--r-- 1 root root  171 Dec 11  2025 usbmuxd.service
+-rw-r--r-- 1 root root  332 Oct 20  2025 gpu-manager.service
+-rw-r--r-- 1 root root  173 Oct 10  2025 motd-news.service
+-rw-r--r-- 1 root root  161 Oct 10  2025 motd-news.timer
+-rw-r--r-- 1 root root 1.1K May 27  2025 nginx.service
+-rw-r--r-- 1 root root  408 Mar 17  2025 grub-initrd-fallback.service
+-rw-r--r-- 1 root root  721 Mar 17  2025 grub-common.service
+-rw-r--r-- 1 root root  404 Jan 21  2025 pollinate.service
+-rw-r--r-- 1 root root  360 Nov 27  2024 blk-availability.service
+-rw-r--r-- 1 root root  345 Nov 27  2024 dm-event.service
+-rw-r--r-- 1 root root  248 Nov 27  2024 dm-event.socket
+-rw-r--r-- 1 root root  327 Nov 27  2024 lvm2-lvmpolld.service
+-rw-r--r-- 1 root root  239 Nov 27  2024 lvm2-lvmpolld.socket
+-rw-r--r-- 1 root root  586 Nov 27  2024 lvm2-monitor.service
+-rw-r--r-- 1 root root  525 Oct 17  2024 xfs_scrub_all.service
+-rw-r--r-- 1 root root  399 Oct 17  2024 xfs_scrub_all.timer
+-rw-r--r-- 1 root root  425 Oct 17  2024 xfs_scrub_fail@.service
+-rw-r--r-- 1 root root  690 Oct 17  2024 xfs_scrub@.service
+-rw-r--r-- 1 root root  147 Sep 26  2024 dpkg-db-backup.service
+-rw-r--r-- 1 root root  154 Sep 26  2024 dpkg-db-backup.timer
+-rw-r--r-- 1 root root  528 Aug  9  2024 dbus.service
+-rw-r--r-- 1 root root  193 Aug  9  2024 dbus.socket
+-rw-r--r-- 1 root root  494 Jul 29  2024 mdadm-grow-continue@.service
+-rw-r--r-- 1 root root  237 Jul 29  2024 mdadm-last-resort@.service
+-rw-r--r-- 1 root root  179 Jul 29  2024 mdadm-last-resort@.timer
+-rw-r--r-- 1 root root  558 Jul 29  2024 mdcheck_continue.service
+-rw-r--r-- 1 root root  435 Jul 29  2024 mdcheck_continue.timer
+-rw-r--r-- 1 root root  510 Jul 29  2024 mdcheck_start.service
+-rw-r--r-- 1 root root  463 Jul 29  2024 mdcheck_start.timer
+-rw-r--r-- 1 root root  490 Jul 29  2024 mdmonitor-oneshot.service
+-rw-r--r-- 1 root root  433 Jul 29  2024 mdmonitor-oneshot.timer
+-rw-r--r-- 1 root root  415 Jul 29  2024 mdmonitor.service
+-rw-r--r-- 1 root root 1.2K Jul 29  2024 mdmon@.service
+-rw-r--r-- 1 root root  297 Apr 28  2024 e2scrub_all.service
+-rw-r--r-- 1 root root  251 Apr 28  2024 e2scrub_all.timer
+-rw-r--r-- 1 root root  245 Apr 28  2024 e2scrub_fail@.service
+-rw-r--r-- 1 root root  553 Apr 28  2024 e2scrub_reap.service
+-rw-r--r-- 1 root root  438 Apr 28  2024 e2scrub@.service
+-rw-r--r-- 1 root root  994 Apr  8  2024 upower.service
+-rw-r--r-- 1 root root  927 Feb 27  2024 basic.target
+-rw-r--r-- 1 root root  519 Feb 27  2024 blockdev@.target
+-rw-r--r-- 1 root root  435 Feb 27  2024 bluetooth.target
+-rw-r--r-- 1 root root  463 Feb 27  2024 boot-complete.target
+-rw-r--r-- 1 root root  473 Feb 27  2024 cryptsetup-pre.target
+-rw-r--r-- 1 root root  420 Feb 27  2024 cryptsetup.target
+-rw-r--r-- 1 root root  775 Feb 27  2024 dev-hugepages.mount
+-rw-r--r-- 1 root root  701 Feb 27  2024 dev-mqueue.mount
+-rw-r--r-- 1 root root  479 Feb 27  2024 emergency.target
+-rw-r--r-- 1 root root  549 Feb 27  2024 exit.target
+-rw-r--r-- 1 root root  410 Feb 27  2024 factory-reset.target
+-rw-r--r-- 1 root root  500 Feb 27  2024 final.target
+-rw-r--r-- 1 root root  461 Feb 27  2024 first-boot-complete.target
+-rw-r--r-- 1 root root  518 Feb 27  2024 getty-pre.target
+-rw-r--r-- 1 root root  509 Feb 27  2024 getty.target
+-rw-r--r-- 1 root root  606 Feb 27  2024 graphical.target
+-rw-r--r-- 1 root root  542 Feb 27  2024 halt.target
+-rw-r--r-- 1 root root  526 Feb 27  2024 hibernate.target
+-rw-r--r-- 1 root root  538 Feb 27  2024 hybrid-sleep.target
+-rw-r--r-- 1 root root  670 Feb 27  2024 initrd-cleanup.service
+-rw-r--r-- 1 root root  598 Feb 27  2024 initrd-fs.target
+-rw-r--r-- 1 root root  566 Feb 27  2024 initrd-root-device.target
+-rw-r--r-- 1 root root  571 Feb 27  2024 initrd-root-fs.target
+-rw-r--r-- 1 root root  614 Feb 27  2024 initrd-switch-root.service
+-rw-r--r-- 1 root root  779 Feb 27  2024 initrd-switch-root.target
+-rw-r--r-- 1 root root  810 Feb 27  2024 initrd.target
+-rw-r--r-- 1 root root  823 Feb 27  2024 initrd-udevadm-cleanup-db.service
+-rw-r--r-- 1 root root  571 Feb 27  2024 initrd-usr-fs.target
+-rw-r--r-- 1 root root  487 Feb 27  2024 integritysetup-pre.target
+-rw-r--r-- 1 root root  430 Feb 27  2024 integritysetup.target
+-rw-r--r-- 1 root root  549 Feb 27  2024 kexec.target
+-rw-r--r-- 1 root root  756 Feb 27  2024 ldconfig.service
+-rw-r--r-- 1 root root  453 Feb 27  2024 local-fs-pre.target
+-rw-r--r-- 1 root root  556 Feb 27  2024 local-fs.target
+-rw-r--r-- 1 root root  453 Feb 27  2024 machine.slice
+-rw-r--r-- 1 root root  573 Feb 27  2024 modprobe@.service
+-rw-r--r-- 1 root root  540 Feb 27  2024 multi-user.target
+-rw-r--r-- 1 root root  483 Feb 27  2024 network-online.target
+-rw-r--r-- 1 root root  490 Feb 27  2024 network-pre.target
+-rw-r--r-- 1 root root  499 Feb 27  2024 network.target
+-rw-r--r-- 1 root root  562 Feb 27  2024 nss-lookup.target
+-rw-r--r-- 1 root root  521 Feb 27  2024 nss-user-lookup.target
+-rw-r--r-- 1 root root  407 Feb 27  2024 paths.target
+-rw-r--r-- 1 root root  607 Feb 27  2024 poweroff.target
+-rw-r--r-- 1 root root  433 Feb 27  2024 printer.target
+-rw-r--r-- 1 root root  789 Feb 27  2024 proc-sys-fs-binfmt_misc.automount
+-rw-r--r-- 1 root root  711 Feb 27  2024 proc-sys-fs-binfmt_misc.mount
+-rw-r--r-- 1 root root  598 Feb 27  2024 reboot.target
+-rw-r--r-- 1 root root  557 Feb 27  2024 remote-cryptsetup.target
+-rw-r--r-- 1 root root  454 Feb 27  2024 remote-fs-pre.target
+-rw-r--r-- 1 root root  530 Feb 27  2024 remote-fs.target
+-rw-r--r-- 1 root root  565 Feb 27  2024 remote-veritysetup.target
+-rw-r--r-- 1 root root  500 Feb 27  2024 rescue.target
+-rw-r--r-- 1 root root  548 Feb 27  2024 rpcbind.target
+-rw-r--r-- 1 root root  457 Feb 27  2024 shutdown.target
+-rw-r--r-- 1 root root  410 Feb 27  2024 sigpwr.target
+-rw-r--r-- 1 root root  468 Feb 27  2024 sleep.target
+-rw-r--r-- 1 root root  462 Feb 27  2024 slices.target
+-rw-r--r-- 1 root root  428 Feb 27  2024 smartcard.target
+-rw-r--r-- 1 root root  409 Feb 27  2024 sockets.target
+-rw-r--r-- 1 root root  586 Feb 27  2024 soft-reboot.target
+-rw-r--r-- 1 root root  428 Feb 27  2024 sound.target
+-rw-r--r-- 1 root root  943 Feb 27  2024 storage-target-mode.target
+-rw-r--r-- 1 root root  511 Feb 27  2024 suspend.target
+-rw-r--r-- 1 root root  585 Feb 27  2024 suspend-then-hibernate.target
+-rw-r--r-- 1 root root  402 Feb 27  2024 swap.target
+-rw-r--r-- 1 root root 1.2K Feb 27  2024 sys-fs-fuse-connections.mount
+-rw-r--r-- 1 root root  574 Feb 27  2024 sysinit.target
+-rw-r--r-- 1 root root 1.1K Feb 27  2024 sys-kernel-config.mount
+-rw-r--r-- 1 root root  730 Feb 27  2024 sys-kernel-debug.mount
+-rw-r--r-- 1 root root  756 Feb 27  2024 sys-kernel-tracing.mount
+-rw-r--r-- 1 root root 1.4K Feb 27  2024 syslog.socket
+-rw-r--r-- 1 root root  771 Feb 27  2024 systemd-ask-password-console.path
+-rw-r--r-- 1 root root  834 Feb 27  2024 systemd-ask-password-console.service
+-rw-r--r-- 1 root root  695 Feb 27  2024 systemd-ask-password-wall.path
+-rw-r--r-- 1 root root  747 Feb 27  2024 systemd-ask-password-wall.service
+-rw-r--r-- 1 root root 1.1K Feb 27  2024 systemd-confext.service
+-rw-r--r-- 1 root root  564 Feb 27  2024 systemd-exit.service
+-rw-r--r-- 1 root root 1.5K Feb 27  2024 systemd-firstboot.service
+-rw-r--r-- 1 root root  562 Feb 27  2024 systemd-halt.service
+-rw-r--r-- 1 root root  553 Feb 27  2024 systemd-initctl.socket
+-rw-r--r-- 1 root root  750 Feb 27  2024 systemd-journal-catalog-update.service
+-rw-r--r-- 1 root root  724 Feb 27  2024 systemd-journald-audit.socket
+-rw-r--r-- 1 root root 1.2K Feb 27  2024 systemd-journald-dev-log.socket
+-rw-r--r-- 1 root root  934 Feb 27  2024 systemd-journald.socket
+-rw-r--r-- 1 root root  746 Feb 27  2024 systemd-journald@.socket
+-rw-r--r-- 1 root root  605 Feb 27  2024 systemd-journald-varlink@.socket
+-rw-r--r-- 1 root root  827 Feb 27  2024 systemd-journal-flush.service
+-rw-r--r-- 1 root root  569 Feb 27  2024 systemd-kexec.service
+-rw-r--r-- 1 root root  748 Feb 27  2024 systemd-machine-id-commit.service
+-rw-r--r-- 1 root root  682 Feb 27  2024 systemd-networkd.socket
+-rw-r--r-- 1 root root  649 Feb 27  2024 systemd-pcrextend.socket
+-rw-r--r-- 1 root root  575 Feb 27  2024 systemd-poweroff.service
+-rw-r--r-- 1 root root  568 Feb 27  2024 systemd-reboot.service
+-rw-r--r-- 1 root root  776 Feb 27  2024 systemd-rfkill.socket
+-rw-r--r-- 1 root root  588 Feb 27  2024 systemd-soft-reboot.service
+-rw-r--r-- 1 root root 1.1K Feb 27  2024 systemd-sysext.service
+-rw-r--r-- 1 root root  657 Feb 27  2024 systemd-sysext@.service
+-rw-r--r-- 1 root root  683 Feb 27  2024 systemd-sysext.socket
+-rw-r--r-- 1 root root  573 Feb 27  2024 systemd-sysupdate-reboot.timer
+-rw-r--r-- 1 root root 1.1K Feb 27  2024 systemd-sysupdate.timer
+-rw-r--r-- 1 root root 1.3K Feb 27  2024 systemd-sysusers.service
+-rw-r--r-- 1 root root  747 Feb 27  2024 systemd-tmpfiles-clean.service
+-rw-r--r-- 1 root root  539 Feb 27  2024 systemd-tmpfiles-clean.timer
+-rw-r--r-- 1 root root  852 Feb 27  2024 systemd-tmpfiles-setup-dev-early.service
+-rw-r--r-- 1 root root  877 Feb 27  2024 systemd-tmpfiles-setup-dev.service
+-rw-r--r-- 1 root root 1005 Feb 27  2024 systemd-tmpfiles-setup.service
+-rw-r--r-- 1 root root  650 Feb 27  2024 systemd-udevd-control.socket
+-rw-r--r-- 1 root root  624 Feb 27  2024 systemd-udevd-kernel.socket
+-rw-r--r-- 1 root root  863 Feb 27  2024 systemd-udev-settle.service
+-rw-r--r-- 1 root root  758 Feb 27  2024 systemd-udev-trigger.service
+-rw-r--r-- 1 root root  468 Feb 27  2024 system-systemd\x2dcryptsetup.slice
+-rw-r--r-- 1 root root  463 Feb 27  2024 system-systemd\x2dveritysetup.slice
+-rw-r--r-- 1 root root 1.5K Feb 27  2024 system-update-cleanup.service
+-rw-r--r-- 1 root root  551 Feb 27  2024 system-update-pre.target
+-rw-r--r-- 1 root root  625 Feb 27  2024 system-update.target
+-rw-r--r-- 1 root root  458 Feb 27  2024 timers.target
+-rw-r--r-- 1 root root  434 Feb 27  2024 time-set.target
+-rw-r--r-- 1 root root  487 Feb 27  2024 time-sync.target
+-rw-r--r-- 1 root root  465 Feb 27  2024 umount.target
+-rw-r--r-- 1 root root  426 Feb 27  2024 usb-gadget.target
+-rw-r--r-- 1 root root  440 Feb 27  2024 user.slice
+-rw-r--r-- 1 root root  481 Feb 27  2024 veritysetup-pre.target
+-rw-r--r-- 1 root root  427 Feb 27  2024 veritysetup.target
+-rw-r--r-- 1 root root  213 Feb 15  2024 lxd-installer@.service
+-rw-r--r-- 1 root root  203 Feb 15  2024 lxd-installer.socket
+-rw-r--r-- 1 root root  442 Feb 14  2024 ifupdown-pre.service
+-rw-r--r-- 1 root root  279 Feb 14  2024 ifupdown-wait-online.service
+-rw-r--r-- 1 root root  626 Feb 14  2024 ifup@.service
+-rw-r--r-- 1 root root  813 Feb 14  2024 networking.service
+-rw-r--r-- 1 root root  377 Feb 12  2024 unattended-upgrades.service
+-rw-r--r-- 1 root root  392 Jan  9  2024 sysstat-collect.service
+-rw-r--r-- 1 root root  325 Jan  9  2024 sysstat-collect.timer
+-rw-r--r-- 1 root root  525 Jan  9  2024 sysstat.service
+-rw-r--r-- 1 root root  372 Jan  9  2024 sysstat-summary.service
+-rw-r--r-- 1 root root  356 Jan  9  2024 sysstat-summary.timer
+-rw-r--r-- 1 root root  436 Oct 19  2023 pg_basebackup@.service
+-rw-r--r-- 1 root root  274 Oct 19  2023 pg_basebackup@.timer
+-rw-r--r-- 1 root root  240 Oct 19  2023 pg_compresswal@.service
+-rw-r--r-- 1 root root  280 Oct 19  2023 pg_compresswal@.timer
+-rw-r--r-- 1 root root  418 Oct 19  2023 pg_dump@.service
+-rw-r--r-- 1 root root  268 Oct 19  2023 pg_dump@.timer
+-rw-r--r-- 1 root root  631 Oct 19  2023 pg_receivewal@.service
+-rw-r--r-- 1 root root  522 Oct 19  2023 postgresql.service
+-rw-r--r-- 1 root root 1.7K Oct 19  2023 postgresql@.service
+-rw-r--r-- 1 root root  270 Oct  1  2023 ssl-cert.service
+-rw-r--r-- 1 root root  370 Apr 24  2023 networkd-dispatcher.service
+-rw-r--r-- 1 root root  419 Feb 16  2022 finalrd.service
+-rw-r--r-- 1 root root  870 Aug 21  2020 logrotate.service
+-rw-r--r-- 1 root root  191 Oct 14  2019 logrotate.timer
+
+/lib/systemd/system/sshd-keygen@.service.d:
+total 4.0K
+-rw-r--r-- 1 root root 410 Jul 27 14:56 disable-sshd-keygen-if-cloud-init-active.conf
+
+/lib/systemd/system/sockets.target.wants:
+total 0
+lrwxrwxrwx 1 root root 25 Oct 12 07:36 systemd-initctl.socket -> ../systemd-initctl.socket
+lrwxrwxrwx 1 root root 34 Oct 12 07:36 systemd-journald-dev-log.socket -> ../systemd-journald-dev-log.socket
+lrwxrwxrwx 1 root root 26 Oct 12 07:36 systemd-journald.socket -> ../systemd-journald.socket
+lrwxrwxrwx 1 root root 27 Oct 12 07:36 systemd-pcrextend.socket -> ../systemd-pcrextend.socket
+lrwxrwxrwx 1 root root 24 Oct 12 07:36 systemd-sysext.socket -> ../systemd-sysext.socket
+lrwxrwxrwx 1 root root 31 Oct 12 07:36 systemd-udevd-control.socket -> ../systemd-udevd-control.socket
+lrwxrwxrwx 1 root root 30 Oct 12 07:36 systemd-udevd-kernel.socket -> ../systemd-udevd-kernel.socket
+lrwxrwxrwx 1 root root 14 Aug  9  2024 dbus.socket -> ../dbus.socket
+
+/lib/systemd/system/sysinit.target.wants:
+total 0
+lrwxrwxrwx 1 root root 20 Oct 12 07:36 cryptsetup.target -> ../cryptsetup.target
+lrwxrwxrwx 1 root root 22 Oct 12 07:36 dev-hugepages.mount -> ../dev-hugepages.mount
+lrwxrwxrwx 1 root root 19 Oct 12 07:36 dev-mqueue.mount -> ../dev-mqueue.mount
+lrwxrwxrwx 1 root root 24 Oct 12 07:36 integritysetup.target -> ../integritysetup.target
+lrwxrwxrwx 1 root root 28 Oct 12 07:36 kmod-static-nodes.service -> ../kmod-static-nodes.service
+lrwxrwxrwx 1 root root 19 Oct 12 07:36 ldconfig.service -> ../ldconfig.service
+lrwxrwxrwx 1 root root 36 Oct 12 07:36 proc-sys-fs-binfmt_misc.automount -> ../proc-sys-fs-binfmt_misc.automount
+lrwxrwxrwx 1 root root 32 Oct 12 07:36 sys-fs-fuse-connections.mount -> ../sys-fs-fuse-connections.mount
+lrwxrwxrwx 1 root root 26 Oct 12 07:36 sys-kernel-config.mount -> ../sys-kernel-config.mount
+lrwxrwxrwx 1 root root 25 Oct 12 07:36 sys-kernel-debug.mount -> ../sys-kernel-debug.mount
+lrwxrwxrwx 1 root root 27 Oct 12 07:36 sys-kernel-tracing.mount -> ../sys-kernel-tracing.mount
+lrwxrwxrwx 1 root root 36 Oct 12 07:36 systemd-ask-password-console.path -> ../systemd-ask-password-console.path
+lrwxrwxrwx 1 root root 25 Oct 12 07:36 systemd-binfmt.service -> ../systemd-binfmt.service
+lrwxrwxrwx 1 root root 28 Oct 12 07:36 systemd-firstboot.service -> ../systemd-firstboot.service
+lrwxrwxrwx 1 root root 30 Oct 12 07:36 systemd-hwdb-update.service -> ../systemd-hwdb-update.service
+lrwxrwxrwx 1 root root 41 Oct 12 07:36 systemd-journal-catalog-update.service -> ../systemd-journal-catalog-update.service
+lrwxrwxrwx 1 root root 27 Oct 12 07:36 systemd-journald.service -> ../systemd-journald.service
+lrwxrwxrwx 1 root root 32 Oct 12 07:36 systemd-journal-flush.service -> ../systemd-journal-flush.service
+lrwxrwxrwx 1 root root 36 Oct 12 07:36 systemd-machine-id-commit.service -> ../systemd-machine-id-commit.service
+lrwxrwxrwx 1 root root 31 Oct 12 07:36 systemd-modules-load.service -> ../systemd-modules-load.service
+lrwxrwxrwx 1 root root 29 Oct 12 07:36 systemd-pcrmachine.service -> ../systemd-pcrmachine.service
+lrwxrwxrwx 1 root root 27 Oct 12 07:36 systemd-pcrphase.service -> ../systemd-pcrphase.service
+lrwxrwxrwx 1 root root 35 Oct 12 07:36 systemd-pcrphase-sysinit.service -> ../systemd-pcrphase-sysinit.service
+lrwxrwxrwx 1 root root 30 Oct 12 07:36 systemd-random-seed.service -> ../systemd-random-seed.service
+lrwxrwxrwx 1 root root 25 Oct 12 07:36 systemd-repart.service -> ../systemd-repart.service
+lrwxrwxrwx 1 root root 25 Oct 12 07:36 systemd-sysctl.service -> ../systemd-sysctl.service
+lrwxrwxrwx 1 root root 27 Oct 12 07:36 systemd-sysusers.service -> ../systemd-sysusers.service
+lrwxrwxrwx 1 root root 43 Oct 12 07:36 systemd-tmpfiles-setup-dev-early.service -> ../systemd-tmpfiles-setup-dev-early.service
+lrwxrwxrwx 1 root root 37 Oct 12 07:36 systemd-tmpfiles-setup-dev.service -> ../systemd-tmpfiles-setup-dev.service
+lrwxrwxrwx 1 root root 33 Oct 12 07:36 systemd-tmpfiles-setup.service -> ../systemd-tmpfiles-setup.service
+lrwxrwxrwx 1 root root 35 Oct 12 07:36 systemd-tpm2-setup-early.service -> ../systemd-tpm2-setup-early.service
+lrwxrwxrwx 1 root root 29 Oct 12 07:36 systemd-tpm2-setup.service -> ../systemd-tpm2-setup.service
+lrwxrwxrwx 1 root root 24 Oct 12 07:36 systemd-udevd.service -> ../systemd-udevd.service
+lrwxrwxrwx 1 root root 31 Oct 12 07:36 systemd-udev-trigger.service -> ../systemd-udev-trigger.service
+lrwxrwxrwx 1 root root 30 Oct 12 07:36 systemd-update-done.service -> ../systemd-update-done.service
+lrwxrwxrwx 1 root root 30 Oct 12 07:36 systemd-update-utmp.service -> ../systemd-update-utmp.service
+lrwxrwxrwx 1 root root 21 Oct 12 07:36 veritysetup.target -> ../veritysetup.target
+lrwxrwxrwx 1 root root 30 Jun 25 13:09 plymouth-read-write.service -> ../plymouth-read-write.service
+lrwxrwxrwx 1 root root 25 Jun 25 13:09 plymouth-start.service -> ../plymouth-start.service
+
+/lib/systemd/system/systemd-udevd.service.d:
+total 4.0K
+-rw-r--r-- 1 root root 251 Mar 24  2026 syscall-architecture.conf
+
+/lib/systemd/system/timers.target.wants:
+total 0
+lrwxrwxrwx 1 root root 31 Oct 12 07:36 systemd-tmpfiles-clean.timer -> ../systemd-tmpfiles-clean.timer
+
+/lib/systemd/system/getty.target.wants:
+total 0
+lrwxrwxrwx 1 root root 23 Oct 12 07:36 getty-static.service -> ../getty-static.service
+
+/lib/systemd/system/graphical.target.wants:
+total 0
+lrwxrwxrwx 1 root root 39 Oct 12 07:36 systemd-update-utmp-runlevel.service -> ../systemd-update-utmp-runlevel.service
+
+/lib/systemd/system/initrd-root-device.target.wants:
+total 0
+lrwxrwxrwx 1 root root 27 Oct 12 07:36 remote-cryptsetup.target -> ../remote-cryptsetup.target
+lrwxrwxrwx 1 root root 28 Oct 12 07:36 remote-veritysetup.target -> ../remote-veritysetup.target
+
+/lib/systemd/system/initrd-root-fs.target.wants:
+total 0
+lrwxrwxrwx 1 root root 25 Oct 12 07:36 systemd-repart.service -> ../systemd-repart.service
+
+/lib/systemd/system/initrd.target.wants:
+total 0
+lrwxrwxrwx 1 root root 32 Oct 12 07:36 systemd-battery-check.service -> ../systemd-battery-check.service
+lrwxrwxrwx 1 root root 23 Oct 12 07:36 systemd-bsod.service -> ../systemd-bsod.service
+lrwxrwxrwx 1 root root 34 Oct 12 07:36 systemd-pcrphase-initrd.service -> ../systemd-pcrphase-initrd.service
+
+/lib/systemd/system/multi-user.target.wants:
+total 0
+lrwxrwxrwx 1 root root 15 Oct 12 07:36 getty.target -> ../getty.target
+lrwxrwxrwx 1 root root 33 Oct 12 07:36 systemd-ask-password-wall.path -> ../systemd-ask-password-wall.path
+lrwxrwxrwx 1 root root 25 Oct 12 07:36 systemd-logind.service -> ../systemd-logind.service
+lrwxrwxrwx 1 root root 39 Oct 12 07:36 systemd-update-utmp-runlevel.service -> ../systemd-update-utmp-runlevel.service
+lrwxrwxrwx 1 root root 32 Oct 12 07:36 systemd-user-sessions.service -> ../systemd-user-sessions.service
+lrwxrwxrwx 1 root root 24 Jun 25 13:09 plymouth-quit.service -> ../plymouth-quit.service
+lrwxrwxrwx 1 root root 29 Jun 25 13:09 plymouth-quit-wait.service -> ../plymouth-quit-wait.service
+lrwxrwxrwx 1 root root 15 Aug  9  2024 dbus.service -> ../dbus.service
+
+/lib/systemd/system/rescue.target.wants:
+total 0
+lrwxrwxrwx 1 root root 39 Oct 12 07:36 systemd-update-utmp-runlevel.service -> ../systemd-update-utmp-runlevel.service
+
+/lib/systemd/system/user@0.service.d:
+total 4.0K
+-rw-r--r-- 1 root root 548 Feb 27  2024 10-login-barrier.conf
+
+/lib/systemd/system/user@.service.d:
+total 8.0K
+-rw-r--r-- 1 root root 125 Mar 23  2026 timeout.conf
+-rw-r--r-- 1 root root 605 Feb 27  2024 10-login-barrier.conf
+
+/lib/systemd/system/user-.slice.d:
+total 4.0K
+-rw-r--r-- 1 root root 458 Feb 27  2024 10-defaults.conf
+
+/lib/systemd/system/systemd-journald.service.d:
+total 4.0K
+-rw-r--r-- 1 root root 81 Mar 24  2026 nice.conf
+
+/lib/systemd/system/systemd-localed.service.d:
+total 4.0K
+-rw-r--r-- 1 root root 203 Mar 24  2026 x11-keyboard.conf
+
+/lib/systemd/system/systemd-logind.service.d:
+total 4.0K
+-rw-r--r-- 1 root root 371 Mar 24  2026 dbus.conf
+
+/lib/systemd/system/rc-local.service.d:
+total 4.0K
+-rw-r--r-- 1 root root 290 Mar 23  2026 debian.conf
+
+/lib/systemd/system/system-update.target.wants:
+total 0
+lrwxrwxrwx 1 root root 36 Apr 20  2026 packagekit-offline-update.service -> ../packagekit-offline-update.service
+
+/lib/systemd/system/halt.target.wants:
+total 0
+lrwxrwxrwx 1 root root 24 Jun 25 13:09 plymouth-halt.service -> ../plymouth-halt.service
+lrwxrwxrwx 1 root root 41 Jun 25 13:09 plymouth-switch-root-initramfs.service -> ../plymouth-switch-root-initramfs.service
+
+/lib/systemd/system/initrd-switch-root.target.wants:
+total 0
+lrwxrwxrwx 1 root root 25 Jun 25 13:09 plymouth-start.service -> ../plymouth-start.service
+lrwxrwxrwx 1 root root 31 Jun 25 13:09 plymouth-switch-root.service -> ../plymouth-switch-root.service
+
+/lib/systemd/system/kexec.target.wants:
+total 0
+lrwxrwxrwx 1 root root 25 Jun 25 13:09 plymouth-kexec.service -> ../plymouth-kexec.service
+lrwxrwxrwx 1 root root 41 Jun 25 13:09 plymouth-switch-root-initramfs.service -> ../plymouth-switch-root-initramfs.service
+
+/lib/systemd/system/poweroff.target.wants:
+total 0
+lrwxrwxrwx 1 root root 28 Jun 25 13:09 plymouth-poweroff.service -> ../plymouth-poweroff.service
+lrwxrwxrwx 1 root root 41 Jun 25 13:09 plymouth-switch-root-initramfs.service -> ../plymouth-switch-root-initramfs.service
+
+/lib/systemd/system/reboot.target.wants:
+total 0
+lrwxrwxrwx 1 root root 26 Jun 25 13:09 plymouth-reboot.service -> ../plymouth-reboot.service
+lrwxrwxrwx 1 root root 41 Jun 25 13:09 plymouth-switch-root-initramfs.service -> ../plymouth-switch-root-initramfs.service
+
+/lib/systemd/system/systemd-coredump@.service.d:
+total 4.0K
+-rw-r--r-- 1 root root 49 Jul 29 09:18 apport-coredump-hook.conf
+
+/lib/systemd/system-sleep:
+total 8.0K
+-rwxr-xr-x 1 root root 219 Feb 12  2024 unattended-upgrades
+-rwxr-xr-x 1 root root 227 Jan  9  2024 sysstat.sleep
+
+/lib/systemd/system-generators:
+total 852K
+-rwxr-xr-x 1 root root 3.1K Oct 22 15:46 cloud-init-generator
+-rwxr-xr-x 1 root root  35K Oct 12 07:36 systemd-cryptsetup-generator
+-rwxr-xr-x 1 root root  19K Oct 12 07:36 systemd-debug-generator
+-rwxr-xr-x 1 root root  55K Oct 12 07:36 systemd-fstab-generator
+-rwxr-xr-x 1 root root  23K Oct 12 07:36 systemd-getty-generator
+-rwxr-xr-x 1 root root  35K Oct 12 07:36 systemd-gpt-auto-generator
+-rwxr-xr-x 1 root root  27K Oct 12 07:36 systemd-hibernate-resume-generator
+-rwxr-xr-x 1 root root  23K Oct 12 07:36 systemd-integritysetup-generator
+-rwxr-xr-x 1 root root  15K Oct 12 07:36 systemd-rc-local-generator
+-rwxr-xr-x 1 root root  19K Oct 12 07:36 systemd-run-generator
+-rwxr-xr-x 1 root root  15K Oct 12 07:36 systemd-system-update-generator
+-rwxr-xr-x 1 root root  35K Oct 12 07:36 systemd-sysv-generator
+-rwxr-xr-x 1 root root  31K Oct 12 07:36 systemd-veritysetup-generator
+-rwxr-xr-x 1 root root 472K Oct  8 17:19 sshd-socket-generator
+lrwxrwxrwx 1 root root   33 Aug 31 12:19 netplan -> ../../../libexec/netplan/generate
+-rwxr-xr-x 1 root root  27K Jul  7 08:06 snapd-generator
+-rwxr-xr-x 1 root root 1.1K Oct 19  2023 postgresql-generator
+
+/lib/systemd/network:
+total 52K
+-rw-r--r-- 1 root root   44 Mar 24  2026 73-usb-net-by-mac.link
+-rw-r--r-- 1 root root  819 Feb 27  2024 80-6rd-tunnel.network
+-rw-r--r-- 1 root root  719 Feb 27  2024 80-auto-link-local.network.example
+-rw-r--r-- 1 root root  947 Feb 27  2024 80-container-host0.network
+-rw-r--r-- 1 root root  940 Feb 27  2024 80-container-vb.network
+-rw-r--r-- 1 root root 1.1K Feb 27  2024 80-container-ve.network
+-rw-r--r-- 1 root root 1023 Feb 27  2024 80-container-vz.network
+-rw-r--r-- 1 root root  984 Feb 27  2024 80-vm-vt.network
+-rw-r--r-- 1 root root  730 Feb 27  2024 80-wifi-adhoc.network
+-rw-r--r-- 1 root root  664 Feb 27  2024 80-wifi-ap.network.example
+-rw-r--r-- 1 root root  595 Feb 27  2024 80-wifi-station.network.example
+-rw-r--r-- 1 root root  636 Feb 27  2024 89-ethernet.network.example
+-rw-r--r-- 1 root root  769 Feb 27  2024 99-default.link
+
+/lib/systemd/user:
+total 164K
+drwxr-xr-x 2 root root 4.0K Nov 17 17:29 graphical-session-pre.target.wants
+drwxr-xr-x 2 root root 4.0K Sep  9 06:37 sockets.target.wants
+-rw-r--r-- 1 root root  141 Jul  7 08:06 snapd.session-agent.service
+-rw-r--r-- 1 root root  152 Jul  7 08:06 snapd.session-agent.socket
+-rw-r--r-- 1 root root  542 Jun 12 11:37 ssh-agent.service
+-rw-r--r-- 1 root root  158 Apr 20  2026 pk-debconf-helper.service
+-rw-r--r-- 1 root root  127 Apr 20  2026 pk-debconf-helper.socket
+-rw-r--r-- 1 root root  410 Aug  9  2024 dbus.service
+-rw-r--r-- 1 root root  174 Aug  9  2024 dbus.socket
+-rw-r--r-- 1 root root  231 Mar  1  2024 dirmngr.service
+-rw-r--r-- 1 root root  204 Mar  1  2024 dirmngr.socket
+-rw-r--r-- 1 root root  298 Mar  1  2024 gpg-agent-browser.socket
+-rw-r--r-- 1 root root  281 Mar  1  2024 gpg-agent-extra.socket
+-rw-r--r-- 1 root root  223 Mar  1  2024 gpg-agent.service
+-rw-r--r-- 1 root root  234 Mar  1  2024 gpg-agent.socket
+-rw-r--r-- 1 root root 1.1K Mar  1  2024 gpg-agent-ssh.socket
+-rw-r--r-- 1 root root  210 Mar  1  2024 keyboxd.service
+-rw-r--r-- 1 root root  219 Mar  1  2024 keyboxd.socket
+-rw-r--r-- 1 root root  442 Feb 27  2024 app.slice
+-rw-r--r-- 1 root root  446 Feb 27  2024 background.slice
+-rw-r--r-- 1 root root  505 Feb 27  2024 basic.target
+-rw-r--r-- 1 root root  427 Feb 27  2024 bluetooth.target
+-rw-r--r-- 1 root root  471 Feb 27  2024 default.target
+-rw-r--r-- 1 root root  510 Feb 27  2024 exit.target
+-rw-r--r-- 1 root root  576 Feb 27  2024 graphical-session-pre.target
+-rw-r--r-- 1 root root  492 Feb 27  2024 graphical-session.target
+-rw-r--r-- 1 root root  402 Feb 27  2024 paths.target
+-rw-r--r-- 1 root root  425 Feb 27  2024 printer.target
+-rw-r--r-- 1 root root  443 Feb 27  2024 session.slice
+-rw-r--r-- 1 root root  450 Feb 27  2024 shutdown.target
+-rw-r--r-- 1 root root  428 Feb 27  2024 smartcard.target
+-rw-r--r-- 1 root root  404 Feb 27  2024 sockets.target
+-rw-r--r-- 1 root root  428 Feb 27  2024 sound.target
+-rw-r--r-- 1 root root  598 Feb 27  2024 systemd-exit.service
+-rw-r--r-- 1 root root  688 Feb 27  2024 systemd-tmpfiles-clean.service
+-rw-r--r-- 1 root root  541 Feb 27  2024 systemd-tmpfiles-clean.timer
+-rw-r--r-- 1 root root  728 Feb 27  2024 systemd-tmpfiles-setup.service
+-rw-r--r-- 1 root root  453 Feb 27  2024 timers.target
+-rw-r--r-- 1 root root  477 Feb 27  2024 xdg-desktop-autostart.target
+-rw-r--r-- 1 root root  232 Feb 24  2024 launchpadlib-cache-clean.service
+-rw-r--r-- 1 root root  144 Feb 24  2024 launchpadlib-cache-clean.timer
+
+/lib/systemd/user/graphical-session-pre.target.wants:
+total 0
+lrwxrwxrwx 1 root root 20 Oct  8 17:19 ssh-agent.service -> ../ssh-agent.service
+
+/lib/systemd/user/sockets.target.wants:
+total 0
+lrwxrwxrwx 1 root root 29 Jul  7 08:06 snapd.session-agent.socket -> ../snapd.session-agent.socket
+lrwxrwxrwx 1 root root 14 Aug  9  2024 dbus.socket -> ../dbus.socket
+
+/lib/systemd/user-environment-generators:
+total 16K
+-rwxr-xr-x 1 root root 15K Oct 12 07:36 30-systemd-environment-d-generator
+
+/lib/systemd/user-generators:
+total 36K
+-rwxr-xr-x 1 root root 35K Oct 12 07:36 systemd-xdg-autostart-generator
+
+/lib/systemd/user-preset:
+total 4.0K
+-rw-r--r-- 1 root root 580 Feb 27  2024 90-systemd.preset
+
+/lib/systemd/system-preset:
+total 4.0K
+-rw-r--r-- 1 root root 1.5K Feb 27  2024 90-systemd.preset
+
+/lib/systemd/catalog:
+total 244K
+-rw-r--r-- 1 root root  13K Oct 12 07:36 systemd.be.catalog
+-rw-r--r-- 1 root root 9.6K Oct 12 07:36 systemd.be@latin.catalog
+-rw-r--r-- 1 root root  29K Oct 12 07:36 systemd.bg.catalog
+-rw-r--r-- 1 root root  27K Oct 12 07:36 systemd.catalog
+-rw-r--r-- 1 root root 7.5K Oct 12 07:36 systemd.da.catalog
+-rw-r--r-- 1 root root  686 Oct 12 07:36 systemd.de.catalog
+-rw-r--r-- 1 root root  13K Oct 12 07:36 systemd.fr.catalog
+-rw-r--r-- 1 root root 9.7K Oct 12 07:36 systemd.hr.catalog
+-rw-r--r-- 1 root root 7.9K Oct 12 07:36 systemd.hu.catalog
+-rw-r--r-- 1 root root  16K Oct 12 07:36 systemd.it.catalog
+-rw-r--r-- 1 root root  11K Oct 12 07:36 systemd.ko.catalog
+-rw-r--r-- 1 root root  24K Oct 12 07:36 systemd.pl.catalog
+-rw-r--r-- 1 root root 8.0K Oct 12 07:36 systemd.pt_BR.catalog
+-rw-r--r-- 1 root root  20K Oct 12 07:36 systemd.ru.catalog
+-rw-r--r-- 1 root root  11K Oct 12 07:36 systemd.sr.catalog
+-rw-r--r-- 1 root root 7.0K Oct 12 07:36 systemd.zh_CN.catalog
+-rw-r--r-- 1 root root 6.9K Oct 12 07:36 systemd.zh_TW.catalog
+
+/lib/systemd/journald.conf.d:
+total 4.0K
+-rw-r--r-- 1 root root 177 Mar 24  2026 syslog.conf
+
+/lib/systemd/ntp-units.d:
+total 4.0K
+-rw-r--r-- 1 root root 116 Feb 27  2024 80-systemd-timesync.list
+
+/lib/systemd/logind.conf.d:
+total 4.0K
+-rw-r--r-- 1 root root 38 Feb 12  2024 unattended-upgrades-logind-maxdelay.conf
+
+/lib/systemd/system-environment-generators:
+total 16K
+-rwxr-xr-x 1 root root 15K Jul  7 08:06 snapd-env-generator
+
+/lib/systemd/system-shutdown:
+total 4.0K
+-rwxr-xr-x 1 root root 160 Jul 29  2024 mdadm.shutdown
+
+/lib/systemd/repart:
+total 4.0K
+drwxr-xr-x 5 root root 4.0K Sep  9 06:36 definitions
+
+/lib/systemd/repart/definitions:
+total 12K
+drwxr-xr-x 2 root root 4.0K Nov 17 17:30 confext.repart.d
+drwxr-xr-x 2 root root 4.0K Nov 17 17:30 portable.repart.d
+drwxr-xr-x 2 root root 4.0K Nov 17 17:30 sysext.repart.d
+
+/lib/systemd/repart/definitions/confext.repart.d:
+total 12K
+-rw-r--r-- 1 root root 437 Feb 27  2024 10-root.conf
+-rw-r--r-- 1 root root 415 Feb 27  2024 20-root-verity.conf
+-rw-r--r-- 1 root root 410 Feb 27  2024 30-root-verity-sig.conf
+
+/lib/systemd/repart/definitions/portable.repart.d:
+total 12K
+-rw-r--r-- 1 root root 433 Feb 27  2024 10-root.conf
+-rw-r--r-- 1 root root 415 Feb 27  2024 20-root-verity.conf
+-rw-r--r-- 1 root root 410 Feb 27  2024 30-root-verity-sig.conf
+
+/lib/systemd/repart/definitions/sysext.repart.d:
+total 12K
+-rw-r--r-- 1 root root 453 Feb 27  2024 10-root.conf
+-rw-r--r-- 1 root root 415 Feb 27  2024 20-root-verity.conf
+-rw-r--r-- 1 root root 410 Feb 27  2024 30-root-verity-sig.conf
+---
+===============================================================( software )=====
+[!] sof000 Can we connect to MySQL with root/root credentials?............. nope
+[!] sof010 Can we connect to MySQL as root without password?............... nope
+[!] sof015 Are there credentials in mysql_history file?.................... nope
+[!] sof020 Can we connect to PostgreSQL template0 as postgres and no pass?. nope
+[!] sof020 Can we connect to PostgreSQL template1 as postgres and no pass?. nope
+[!] sof020 Can we connect to PostgreSQL template0 as psql and no pass?..... nope
+[!] sof020 Can we connect to PostgreSQL template1 as psql and no pass?..... nope
+[*] sof030 Installed apache modules........................................ nope
+[!] sof040 Found any .htpasswd files?...................................... nope
+[!] sof050 Are there private keys in ssh-agent?............................ nope
+[!] sof060 Are there gpg keys cached in gpg-agent?......................... nope
+[!] sof070 Can we write to a ssh-agent socket?............................. nope
+[!] sof080 Can we write to a gpg-agent socket?............................. nope
+[!] sof090 Found any keepass database files?............................... nope
+[!] sof100 Found any 'pass' store directories?............................. nope
+[!] sof110 Are there any tmux sessions available?.......................... nope
+[*] sof120 Are there any tmux sessions from other users?................... nope
+[!] sof130 Can we write to tmux session sockets from other users?.......... nope
+[!] sof140 Are any screen sessions available?.............................. nope
+[*] sof150 Are there any screen sessions from other users?................. nope
+[!] sof160 Can we write to screen session sockets from other users?........ nope
+[*] sof170 Can we access MongoDB databases without credentials?............ nope
+[!] sof180 Can we access any Kerberos credentials?......................... nope
+[i] sof500 Sudo version.................................................... yes!
+---
+Sudo version 1.9.15p5
+---
+[i] sof510 MySQL version................................................... nope
+[i] sof520 Postgres version................................................ yes!
+---
+psql (PostgreSQL) 16.15 (Ubuntu 16.15-0ubuntu0.24.04.1)
+---
+[i] sof530 Apache version.................................................. nope
+[i] sof540 Tmux version.................................................... nope
+[i] sof550 Screen version.................................................. nope
+=============================================================( containers )=====
+[*] ctn000 Are we in a docker container?................................... nope
+[*] ctn010 Is docker available?............................................ nope
+[!] ctn020 Is the user a member of the 'docker' group?..................... nope
+[*] ctn200 Are we in a lxc container?...................................... nope
+[!] ctn210 Is the user a member of any lxc/lxd group?...................... nope
+==============================================================( processes )=====
+[i] pro000 Waiting for the process monitor to finish....................... yes!
+---
+68 09:03 28063 developer sleep 1
+87 09:03 27884 developer sleep 1
+84 09:03 27715 developer sleep 1
+85 09:03 27544 developer sleep 1
+86 09:03 27369 developer sleep 1
+90 09:03 27189 developer sleep 1
+87 09:03 27013 developer sleep 1
+87 09:03 26834 developer sleep 1
+85 09:03 26662 developer sleep 1
+83 09:03 26494 developer sleep 1
+86 09:03 26319 developer sleep 1
+83 09:03 26152 developer sleep 1
+87 09:03 25976 developer sleep 1
+79 09:03 25813 developer sleep 1
+83 09:03 25644 developer sleep 1
+86 09:03 25469 developer sleep 1
+88 09:03 25292 developer sleep 1
+88 09:03 25113 developer sleep 1
+275 09:03 24940 root (udev-worker)
+275 09:03 24939 root (udev-worker)
+86 09:03 24937 developer sleep 1
+87 09:03 24760 developer sleep 1
+89 09:03 24579 developer sleep 1
+89 09:03 24398 developer sleep 1
+87 09:03 24224 developer sleep 1
+90 09:03 24042 developer sleep 1
+88 09:03 23864 developer sleep 1
+88 09:03 23682 developer sleep 1
+84 09:03 23515 developer sleep 1
+88 09:03 23337 developer sleep 1
+78 09:03 23179 developer sleep 1
+86 09:03 23004 developer sleep 1
+88 09:03 22826 developer sleep 1
+88 09:03 22646 developer sleep 1
+89 09:03 22467 developer sleep 1
+87 09:03 22291 developer sleep 1
+87 09:03 22115 developer sleep 1
+86 09:03 21942 developer sleep 1
+87 09:03 21766 developer sleep 1
+87 09:03 21586 developer sleep 1
+88 09:03 21411 developer sleep 1
+279 09:03 21409 root (udev-worker)
+279 09:03 21408 root (udev-worker)
+86 09:03 21234 developer sleep 1
+90 09:03 21054 developer sleep 1
+88 09:03 20875 developer sleep 1
+84 09:03 20705 developer sleep 1
+86 09:03 20529 developer sleep 1
+87 09:03 20355 developer sleep 1
+88 09:03 20177 developer sleep 1
+84 09:03 20007 developer sleep 1
+86 09:03 19834 developer sleep 1
+86 09:03 19660 developer sleep 1
+86 09:03 19484 developer sleep 1
+88 09:03 19307 developer sleep 1
+88 09:03 19129 developer sleep 1
+89 09:03 18950 developer sleep 1
+86 09:03 18776 developer sleep 1
+85 09:03 18605 developer sleep 1
+76 09:02 18449 developer sleep 1
+81 09:02 18285 developer sleep 1
+4910 09:02 18284 developer /bin/sh /tmp/l.sh -l2 -i
+7 09:02 18249 developer find / -path /proc -prune -o -path /sys -prune -o -path /dev -prune -o -name *dockerenv* -exec ls -la {} ;
+8 09:02 18247 developer /bin/sh /tmp/l.sh -l2 -i
+2 09:02 18230 developer /usr/bin/perl /usr/bin/psql -V
+2 09:02 18229 developer /bin/sh /tmp/l.sh -l2 -i
+11 09:02 18196 developer find / -path /proc -prune -o -path /sys -prune -o -path /dev -prune -o -name *.so -prune -o ( -name krb5cc* -o -name *.ccache -o -name *.kirbi -o -name *.keytab ) -type f -readable -exec ls -lh {} +
+12 09:02 18195 developer /bin/sh /tmp/l.sh -l2 -i
+3 09:02 18161 developer find / -path /proc -prune -o -path /sys -prune -o -path /dev -prune -o -name .password-store -readable -type d -print
+3 09:02 18160 developer /bin/sh /tmp/l.sh -l2 -i
+13 09:02 18130 developer find / -path /proc -prune -o -path /sys -prune -o -path /dev -prune -o -regextype egrep -iregex .*\.kdbx? -readable -type f -print
+14 09:02 18129 developer /bin/sh /tmp/l.sh -l2 -i
+1 09:02 18102 developer /bin/sh /tmp/l.sh -l2 -i
+1 09:02 18075 developer /bin/sh /tmp/l.sh -l2 -i
+7 09:02 18048 developer find / -path /proc -prune -o -path /sys -prune -o -path /dev -prune -o -name *.htpasswd -print -exec cat {} ;
+7 09:02 18046 developer /bin/sh /tmp/l.sh -l2 -i
+3 09:02 18035 developer grep version
+3 09:02 18034 developer /usr/bin/perl /usr/bin/psql -U pgsql template1 -c select version()
+3 09:02 18033 developer /bin/sh /tmp/l.sh -l2 -i
+3 09:02 18022 developer grep version
+1 09:02 18021 developer /usr/lib/postgresql/16/bin/psql -U pgsql template0 -c select version()
+2 09:02 18021 developer /usr/bin/perl /usr/bin/psql -U pgsql template0 -c select version()
+3 09:02 18020 developer /bin/sh /tmp/l.sh -l2 -i
+3 09:02 18011 developer grep version
+1 09:02 18010 developer /usr/lib/postgresql/16/bin/psql -U postgres template1 -c select version()
+2 09:02 18010 developer /usr/bin/perl /usr/bin/psql -U postgres template1 -c select version()
+3 09:02 18009 developer /bin/sh /tmp/l.sh -l2 -i
+1 09:02 18002 developer grep version
+1 09:02 18001 developer /usr/lib/postgresql/16/bin/psql -U postgres template0 -c select version()
+1 09:02 18000 developer /bin/sh /tmp/l.sh -l2 -i
+18 09:02 17864 developer grep -i listening on lo
+18 09:02 17863 developer sleep 0.2
+18 09:02 17861 developer /bin/sh /tmp/l.sh -l2 -i
+18 09:02 17860 developer /bin/sh /tmp/l.sh -l2 -i
+1 09:02 17856 developer ss -tunlp
+1 09:02 17855 developer grep 127.0.0.1:
+1 09:02 17854 developer /bin/sh /tmp/l.sh -l2 -i
+1 09:02 17853 developer /bin/sh /tmp/l.sh -l2 -i
+1 09:02 17846 developer systemctl list-timers --all
+1 09:02 17845 developer /bin/sh /tmp/l.sh -l2 -i
+23 09:02 17734 developer getcap -r /
+23 09:02 17733 developer /bin/sh /tmp/l.sh -l2 -i
+3 09:02 17673 developer grep -v root
+3 09:02 17672 developer /bin/sh /tmp/l.sh -l2 -i
+3 09:02 17671 developer /bin/sh /tmp/l.sh -l2 -i
+1 09:02 17633 root /usr/bin/python3 /root/cleanup/pagecache-heal.py
+232 09:02 17632 root (udev-worker)
+232 09:02 17631 root (udev-worker)
+14 09:02 17604 developer find / -path /proc -prune -o -path /sys -prune -o -path /dev -prune -o ( -name *id_dsa* -o -name *id_rsa* -o -name *id_ecdsa* -o -name *id_ed25519* -o -name known_hosts -o -name authorized_hosts -o -name authorized_keys ) -exec ls -la {} ;
+14 09:02 17603 developer /bin/sh /tmp/l.sh -l2 -i
+10 09:02 17569 developer find / -path /proc -prune -o -path /sys -prune -o -path /dev -prune -o -user developer -type f -exec ls -al {} ;
+10 09:02 17568 developer /bin/sh /tmp/l.sh -l2 -i
+3 09:02 17552 developer find / -path /proc -prune -o -path /sys -prune -o -path /dev -prune -o -path /usr/lib -prune -o -path /usr/share -prune -o -regextype egrep -iregex .*(backup|dump|cop(y|ies)|bak|bkp)[^/]*\.(sql|tgz|tar|zip)?\.?(gz|xz|bzip2|bz2|lz|7z)? -readable -type f -exec ls -al {} ;
+3 09:02 17551 developer /bin/sh /tmp/l.sh -l2 -i
+8 09:02 17523 developer find / -path /proc -prune -o -path /sys -prune -o -path /dev -prune -o ( -name .git -o -name .svn ) -print
+8 09:02 17522 developer /bin/sh /tmp/l.sh -l2 -i
+2 09:02 17465 developer /bin/sh /tmp/l.sh -l2 -i
+12 09:02 17165 developer /bin/sh /tmp/l.sh -l2 -i
+10 09:02 17143 developer find / -path /proc -prune -o -path /sys -prune -o -path /dev -prune -o -perm -4000 -type f -print
+10 09:02 17142 developer /bin/sh /tmp/l.sh -l2 -i
+8 09:02 17122 developer find / -path /home/developer -prune -o -path /proc -prune -o -path /sys -prune -o -path /dev -prune -o -type l -user developer -print
+10 09:02 17101 developer find / -path /home/developer -prune -o -path /proc -prune -o -path /sys -prune -o -path /dev -prune -o -not -type l -writable -print
+18 09:02 17100 developer /bin/sh /tmp/l.sh -l2 -i
+2 09:02 17072 developer sort -u
+2 09:02 17071 developer tr : 
+
+2 09:02 17070 developer cut -d= -f2
+1 09:02 17069 developer tr -d "'
+1 09:02 17068 developer grep -ERh ^ *PATH=.* /etc/
+2 09:02 17067 developer /bin/sh /tmp/l.sh -l2 -i
+2 09:02 17066 developer /bin/sh /tmp/l.sh -l2 -i
+5134 09:02 17034 developer uniq -c
+5134 09:02 17033 developer sort -Mr
+5134 09:02 17031 developer grep -Ev PID *USER *COMMAND
+5134 09:02 17026 developer /bin/sh /tmp/l.sh -l2 -i
+5133 09:02 17022 developer sleep 60
+5133 09:02 17018 developer /bin/sh /tmp/l.sh -l2 -i
+5134 09:02 17017 developer /bin/sh /tmp/l.sh -l2 -i
+5134 09:02 16971 developer /bin/sh /tmp/l.sh -l2 -i
+5134 09:02 16970 root sudo -u developer /tmp/l.sh -l2 -i
+5134 09:02 16965 root bash -lc sudo -u developer /tmp/l.sh -l2 -i 2>&1
+5134 09:02 16964 root sudo bash -lc sudo -u developer /tmp/l.sh -l2 -i 2>&1
+5134 09:02 16963 builder sshd: builder@notty
+5134 09:02 16933 builder (sd-pam)
+5134 09:02 16932 builder /usr/lib/systemd/systemd --user
+2 09:00 2823 postgres postgres: 16/main: windmill windmill 127.0.0.1(53644) SELECT
+5126 09:00 2823 postgres postgres: 16/main: windmill windmill 127.0.0.1(53644) idle
+6 09:00 2823 postgres postgres: 16/main: windmill windmill 127.0.0.1(53644) DELETE
+5134 08:53 2110 www-data nginx: worker process
+5134 08:53 2109 www-data nginx: worker process
+5134 08:53 1957 postgres postgres: 16/main: windmill windmill 127.0.0.1(48176) idle
+5134 08:53 1956 postgres postgres: 16/main: windmill windmill 127.0.0.1(48170) idle
+5127 08:53 1955 postgres postgres: 16/main: windmill windmill 127.0.0.1(48158) idle
+6 08:53 1955 postgres postgres: 16/main: windmill windmill 127.0.0.1(48158) DELETE
+1 08:53 1955 postgres postgres: 16/main: windmill windmill 127.0.0.1(48158) BIND
+5134 08:53 1954 postgres postgres: 16/main: windmill windmill 127.0.0.1(48144) idle
+5134 08:53 1953 postgres postgres: 16/main: windmill windmill 127.0.0.1(48128) idle
+2 08:53 1952 postgres postgres: 16/main: windmill windmill 127.0.0.1(48120) SELECT
+5132 08:53 1952 postgres postgres: 16/main: windmill windmill 127.0.0.1(48120) idle
+1 08:53 1951 postgres postgres: 16/main: windmill windmill 127.0.0.1(48104) SELECT
+5132 08:53 1951 postgres postgres: 16/main: windmill windmill 127.0.0.1(48104) idle
+1 08:53 1951 postgres postgres: 16/main: windmill windmill 127.0.0.1(48104) BIND
+2 08:53 1950 postgres postgres: 16/main: windmill windmill 127.0.0.1(48090) SELECT
+5132 08:53 1950 postgres postgres: 16/main: windmill windmill 127.0.0.1(48090) idle
+5132 08:53 1949 postgres postgres: 16/main: windmill windmill 127.0.0.1(48088) idle
+2 08:53 1949 postgres postgres: 16/main: windmill windmill 127.0.0.1(48088) DELETE
+2 08:53 1948 postgres postgres: 16/main: windmill windmill 127.0.0.1(48072) SELECT
+5132 08:53 1948 postgres postgres: 16/main: windmill windmill 127.0.0.1(48072) idle
+5129 08:53 1947 postgres postgres: 16/main: windmill windmill 127.0.0.1(48070) idle
+5 08:53 1947 postgres postgres: 16/main: windmill windmill 127.0.0.1(48070) DELETE
+5134 08:53 1945 postgres postgres: 16/main: windmill windmill 127.0.0.1(48068) idle
+5134 08:53 1944 postgres postgres: 16/main: windmill windmill 127.0.0.1(48054) idle
+5134 08:53 1906 windmill /usr/local/bin/windmill
+5134 08:53 1760 postgres postgres: 16/main: logical replication launcher 
+5134 08:53 1759 postgres postgres: 16/main: autovacuum launcher 
+5134 08:53 1758 postgres postgres: 16/main: walwriter 
+5134 08:53 1756 postgres postgres: 16/main: background writer 
+5134 08:53 1755 postgres postgres: 16/main: checkpointer 
+5134 08:53 1754 postgres /usr/lib/postgresql/16/bin/postgres -D /var/lib/postgresql/16/main -c config_file=/etc/postgresql/16/main/postgresql.conf
+5134 08:53 1440 polkitd /usr/lib/polkit-1/polkitd --no-debug
+5134 08:49 926 root /sbin/agetty -o -p -- \u --noclear - linux
+5134 08:49 920 root nginx: master process /usr/sbin/nginx -g daemon on; master_process on;
+5134 08:49 809 root /usr/lib/systemd/systemd-logind
+5134 08:49 796 messagebus @dbus-daemon --system --address=systemd: --nofork --nopidfile --systemd-activation --syslog-only
+5134 08:49 659 systemd-timesync /usr/lib/systemd/systemd-timesyncd
+5134 08:49 656 systemd-resolve /usr/lib/systemd/systemd-resolved
+5134 08:49 470 systemd-network /usr/lib/systemd/systemd-networkd
+5134 08:49 451 root /usr/lib/systemd/systemd-udevd
+5134 08:49 447 root /sbin/multipathd -d -s
+5134 08:49 388 root /usr/lib/systemd/systemd-journald
+5134 08:49 1 root /sbin/init
+---
+[i] pro001 Retrieving process binaries..................................... yes!
+---
+/usr/bin/bash
+/bin/sh
+/usr/bin/cut
+/usr/bin/find
+/usr/sbin/getcap
+/usr/bin/grep
+/sbin/agetty
+/sbin/init
+/sbin/multipathd
+/usr/bin/sleep
+/usr/bin/sort
+/usr/bin/ss
+/usr/bin/sudo
+/usr/bin/systemctl
+/usr/bin/tr
+/usr/bin/uniq
+/usr/bin/perl
+/usr/bin/python3
+/usr/lib/polkit-1/polkitd
+/usr/lib/postgresql/16/bin/postgres
+/usr/lib/postgresql/16/bin/psql
+/usr/lib/systemd/systemd
+/usr/lib/systemd/systemd-journald
+/usr/lib/systemd/systemd-logind
+/usr/lib/systemd/systemd-networkd
+/usr/lib/systemd/systemd-resolved
+/usr/lib/systemd/systemd-timesyncd
+/usr/lib/systemd/systemd-udevd
+/usr/local/bin/windmill
+---
+[i] pro002 Retrieving process users........................................ yes!
+---
+builder
+developer
+messagebus
+polkitd
+postgres
+root
+systemd-network
+systemd-resolve
+systemd-timesync
+windmill
+www-data
+---
+[!] pro010 Can we write in any process binary?............................. nope
+[*] pro020 Processes running with root permissions......................... yes!
+---
+START      PID     USER COMMAND
+09:03    24940     root (udev-worker)
+09:03    24939     root (udev-worker)
+09:03    21409     root (udev-worker)
+09:03    21408     root (udev-worker)
+09:02    17633     root /usr/bin/python3 /root/cleanup/pagecache-heal.py
+09:02    17632     root (udev-worker)
+09:02    17631     root (udev-worker)
+09:02    16970     root sudo -u developer /tmp/l.sh -l2 -i
+09:02    16965     root bash -lc sudo -u developer /tmp/l.sh -l2 -i 2>&1
+09:02    16964     root sudo bash -lc sudo -u developer /tmp/l.sh -l2 -i 2>&1
+08:49      926     root /sbin/agetty -o -p -- \u --noclear - linux
+08:49      920     root nginx: master process /usr/sbin/nginx -g daemon on; master_process on;
+08:49      809     root /usr/lib/systemd/systemd-logind
+08:49      451     root /usr/lib/systemd/systemd-udevd
+08:49      447     root /sbin/multipathd -d -s
+08:49      388     root /usr/lib/systemd/systemd-journald
+08:49        1     root /sbin/init
+---
+[*] pro030 Processes running by non-root users with shell.................. yes!
+---
+
+
+------ builder ------
+
+
+START      PID     USER COMMAND
+09:02    16963  builder sshd: builder@notty
+09:02    16933  builder (sd-pam)
+09:02    16932  builder /usr/lib/systemd/systemd --user
+
+
+------ postgres ------
+
+
+START      PID     USER COMMAND
+09:00     2823 postgres postgres: 16/main: windmill windmill 127.0.0.1(53644) SELECT
+09:00     2823 postgres postgres: 16/main: windmill windmill 127.0.0.1(53644) idle
+09:00     2823 postgres postgres: 16/main: windmill windmill 127.0.0.1(53644) DELETE
+08:53     1957 postgres postgres: 16/main: windmill windmill 127.0.0.1(48176) idle
+08:53     1956 postgres postgres: 16/main: windmill windmill 127.0.0.1(48170) idle
+08:53     1955 postgres postgres: 16/main: windmill windmill 127.0.0.1(48158) idle
+08:53     1955 postgres postgres: 16/main: windmill windmill 127.0.0.1(48158) DELETE
+08:53     1955 postgres postgres: 16/main: windmill windmill 127.0.0.1(48158) BIND
+08:53     1954 postgres postgres: 16/main: windmill windmill 127.0.0.1(48144) idle
+08:53     1953 postgres postgres: 16/main: windmill windmill 127.0.0.1(48128) idle
+08:53     1952 postgres postgres: 16/main: windmill windmill 127.0.0.1(48120) SELECT
+08:53     1952 postgres postgres: 16/main: windmill windmill 127.0.0.1(48120) idle
+08:53     1951 postgres postgres: 16/main: windmill windmill 127.0.0.1(48104) SELECT
+08:53     1951 postgres postgres: 16/main: windmill windmill 127.0.0.1(48104) idle
+08:53     1951 postgres postgres: 16/main: windmill windmill 127.0.0.1(48104) BIND
+08:53     1950 postgres postgres: 16/main: windmill windmill 127.0.0.1(48090) SELECT
+08:53     1950 postgres postgres: 16/main: windmill windmill 127.0.0.1(48090) idle
+08:53     1949 postgres postgres: 16/main: windmill windmill 127.0.0.1(48088) idle
+08:53     1949 postgres postgres: 16/main: windmill windmill 127.0.0.1(48088) DELETE
+08:53     1948 postgres postgres: 16/main: windmill windmill 127.0.0.1(48072) SELECT
+08:53     1948 postgres postgres: 16/main: windmill windmill 127.0.0.1(48072) idle
+08:53     1947 postgres postgres: 16/main: windmill windmill 127.0.0.1(48070) idle
+08:53     1947 postgres postgres: 16/main: windmill windmill 127.0.0.1(48070) DELETE
+08:53     1945 postgres postgres: 16/main: windmill windmill 127.0.0.1(48068) idle
+08:53     1944 postgres postgres: 16/main: windmill windmill 127.0.0.1(48054) idle
+08:53     1760 postgres postgres: 16/main: logical replication launcher
+08:53     1759 postgres postgres: 16/main: autovacuum launcher
+08:53     1758 postgres postgres: 16/main: walwriter
+08:53     1756 postgres postgres: 16/main: background writer
+08:53     1755 postgres postgres: 16/main: checkpointer
+08:53     1754 postgres /usr/lib/postgresql/16/bin/postgres -D /var/lib/postgresql/16/main -c config_file=/etc/postgresql/16/main/postgresql.conf
+
+
+------ developer ------
+
+
+START      PID     USER COMMAND
+09:03    28063 developer sleep 1
+09:03    27884 developer sleep 1
+09:03    27715 developer sleep 1
+09:03    27544 developer sleep 1
+09:03    27369 developer sleep 1
+09:03    27189 developer sleep 1
+09:03    27013 developer sleep 1
+09:03    26834 developer sleep 1
+09:03    26662 developer sleep 1
+09:03    26494 developer sleep 1
+09:03    26319 developer sleep 1
+09:03    26152 developer sleep 1
+09:03    25976 developer sleep 1
+09:03    25813 developer sleep 1
+09:03    25644 developer sleep 1
+09:03    25469 developer sleep 1
+09:03    25292 developer sleep 1
+09:03    25113 developer sleep 1
+09:03    24937 developer sleep 1
+09:03    24760 developer sleep 1
+09:03    24579 developer sleep 1
+09:03    24398 developer sleep 1
+09:03    24224 developer sleep 1
+09:03    24042 developer sleep 1
+09:03    23864 developer sleep 1
+09:03    23682 developer sleep 1
+09:03    23515 developer sleep 1
+09:03    23337 developer sleep 1
+09:03    23179 developer sleep 1
+09:03    23004 developer sleep 1
+09:03    22826 developer sleep 1
+09:03    22646 developer sleep 1
+09:03    22467 developer sleep 1
+09:03    22291 developer sleep 1
+09:03    22115 developer sleep 1
+09:03    21942 developer sleep 1
+09:03    21766 developer sleep 1
+09:03    21586 developer sleep 1
+09:03    21411 developer sleep 1
+09:03    21234 developer sleep 1
+09:03    21054 developer sleep 1
+09:03    20875 developer sleep 1
+09:03    20705 developer sleep 1
+09:03    20529 developer sleep 1
+09:03    20355 developer sleep 1
+09:03    20177 developer sleep 1
+09:03    20007 developer sleep 1
+09:03    19834 developer sleep 1
+09:03    19660 developer sleep 1
+09:03    19484 developer sleep 1
+09:03    19307 developer sleep 1
+09:03    19129 developer sleep 1
+09:03    18950 developer sleep 1
+09:03    18776 developer sleep 1
+09:03    18605 developer sleep 1
+09:02    18449 developer sleep 1
+09:02    18285 developer sleep 1
+09:02    18284 developer /bin/sh /tmp/l.sh -l2 -i
+09:02    18249 developer find / -path /proc -prune -o -path /sys -prune -o -path /dev -prune -o -name *dockerenv* -exec ls -la {} ;
+09:02    18247 developer /bin/sh /tmp/l.sh -l2 -i
+09:02    18230 developer /usr/bin/perl /usr/bin/psql -V
+09:02    18229 developer /bin/sh /tmp/l.sh -l2 -i
+09:02    18196 developer find / -path /proc -prune -o -path /sys -prune -o -path /dev -prune -o -name *.so -prune -o ( -name krb5cc* -o -name *.ccache -o -name *.kirbi -o -name *.keytab ) -type f -readable -exec ls -lh {} +
+09:02    18195 developer /bin/sh /tmp/l.sh -l2 -i
+09:02    18161 developer find / -path /proc -prune -o -path /sys -prune -o -path /dev -prune -o -name .password-store -readable -type d -print
+09:02    18160 developer /bin/sh /tmp/l.sh -l2 -i
+09:02    18130 developer find / -path /proc -prune -o -path /sys -prune -o -path /dev -prune -o -regextype egrep -iregex .*\.kdbx? -readable -type f -print
+09:02    18129 developer /bin/sh /tmp/l.sh -l2 -i
+09:02    18102 developer /bin/sh /tmp/l.sh -l2 -i
+09:02    18075 developer /bin/sh /tmp/l.sh -l2 -i
+09:02    18048 developer find / -path /proc -prune -o -path /sys -prune -o -path /dev -prune -o -name *.htpasswd -print -exec cat {} ;
+09:02    18046 developer /bin/sh /tmp/l.sh -l2 -i
+09:02    18035 developer grep version
+09:02    18034 developer /usr/bin/perl /usr/bin/psql -U pgsql template1 -c select version()
+09:02    18033 developer /bin/sh /tmp/l.sh -l2 -i
+09:02    18022 developer grep version
+09:02    18021 developer /usr/lib/postgresql/16/bin/psql -U pgsql template0 -c select version()
+09:02    18021 developer /usr/bin/perl /usr/bin/psql -U pgsql template0 -c select version()
+09:02    18020 developer /bin/sh /tmp/l.sh -l2 -i
+09:02    18011 developer grep version
+09:02    18010 developer /usr/lib/postgresql/16/bin/psql -U postgres template1 -c select version()
+09:02    18010 developer /usr/bin/perl /usr/bin/psql -U postgres template1 -c select version()
+09:02    18009 developer /bin/sh /tmp/l.sh -l2 -i
+09:02    18002 developer grep version
+09:02    18001 developer /usr/lib/postgresql/16/bin/psql -U postgres template0 -c select version()
+09:02    18000 developer /bin/sh /tmp/l.sh -l2 -i
+09:02    17864 developer grep -i listening on lo
+09:02    17863 developer sleep 0.2
+09:02    17861 developer /bin/sh /tmp/l.sh -l2 -i
+09:02    17860 developer /bin/sh /tmp/l.sh -l2 -i
+09:02    17856 developer ss -tunlp
+09:02    17855 developer grep 127.0.0.1:
+09:02    17854 developer /bin/sh /tmp/l.sh -l2 -i
+09:02    17853 developer /bin/sh /tmp/l.sh -l2 -i
+09:02    17846 developer systemctl list-timers --all
+09:02    17845 developer /bin/sh /tmp/l.sh -l2 -i
+09:02    17734 developer getcap -r /
+09:02    17733 developer /bin/sh /tmp/l.sh -l2 -i
+09:02    17673 developer grep -v root
+09:02    17672 developer /bin/sh /tmp/l.sh -l2 -i
+09:02    17671 developer /bin/sh /tmp/l.sh -l2 -i
+09:02    17604 developer find / -path /proc -prune -o -path /sys -prune -o -path /dev -prune -o ( -name *id_dsa* -o -name *id_rsa* -o -name *id_ecdsa* -o -name *id_ed25519* -o -name known_hosts -o -name authorized_hosts -o -name authorized_keys ) -exec ls -la {} ;
+09:02    17603 developer /bin/sh /tmp/l.sh -l2 -i
+09:02    17569 developer find / -path /proc -prune -o -path /sys -prune -o -path /dev -prune -o -user developer -type f -exec ls -al {} ;
+09:02    17568 developer /bin/sh /tmp/l.sh -l2 -i
+09:02    17552 developer find / -path /proc -prune -o -path /sys -prune -o -path /dev -prune -o -path /usr/lib -prune -o -path /usr/share -prune -o -regextype egrep -iregex .*(backup|dump|cop(y|ies)|bak|bkp)[^/]*\.(sql|tgz|tar|zip)?\.?(gz|xz|bzip2|bz2|lz|7z)? -readable -type f -exec ls -al {} ;
+09:02    17551 developer /bin/sh /tmp/l.sh -l2 -i
+09:02    17523 developer find / -path /proc -prune -o -path /sys -prune -o -path /dev -prune -o ( -name .git -o -name .svn ) -print
+09:02    17522 developer /bin/sh /tmp/l.sh -l2 -i
+09:02    17465 developer /bin/sh /tmp/l.sh -l2 -i
+09:02    17165 developer /bin/sh /tmp/l.sh -l2 -i
+09:02    17143 developer find / -path /proc -prune -o -path /sys -prune -o -path /dev -prune -o -perm -4000 -type f -print
+09:02    17142 developer /bin/sh /tmp/l.sh -l2 -i
+09:02    17122 developer find / -path /home/developer -prune -o -path /proc -prune -o -path /sys -prune -o -path /dev -prune -o -type l -user developer -print
+09:02    17101 developer find / -path /home/developer -prune -o -path /proc -prune -o -path /sys -prune -o -path /dev -prune -o -not -type l -writable -print
+09:02    17100 developer /bin/sh /tmp/l.sh -l2 -i
+09:02    17072 developer sort -u
+09:02    17071 developer tr : 
+09:02    17070 developer cut -d= -f2
+09:02    17069 developer tr -d "'
+09:02    17068 developer grep -ERh ^ *PATH=.* /etc/
+09:02    17067 developer /bin/sh /tmp/l.sh -l2 -i
+09:02    17066 developer /bin/sh /tmp/l.sh -l2 -i
+09:02    17034 developer uniq -c
+09:02    17033 developer sort -Mr
+09:02    17031 developer grep -Ev PID *USER *COMMAND
+09:02    17026 developer /bin/sh /tmp/l.sh -l2 -i
+09:02    17022 developer sleep 60
+09:02    17018 developer /bin/sh /tmp/l.sh -l2 -i
+09:02    17017 developer /bin/sh /tmp/l.sh -l2 -i
+09:02    16971 developer /bin/sh /tmp/l.sh -l2 -i
+---
+[i] pro500 Running processes............................................... yes!
+---
+START      PID     USER COMMAND
+09:03    28063 developer sleep 1
+09:03    27884 developer sleep 1
+09:03    27715 developer sleep 1
+09:03    27544 developer sleep 1
+09:03    27369 developer sleep 1
+09:03    27189 developer sleep 1
+09:03    27013 developer sleep 1
+09:03    26834 developer sleep 1
+09:03    26662 developer sleep 1
+09:03    26494 developer sleep 1
+09:03    26319 developer sleep 1
+09:03    26152 developer sleep 1
+09:03    25976 developer sleep 1
+09:03    25813 developer sleep 1
+09:03    25644 developer sleep 1
+09:03    25469 developer sleep 1
+09:03    25292 developer sleep 1
+09:03    25113 developer sleep 1
+09:03    24940     root (udev-worker)
+09:03    24939     root (udev-worker)
+09:03    24937 developer sleep 1
+09:03    24760 developer sleep 1
+09:03    24579 developer sleep 1
+09:03    24398 developer sleep 1
+09:03    24224 developer sleep 1
+09:03    24042 developer sleep 1
+09:03    23864 developer sleep 1
+09:03    23682 developer sleep 1
+09:03    23515 developer sleep 1
+09:03    23337 developer sleep 1
+09:03    23179 developer sleep 1
+09:03    23004 developer sleep 1
+09:03    22826 developer sleep 1
+09:03    22646 developer sleep 1
+09:03    22467 developer sleep 1
+09:03    22291 developer sleep 1
+09:03    22115 developer sleep 1
+09:03    21942 developer sleep 1
+09:03    21766 developer sleep 1
+09:03    21586 developer sleep 1
+09:03    21411 developer sleep 1
+09:03    21409     root (udev-worker)
+09:03    21408     root (udev-worker)
+09:03    21234 developer sleep 1
+09:03    21054 developer sleep 1
+09:03    20875 developer sleep 1
+09:03    20705 developer sleep 1
+09:03    20529 developer sleep 1
+09:03    20355 developer sleep 1
+09:03    20177 developer sleep 1
+09:03    20007 developer sleep 1
+09:03    19834 developer sleep 1
+09:03    19660 developer sleep 1
+09:03    19484 developer sleep 1
+09:03    19307 developer sleep 1
+09:03    19129 developer sleep 1
+09:03    18950 developer sleep 1
+09:03    18776 developer sleep 1
+09:03    18605 developer sleep 1
+09:02    18449 developer sleep 1
+09:02    18285 developer sleep 1
+09:02    18284 developer /bin/sh /tmp/l.sh -l2 -i
+09:02    18249 developer find / -path /proc -prune -o -path /sys -prune -o -path /dev -prune -o -name *dockerenv* -exec ls -la {} ;
+09:02    18247 developer /bin/sh /tmp/l.sh -l2 -i
+09:02    18230 developer /usr/bin/perl /usr/bin/psql -V
+09:02    18229 developer /bin/sh /tmp/l.sh -l2 -i
+09:02    18196 developer find / -path /proc -prune -o -path /sys -prune -o -path /dev -prune -o -name *.so -prune -o ( -name krb5cc* -o -name *.ccache -o -name *.kirbi -o -name *.keytab ) -type f -readable -exec ls -lh {} +
+09:02    18195 developer /bin/sh /tmp/l.sh -l2 -i
+09:02    18161 developer find / -path /proc -prune -o -path /sys -prune -o -path /dev -prune -o -name .password-store -readable -type d -print
+09:02    18160 developer /bin/sh /tmp/l.sh -l2 -i
+09:02    18130 developer find / -path /proc -prune -o -path /sys -prune -o -path /dev -prune -o -regextype egrep -iregex .*\.kdbx? -readable -type f -print
+09:02    18129 developer /bin/sh /tmp/l.sh -l2 -i
+09:02    18102 developer /bin/sh /tmp/l.sh -l2 -i
+09:02    18075 developer /bin/sh /tmp/l.sh -l2 -i
+09:02    18048 developer find / -path /proc -prune -o -path /sys -prune -o -path /dev -prune -o -name *.htpasswd -print -exec cat {} ;
+09:02    18046 developer /bin/sh /tmp/l.sh -l2 -i
+09:02    18035 developer grep version
+09:02    18034 developer /usr/bin/perl /usr/bin/psql -U pgsql template1 -c select version()
+09:02    18033 developer /bin/sh /tmp/l.sh -l2 -i
+09:02    18022 developer grep version
+09:02    18021 developer /usr/lib/postgresql/16/bin/psql -U pgsql template0 -c select version()
+09:02    18021 developer /usr/bin/perl /usr/bin/psql -U pgsql template0 -c select version()
+09:02    18020 developer /bin/sh /tmp/l.sh -l2 -i
+09:02    18011 developer grep version
+09:02    18010 developer /usr/lib/postgresql/16/bin/psql -U postgres template1 -c select version()
+09:02    18010 developer /usr/bin/perl /usr/bin/psql -U postgres template1 -c select version()
+09:02    18009 developer /bin/sh /tmp/l.sh -l2 -i
+09:02    18002 developer grep version
+09:02    18001 developer /usr/lib/postgresql/16/bin/psql -U postgres template0 -c select version()
+09:02    18000 developer /bin/sh /tmp/l.sh -l2 -i
+09:02    17864 developer grep -i listening on lo
+09:02    17863 developer sleep 0.2
+09:02    17861 developer /bin/sh /tmp/l.sh -l2 -i
+09:02    17860 developer /bin/sh /tmp/l.sh -l2 -i
+09:02    17856 developer ss -tunlp
+09:02    17855 developer grep 127.0.0.1:
+09:02    17854 developer /bin/sh /tmp/l.sh -l2 -i
+09:02    17853 developer /bin/sh /tmp/l.sh -l2 -i
+09:02    17846 developer systemctl list-timers --all
+09:02    17845 developer /bin/sh /tmp/l.sh -l2 -i
+09:02    17734 developer getcap -r /
+09:02    17733 developer /bin/sh /tmp/l.sh -l2 -i
+09:02    17673 developer grep -v root
+09:02    17672 developer /bin/sh /tmp/l.sh -l2 -i
+09:02    17671 developer /bin/sh /tmp/l.sh -l2 -i
+09:02    17633     root /usr/bin/python3 /root/cleanup/pagecache-heal.py
+09:02    17632     root (udev-worker)
+09:02    17631     root (udev-worker)
+09:02    17604 developer find / -path /proc -prune -o -path /sys -prune -o -path /dev -prune -o ( -name *id_dsa* -o -name *id_rsa* -o -name *id_ecdsa* -o -name *id_ed25519* -o -name known_hosts -o -name authorized_hosts -o -name authorized_keys ) -exec ls -la {} ;
+09:02    17603 developer /bin/sh /tmp/l.sh -l2 -i
+09:02    17569 developer find / -path /proc -prune -o -path /sys -prune -o -path /dev -prune -o -user developer -type f -exec ls -al {} ;
+09:02    17568 developer /bin/sh /tmp/l.sh -l2 -i
+09:02    17552 developer find / -path /proc -prune -o -path /sys -prune -o -path /dev -prune -o -path /usr/lib -prune -o -path /usr/share -prune -o -regextype egrep -iregex .*(backup|dump|cop(y|ies)|bak|bkp)[^/]*\.(sql|tgz|tar|zip)?\.?(gz|xz|bzip2|bz2|lz|7z)? -readable -type f -exec ls -al {} ;
+09:02    17551 developer /bin/sh /tmp/l.sh -l2 -i
+09:02    17523 developer find / -path /proc -prune -o -path /sys -prune -o -path /dev -prune -o ( -name .git -o -name .svn ) -print
+09:02    17522 developer /bin/sh /tmp/l.sh -l2 -i
+09:02    17465 developer /bin/sh /tmp/l.sh -l2 -i
+09:02    17165 developer /bin/sh /tmp/l.sh -l2 -i
+09:02    17143 developer find / -path /proc -prune -o -path /sys -prune -o -path /dev -prune -o -perm -4000 -type f -print
+09:02    17142 developer /bin/sh /tmp/l.sh -l2 -i
+09:02    17122 developer find / -path /home/developer -prune -o -path /proc -prune -o -path /sys -prune -o -path /dev -prune -o -type l -user developer -print
+09:02    17101 developer find / -path /home/developer -prune -o -path /proc -prune -o -path /sys -prune -o -path /dev -prune -o -not -type l -writable -print
+09:02    17100 developer /bin/sh /tmp/l.sh -l2 -i
+09:02    17072 developer sort -u
+09:02    17071 developer tr : 
+09:02    17070 developer cut -d= -f2
+09:02    17069 developer tr -d "'
+09:02    17068 developer grep -ERh ^ *PATH=.* /etc/
+09:02    17067 developer /bin/sh /tmp/l.sh -l2 -i
+09:02    17066 developer /bin/sh /tmp/l.sh -l2 -i
+09:02    17034 developer uniq -c
+09:02    17033 developer sort -Mr
+09:02    17031 developer grep -Ev PID *USER *COMMAND
+09:02    17026 developer /bin/sh /tmp/l.sh -l2 -i
+09:02    17022 developer sleep 60
+09:02    17018 developer /bin/sh /tmp/l.sh -l2 -i
+09:02    17017 developer /bin/sh /tmp/l.sh -l2 -i
+09:02    16971 developer /bin/sh /tmp/l.sh -l2 -i
+09:02    16970     root sudo -u developer /tmp/l.sh -l2 -i
+09:02    16965     root bash -lc sudo -u developer /tmp/l.sh -l2 -i 2>&1
+09:02    16964     root sudo bash -lc sudo -u developer /tmp/l.sh -l2 -i 2>&1
+09:02    16963  builder sshd: builder@notty
+09:02    16933  builder (sd-pam)
+09:02    16932  builder /usr/lib/systemd/systemd --user
+09:00     2823 postgres postgres: 16/main: windmill windmill 127.0.0.1(53644) SELECT
+09:00     2823 postgres postgres: 16/main: windmill windmill 127.0.0.1(53644) idle
+09:00     2823 postgres postgres: 16/main: windmill windmill 127.0.0.1(53644) DELETE
+08:53     2110 www-data nginx: worker process
+08:53     2109 www-data nginx: worker process
+08:53     1957 postgres postgres: 16/main: windmill windmill 127.0.0.1(48176) idle
+08:53     1956 postgres postgres: 16/main: windmill windmill 127.0.0.1(48170) idle
+08:53     1955 postgres postgres: 16/main: windmill windmill 127.0.0.1(48158) idle
+08:53     1955 postgres postgres: 16/main: windmill windmill 127.0.0.1(48158) DELETE
+08:53     1955 postgres postgres: 16/main: windmill windmill 127.0.0.1(48158) BIND
+08:53     1954 postgres postgres: 16/main: windmill windmill 127.0.0.1(48144) idle
+08:53     1953 postgres postgres: 16/main: windmill windmill 127.0.0.1(48128) idle
+08:53     1952 postgres postgres: 16/main: windmill windmill 127.0.0.1(48120) SELECT
+08:53     1952 postgres postgres: 16/main: windmill windmill 127.0.0.1(48120) idle
+08:53     1951 postgres postgres: 16/main: windmill windmill 127.0.0.1(48104) SELECT
+08:53     1951 postgres postgres: 16/main: windmill windmill 127.0.0.1(48104) idle
+08:53     1951 postgres postgres: 16/main: windmill windmill 127.0.0.1(48104) BIND
+08:53     1950 postgres postgres: 16/main: windmill windmill 127.0.0.1(48090) SELECT
+08:53     1950 postgres postgres: 16/main: windmill windmill 127.0.0.1(48090) idle
+08:53     1949 postgres postgres: 16/main: windmill windmill 127.0.0.1(48088) idle
+08:53     1949 postgres postgres: 16/main: windmill windmill 127.0.0.1(48088) DELETE
+08:53     1948 postgres postgres: 16/main: windmill windmill 127.0.0.1(48072) SELECT
+08:53     1948 postgres postgres: 16/main: windmill windmill 127.0.0.1(48072) idle
+08:53     1947 postgres postgres: 16/main: windmill windmill 127.0.0.1(48070) idle
+08:53     1947 postgres postgres: 16/main: windmill windmill 127.0.0.1(48070) DELETE
+08:53     1945 postgres postgres: 16/main: windmill windmill 127.0.0.1(48068) idle
+08:53     1944 postgres postgres: 16/main: windmill windmill 127.0.0.1(48054) idle
+08:53     1906 windmill /usr/local/bin/windmill
+08:53     1760 postgres postgres: 16/main: logical replication launcher
+08:53     1759 postgres postgres: 16/main: autovacuum launcher
+08:53     1758 postgres postgres: 16/main: walwriter
+08:53     1756 postgres postgres: 16/main: background writer
+08:53     1755 postgres postgres: 16/main: checkpointer
+08:53     1754 postgres /usr/lib/postgresql/16/bin/postgres -D /var/lib/postgresql/16/main -c config_file=/etc/postgresql/16/main/postgresql.conf
+08:53     1440  polkitd /usr/lib/polkit-1/polkitd --no-debug
+08:49      926     root /sbin/agetty -o -p -- \u --noclear - linux
+08:49      920     root nginx: master process /usr/sbin/nginx -g daemon on; master_process on;
+08:49      809     root /usr/lib/systemd/systemd-logind
+08:49      796 messagebus @dbus-daemon --system --address=systemd: --nofork --nopidfile --systemd-activation --syslog-only
+08:49      659 systemd-timesync /usr/lib/systemd/systemd-timesyncd
+08:49      656 systemd-resolve /usr/lib/systemd/systemd-resolved
+08:49      470 systemd-network /usr/lib/systemd/systemd-networkd
+08:49      451     root /usr/lib/systemd/systemd-udevd
+08:49      447     root /sbin/multipathd -d -s
+08:49      388     root /usr/lib/systemd/systemd-journald
+08:49        1     root /sbin/init
+---
+[i] pro510 Running process binaries and permissions........................ yes!
+---
+lrwxrwxrwx 1 root root         4 Mar 31  2024 /bin/sh -> dash
+-rwxr-xr-x 1 root root     60992 Aug 19 16:47 /sbin/agetty
+lrwxrwxrwx 1 root root        22 Oct 12 07:36 /sbin/init -> ../lib/systemd/systemd
+-rwxr-xr-x 1 root root    145880 Jun  4 10:26 /sbin/multipathd
+-rwxr-xr-x 1 root root   1446024 Mar 31  2024 /usr/bin/bash
+-rwxr-xr-x 1 root root     39432 Aug 25 15:09 /usr/bin/cut
+-rwxr-xr-x 1 root root    204264 Apr  8  2024 /usr/bin/find
+-rwxr-xr-x 1 root root    186824 Apr  8  2024 /usr/bin/grep
+-rwxr-xr-x 2 root root   4023408 Nov  5 04:56 /usr/bin/perl
+lrwxrwxrwx 1 root root        10 Nov 12  2025 /usr/bin/python3 -> python3.12
+-rwxr-xr-x 1 root root     35336 Aug 25 15:09 /usr/bin/sleep
+-rwxr-xr-x 1 root root    105272 Aug 25 15:09 /usr/bin/sort
+-rwxr-xr-x 1 root root    132168 Apr 15  2026 /usr/bin/ss
+-rwsr-xr-x 1 root root    282032 Oct  6 13:51 /usr/bin/sudo
+-rwxr-xr-x 1 root root   1501304 Oct 12 07:36 /usr/bin/systemctl
+-rwxr-xr-x 1 root root     47624 Aug 25 15:09 /usr/bin/tr
+-rwxr-xr-x 1 root root     39432 Aug 25 15:09 /usr/bin/uniq
+-rwxr-xr-x 1 root root    125536 Sep 11 17:52 /usr/lib/polkit-1/polkitd
+-rwxr-xr-x 1 root root  10511456 Aug 13 19:12 /usr/lib/postgresql/16/bin/postgres
+-rwxr-xr-x 1 root root    790104 Aug 13 19:12 /usr/lib/postgresql/16/bin/psql
+-rwxr-xr-x 1 root root    100816 Oct 12 07:36 /usr/lib/systemd/systemd
+-rwxr-xr-x 1 root root    193664 Oct 12 07:36 /usr/lib/systemd/systemd-journald
+-rwxr-xr-x 1 root root    285264 Oct 12 07:36 /usr/lib/systemd/systemd-logind
+-rwxr-xr-x 1 root root   1669864 Oct 12 07:36 /usr/lib/systemd/systemd-networkd
+-rwxr-xr-x 1 root root    539144 Oct 12 07:36 /usr/lib/systemd/systemd-resolved
+-rwxr-xr-x 1 root root     59688 Oct 12 07:36 /usr/lib/systemd/systemd-timesyncd
+lrwxrwxrwx 1 root root        17 Oct 12 07:36 /usr/lib/systemd/systemd-udevd -> ../../bin/udevadm
+-rwxr-xr-x 1 root root 568889400 Nov 18 07:07 /usr/local/bin/windmill
+-rwxr-xr-x 1 root root     14648 Apr  9  2026 /usr/sbin/getcap
+---
+===================================================================( CVEs )=====
+  In order to test for CVEs, download lse.sh from the GitHub releases page.
+  Alternatively, build lse_cve.sh using tools/package_cvs_into_lse.sh from the
+ repository.
+==================================( FINISHED )==================================
+# exit: 0

@@ -1,0 +1,21 @@
+# vm  : builder@127.0.0.1:2222
+# cmd : A=http://127.0.0.1:8000/api
+P="$(cat /root/.windfall-wm-admin)"
+T="$(curl -s -X POST $A/auth/login -H "Content-Type: application/json" -d "{\"email\":\"admin@windfall.htb\",\"password\":\"$P\"}" | tr -d \")"
+[ -n "$T" ] && echo "token acquired" || echo "LOGIN FAILED"
+echo "--- automate_username_creation setting ---"
+curl -s -H "Authorization: Bearer $T" $A/settings/global/automate_username_creation; echo
+echo "--- try create WITHOUT username ---"
+curl -s -o /tmp/r1 -w "HTTP %{http_code}\n" -X POST $A/workspaces/create -H "Authorization: Bearer $T" -H "Content-Type: application/json" -d "{\"id\":\"default\",\"name\":\"Ops Automation\"}"; cat /tmp/r1; echo
+echo "--- list workspaces now ---"
+curl -s -H "Authorization: Bearer $T" $A/workspaces/list; echo
+# utc : Wednesday 18 November 2026 07:10:41 AM UTC
+token acquired
+--- automate_username_creation setting ---
+true
+--- try create WITHOUT username ---
+HTTP 200
+Created workspace default
+--- list workspaces now ---
+[{"id":"default","name":"Ops Automation","owner":"admin@windfall.htb","deleted":false,"premium":false,"color":null,"parent_workspace_id":null}]
+# exit: 0

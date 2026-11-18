@@ -1,0 +1,20 @@
+# vm  : builder@127.0.0.1:2222
+# cmd : cp /tmp/wm.env.bak /etc/windmill.env
+for V in WM_BIND_ADDR BIND_ADDRESS ADDRESS HOST LISTEN_ADDR WINDMILL_BIND_ADDR SERVER_BIND_ADDR; do
+  cp /tmp/wm.env.bak /etc/windmill.env
+  echo "$V=127.0.0.1" >> /etc/windmill.env
+  systemctl restart windmill >/dev/null 2>&1; sleep 12
+  L="$(ss -ltnH | awk "{print \$4}" | grep ":8000$" | head -1)"
+  A="$(curl -s -m 3 http://127.0.0.1:8000/api/version)"
+  printf "%-22s listener=%-18s api=%s\n" "$V" "${L:-NONE}" "${A:-DEAD}"
+done
+cp /tmp/wm.env.bak /etc/windmill.env; systemctl restart windmill >/dev/null 2>&1
+# utc : Wednesday 18 November 2026 07:31:14 AM UTC
+WM_BIND_ADDR           listener=0.0.0.0:8000       api=CE v1.603.0
+BIND_ADDRESS           listener=0.0.0.0:8000       api=CE v1.603.0
+ADDRESS                listener=0.0.0.0:8000       api=CE v1.603.0
+HOST                   listener=0.0.0.0:8000       api=CE v1.603.0
+LISTEN_ADDR            listener=0.0.0.0:8000       api=CE v1.603.0
+WINDMILL_BIND_ADDR     listener=0.0.0.0:8000       api=CE v1.603.0
+SERVER_BIND_ADDR       listener=127.0.0.1:8000     api=CE v1.603.0
+# exit: 0

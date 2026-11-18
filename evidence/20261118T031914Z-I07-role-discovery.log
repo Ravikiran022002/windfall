@@ -1,0 +1,30 @@
+# vm  : builder@127.0.0.1:2222
+# cmd : echo "--- role names referenced in the binary migrations ---"; grep -aoE "windmill_(admin|user|viewer|operator)" /usr/local/bin/windmill | sort | uniq -c | sort -rn; echo "--- the failing migration text ---"; grep -aoE "GRANT[^;]{0,180}windmill_(admin|user)[^;]{0,80}" /usr/local/bin/windmill | head -5; echo "--- existing PG roles ---"; sudo -u postgres psql -tAc "SELECT rolname FROM pg_roles ORDER BY 1"
+# utc : Wednesday 18 November 2026 03:19:14 AM UTC
+--- role names referenced in the binary migrations ---
+    354 windmill_user
+    106 windmill_admin
+--- the failing migration text ---
+GRANT ALL ON TABLES TO windmill_user
+GRANT ALL ON SEQUENCES TO windmill_user
+GRANT windmill_user TO windmill_admin
+GRANT ALL ON TABLES TO windmill_user
+GRANT ALL ON SEQUENCES TO windmill_user
+--- existing PG roles ---
+pg_checkpoint
+pg_create_subscription
+pg_database_owner
+pg_execute_server_program
+pg_monitor
+pg_read_all_data
+pg_read_all_settings
+pg_read_all_stats
+pg_read_server_files
+pg_signal_backend
+pg_stat_scan_tables
+pg_use_reserved_connections
+pg_write_all_data
+pg_write_server_files
+postgres
+windmill
+# exit: 0

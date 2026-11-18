@@ -1,0 +1,40 @@
+# vm  : builder@127.0.0.1:2222
+# cmd : A=http://127.0.0.1:8000/api
+P="$(cat /root/.windfall-wm-admin)"
+T="$(curl -s -X POST $A/auth/login -H "Content-Type: application/json" -d "{\"email\":\"admin@windfall.htb\",\"password\":\"$P\"}" | tr -d \")"
+H="Authorization: Bearer $T"
+echo "=== workspace ==="; curl -s -H "$H" $A/workspaces/list
+echo; echo "=== scripts in f/ops ==="; curl -s -H "$H" "$A/w/default/scripts/list" | grep -oE "\"path\":\"[^\"]+\"" | sort -u
+echo "=== schedules ==="; curl -s -H "$H" "$A/w/default/schedules/list" | grep -oE "\"(path|schedule|timezone|enabled)\":(\"[^\"]*\"|true|false)"
+echo; echo "=== completed jobs (success/failure) ==="
+curl -s -H "$H" "$A/w/default/jobs/completed/list?per_page=20" | grep -oE "\"(script_path|success)\":(\"[^\"]*\"|true|false)" | paste - - 2>/dev/null | head -10
+echo; echo "=== any FAILED completed jobs? ==="
+curl -s -H "$H" "$A/w/default/jobs/completed/list?per_page=50" | grep -o "\"success\":false" | wc -l
+echo "=== queued/stuck jobs ==="; curl -s -H "$H" "$A/w/default/jobs/queue/list" | head -c 120
+echo; echo "=== users in workspace ==="; curl -s -H "$H" "$A/w/default/users/list" | grep -oE "\"(email|username|is_admin)\":(\"[^\"]*\"|true|false)" | head -8
+# utc : Wednesday 18 November 2026 09:11:05 AM UTC
+=== workspace ===
+[{"id":"default","name":"Ops Automation","owner":"admin@windfall.htb","deleted":false,"premium":false,"color":null,"parent_workspace_id":null}]
+=== scripts in f/ops ===
+"path":"f/ops/db_health"
+"path":"f/ops/disk_report"
+"path":"f/ops/workspace_backup"
+=== schedules ===
+"path":"f/ops/workspace_backup"
+"schedule":"0 0 3 * * *"
+"timezone":"UTC"
+"enabled":true
+
+=== completed jobs (success/failure) ===
+"success":true	"script_path":"f/ops/workspace_backup"
+"success":true	"script_path":"f/ops/workspace_backup"
+
+=== any FAILED completed jobs? ===
+0
+=== queued/stuck jobs ===
+[{"id":"01a1ed82-0d42-4abb-c941-97b0b662754f","running":false,"created_by":"schedule-f-ops-workspace_backup","created_at
+=== users in workspace ===
+"email":"admin@windfall.htb"
+"username":"admin2"
+"is_admin":true
+# exit: 0

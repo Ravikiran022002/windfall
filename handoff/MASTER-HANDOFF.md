@@ -163,7 +163,7 @@ behaviour), package-name drift, docs, tests, tools.
 
 | Checkpoint | Condition to pass |
 |---|---|
-| C1 baseline | `make lint` OK and `make test-local` 17/17 |
+| C1 baseline | `make lint` OK and `make test-local` 18/18 (17 before session 3 added the I-11 test) |
 | C2 kernel | `uname -r` = target after two reboots; one vmlinuz |
 | C3 build | provision + seed complete; "Vendor default login rejected"; idempotent re-run |
 | C4 white-box | T5.1 only allowed FAILs; T5.3/T5.4 nothing unintended |
@@ -175,7 +175,7 @@ behaviour), package-name drift, docs, tests, tools.
 ## 8. Regression and quality control
 
 After **every** change to `build/`, `tests/` or `tools/`: `make lint` → OK, then
-`make test-local` (in the disposable environment) → 17/17. If the change affects what
+`make test-local` (in the disposable environment) → 18/18. If the change affects what
 gets built: rebuild from `base` before the next checkpoint. Compare verify output
 with the previous run (`diff` of PASS/FAIL lines) and explain every difference. New
 behaviour on the box = new or updated check in `verify.sh`, and a mock update in

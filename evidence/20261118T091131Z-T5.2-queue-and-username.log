@@ -1,0 +1,29 @@
+# vm  : builder@127.0.0.1:2222
+# cmd : A=http://127.0.0.1:8000/api
+P="$(cat /root/.windfall-wm-admin)"
+T="$(curl -s -X POST $A/auth/login -H "Content-Type: application/json" -d "{\"email\":\"admin@windfall.htb\",\"password\":\"$P\"}" | tr -d \")"
+H="Authorization: Bearer $T"
+echo "=== queued job detail (is it the next scheduled run, or stuck?) ==="
+curl -s -H "$H" "$A/w/default/jobs/queue/list" | grep -oE "\"(scheduled_for|running|created_by|script_path|job_kind)\":(\"[^\"]*\"|true|false)"
+echo; echo "=== current UTC time for comparison ==="; date -u
+echo; echo "=== who authored the scripts (visible in UI) ==="
+curl -s -H "$H" "$A/w/default/scripts/list" | grep -oE "\"(path|created_by)\":\"[^\"]*\"" | paste - - 2>/dev/null
+echo; echo "=== all usernames/emails in workspace ==="
+curl -s -H "$H" "$A/w/default/users/list"
+# utc : Wednesday 18 November 2026 09:11:31 AM UTC
+=== queued job detail (is it the next scheduled run, or stuck?) ===
+"running":false
+"created_by":"schedule-f-ops-workspace_backup"
+"scheduled_for":"2026-11-19T03:00:00Z"
+"script_path":"f/ops/workspace_backup"
+"job_kind":"script"
+
+=== current UTC time for comparison ===
+Wed Nov 18 09:11:32 AM UTC 2026
+
+=== who authored the scripts (visible in UI) ===
+"path":"f/ops/disk_report"	"path":"f/ops/db_health"
+"path":"f/ops/workspace_backup"	
+
+=== all usernames/emails in workspace ===
+[{"workspace_id":"default","email":"admin@windfall.htb","username":"admin2","is_admin":true,"created_at":"2026-11-18T07:14:45.492209Z","operator":false,"disabled":false,"role":null}]# exit: 0

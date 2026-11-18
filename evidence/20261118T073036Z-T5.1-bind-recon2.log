@@ -1,0 +1,44 @@
+# vm  : builder@127.0.0.1:2222
+# cmd : echo "=== context around BIND_ADDR in the binary ==="; grep -aoE ".{0,40}BIND_ADDR.{0,60}" /usr/local/bin/windmill | head -5
+echo; echo "=== any 0.0.0.0 literals ==="; grep -aoE "0\.0\.0\.0(:[0-9]+)?" /usr/local/bin/windmill | sort -u | head
+echo; echo "=== env vars with ADDR/HOST/IP ==="; grep -aoE "\b(WM|WINDMILL)_[A-Z_]{2,30}\b" /usr/local/bin/windmill | sort -u | head -30
+# utc : Wednesday 18 November 2026 07:30:36 AM UTC
+=== context around BIND_ADDR in the binary ===
+/add worker groupdedicated_workerSERVER_BIND_ADDR̫E<GǠ!o
+  SERVER_BIND_ADDR =                   IP to bind the server to
+
+=== any 0.0.0.0 literals ===
+0.0.0.0
+
+=== env vars with ADDR/HOST/IP ===
+WINDMILL_CUSTOMER_SERVICE_BASE_URL
+WINDMILL_IS_FOLDER
+WINDMILL_IS_FOLDERSELECT
+WINDMILL_RE
+WINDMILL_TOO_BIG
+WM_BASE_H
+WM_BASE_URL
+WM_EMAIL
+WM_EMAILI
+WM_FLOW_I
+WM_FLOW_JOB_ID
+WM_FLOW_PATH
+WM_FLOW_STEP_ID
+WM_JOB_ID
+WM_JOB_II
+WM_JOB_PATH
+WM_JOB_PI
+WM_MOCKED_API_FILE
+WM_OBJECI
+WM_OBJECT_PATH
+WM_PERMISSIONED_AS
+WM_ROOT_FLOW_JOB_ID
+WM_ROOT_I
+WM_RUNNABLE_ID
+WM_RUNNAI
+WM_SCHEDULED_FOR
+WM_SCHEDULE_PATH
+WM_STATEI
+WM_STATE_PATH
+WM_STATE_PATH_NEW
+# exit: 0

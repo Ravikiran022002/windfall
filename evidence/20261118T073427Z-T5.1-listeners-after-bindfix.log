@@ -1,0 +1,17 @@
+# vm  : builder@127.0.0.1:2222
+# cmd : grep SERVER_BIND_ADDR /etc/windmill.env; echo "--- listeners ---"; ss -ltnH | awk "{print \$4}" | sort -u; echo "--- external only ---"; ss -tlnH | awk "{print \$4}" | grep -Ev "^(127\.|\[::1\]|\[::ffff:127\.)" | sed "s/.*://" | sort -un | tr "\n" ,; echo; echo "--- api via nginx still works ---"; curl -s -m 5 -H "Host: windfall.htb" http://127.0.0.1/api/version
+# utc : Wednesday 18 November 2026 07:34:27 AM UTC
+# measured against the 1.603.0 binary, only SERVER_BIND_ADDR has any effect
+SERVER_BIND_ADDR=127.0.0.1
+--- listeners ---
+0.0.0.0:22
+0.0.0.0:80
+127.0.0.1:5432
+127.0.0.1:8000
+127.0.0.53%lo:53
+127.0.0.54:53
+[::]:22
+--- external only ---
+22,80,
+--- api via nginx still works ---
+CE v1.603.0# exit: 0

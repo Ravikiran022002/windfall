@@ -16,6 +16,31 @@ BUILD_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 export DEBIAN_FRONTEND=noninteractive
 export NEEDRESTART_MODE=a           # never block on needrestart's interactive prompt
 
+# Wait until the clock is NTP-synchronised before touching apt (I-09).
+#
+# A VM booted from a restored snapshot starts with a stale clock and
+# systemd-timesyncd only steps it a few seconds later. apt that runs inside that
+# window rejects every index with
+#   "Release file ... is not valid yet (invalid for another 44min 38s)"
+# and exits 100. P6 restores `base` and builds immediately, so this race is on the
+# mandated final-build path, not a one-off.
+wait_for_clock_sync() {
+    local i
+    command -v timedatectl >/dev/null || return 0
+    timedatectl set-ntp true >/dev/null 2>&1 || true
+    for i in $(seq 1 60); do
+        if timedatectl show -p NTPSynchronized --value 2>/dev/null | grep -qx yes; then
+            [[ $i -gt 1 ]] && ok "Clock synchronised after $((i*2))s"
+            return 0
+        fi
+        [[ $i -eq 5 ]] && systemctl restart systemd-timesyncd >/dev/null 2>&1 || true
+        sleep 2
+    done
+    # Don't fail the build: an air-gapped rebuild has no NTP but may still have a
+    # correct RTC. apt will complain for real if the skew actually matters.
+    warn "Clock still not NTP-synchronised after 120 s (now: $(date -u)). If apt reports 'Release file is not valid yet', fix the clock and re-run."
+}
+
 # Kernel / kmod packages that must never be upgraded on this box.
 kernel_hold_list() {
     dpkg-query -W -f='${Package}\n' 2>/dev/null \

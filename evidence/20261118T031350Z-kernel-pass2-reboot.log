@@ -1,0 +1,11 @@
+# vm  : builder@127.0.0.1:2222
+# cmd : uname -r; ls /boot/vmlinuz-* | wc -l; apt-mark showhold; echo "--- algif_aead loadable? ---"; modprobe algif_aead && echo ALGIF_LOADED && lsmod | grep algif
+# utc : Wednesday 18 November 2026 03:13:50 AM UTC
+6.8.0-111-generic
+1
+linux-image-6.8.0-111-generic
+linux-modules-6.8.0-111-generic
+--- algif_aead loadable? ---
+modprobe: ERROR: ../libkmod/libkmod-module.c:1084 command_do() Error running install command '/bin/false' for module algif_aead: retcode 1
+modprobe: ERROR: could not insert 'algif_aead': Invalid argument
+# exit: 1

@@ -1,0 +1,26 @@
+# vm  : builder@127.0.0.1:2222
+# cmd : echo "=== windmill.env ==="; cat /etc/windmill.env
+echo; echo "=== what is listening on 8000 ==="; ss -ltnp | grep 8000
+echo; echo "=== bind-address options the binary knows ==="; grep -aoE "WM_[A-Z_]*(ADDR|BIND|HOST)[A-Z_]*|BIND_ADDR[A-Z_]*" /usr/local/bin/windmill | sort -u | head
+echo; echo "=== architecture claim ==="; grep -n "8000" ~builder/windfall/docs/ARCHITECTURE.md | head -5
+# utc : Wednesday 18 November 2026 07:28:57 AM UTC
+=== windmill.env ===
+DATABASE_URL=postgres://windmill:<REDACTED>@127.0.0.1:5432/windmill?sslmode=disable
+MODE=standalone
+NUM_WORKERS=1
+PORT=8000
+BASE_URL=http://windfall.htb
+BASE_INTERNAL_URL=http://127.0.0.1:8000
+RUST_LOG=info
+DISABLE_NSJAIL=true
+
+=== what is listening on 8000 ===
+LISTEN 0      4096         0.0.0.0:8000      0.0.0.0:*    users:(("windmill",pid=1092,fd=24))                                         
+
+=== bind-address options the binary knows ===
+BIND_ADDR
+
+=== architecture claim ===
+19:                                               │ 127.0.0.1:8000
+41:| Listeners | `0.0.0.0:22` sshd · `0.0.0.0:80` nginx · `127.0.0.1:8000` Windmill · `127.0.0.1:5432` PostgreSQL |
+# exit: 0

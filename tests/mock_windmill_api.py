@@ -33,6 +33,10 @@ class H(http.server.BaseHTTPRequestHandler):
         p = self.path[4:] if self.path.startswith("/api") else self.path
         if p == "/version": return self._send(200, "CE v1.603.0")
         if not self._who(): return self._send(401, "unauthorized")
+        # The seed asks the instance whether usernames are automated (I-10).
+        # Report the 1.603.0 default so the mock matches the real server.
+        if p == "/settings/global/automate_username_creation":
+            return self._send(200, json.dumps(True))
         if p.endswith("/workspaces/get_settings"):
             ws = p.split("/")[2]
             return self._send(200, {}) if ws in workspaces else self._send(404, "no ws")
@@ -53,7 +57,13 @@ class H(http.server.BaseHTTPRequestHandler):
         who = self._who()
         if not who: return self._send(401, "unauthorized")
         if p == "/users/create":
-            assert {"email", "password", "super_admin"} <= b.keys(); users[b["email"]] = b["password"]
+            assert {"email", "password", "super_admin"} <= b.keys()
+            # Real 1.603.0 rejects a duplicate account (I-11). The seed reaches this
+            # on a re-run after a run that died before retiring the vendor login,
+            # and must fall back to the cached password instead of aborting.
+            if b["email"] in users:
+                return self._send(400, "an account with the email %s already exists" % b["email"])
+            users[b["email"]] = b["password"]
             return self._send(201, "created")
         if p == "/users/setpassword":
             if not BROKEN: users[who] = b["password"]
@@ -63,7 +73,13 @@ class H(http.server.BaseHTTPRequestHandler):
             if len(f) != 6: return self._send(400, "invalid cron")   # mock assumes 6-field
             return self._send(200, ["2026-11-18T03:00:00Z", "2026-11-19T03:00:00Z"])
         if p == "/workspaces/create":
-            assert b["id"] and b["name"]; workspaces.add(b["id"]); return self._send(200, "ok")
+            assert b["id"] and b["name"]
+            # Real 1.603.0 behaviour (I-10): with automate_username_creation=true
+            # (the shipped default, which this mock reports) an explicit username
+            # is a hard 400, so the seed must omit it.
+            if "username" in b:
+                return self._send(400, "username is not allowed when username creation is automated")
+            workspaces.add(b["id"]); return self._send(200, "ok")
         if p.endswith("/variables/create"):
             variables.add(b["path"]); return self._send(201, "ok")
         if p.endswith("/scripts/create"):

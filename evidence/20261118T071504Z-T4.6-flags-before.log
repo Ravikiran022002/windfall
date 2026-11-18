@@ -1,0 +1,8 @@
+# vm  : builder@127.0.0.1:2222
+# cmd : sha256sum /home/developer/user.txt /root/root.txt; echo "--- wm admin cache hash ---"; sha256sum /root/.windfall-wm-admin
+# utc : Wednesday 18 November 2026 07:15:04 AM UTC
+ad7c378cf75db695e080d3b939c5d972e51113911d0fb0ffaa27dabaaabb2d95  /home/developer/user.txt
+3414673128d8a6c160a5033ad766cb97777bc08184f64fbc51e99fbec75df1d0  /root/root.txt
+--- wm admin cache hash ---
+8c86e48d1799ee37dfe8b0104be0e4363c665fa3df07cf789e2b92c22ef72e38  /root/.windfall-wm-admin
+# exit: 0

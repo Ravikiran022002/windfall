@@ -1,0 +1,34 @@
+# vm  : builder@127.0.0.1:2222
+# cmd : echo "=== 1. ssh unit state ==="; systemctl is-active ssh; systemctl is-enabled ssh; echo "--- socket? ---"; systemctl is-enabled ssh.socket 2>&1; systemctl is-active ssh.socket 2>&1; systemctl cat ssh.service 2>/dev/null | grep -E "^\[|WantedBy|Also" | head
+echo; echo "=== 2. docker / lxd ==="; dpkg -l | grep -iE "^ii +(docker|lxd|containerd|podman)" || echo "no docker/lxd/containerd packages"; command -v docker lxd 2>&1 || echo "no binaries"
+echo; echo "=== 3. file capabilities ==="; getcap -r / 2>/dev/null
+echo; echo "=== 4. listeners ==="; ss -ltnH | awk "{print \$4}" | sort -u
+# utc : Wednesday 18 November 2026 07:28:24 AM UTC
+=== 1. ssh unit state ===
+active
+disabled
+--- socket? ---
+enabled
+active
+[Unit]
+[Service]
+[Install]
+WantedBy=multi-user.target
+
+=== 2. docker / lxd ===
+ii  lxd-installer                    4ubuntu0.1                        all          Wrapper to install lxd snap on demand
+/usr/sbin/lxd
+
+=== 3. file capabilities ===
+/usr/lib/snapd/snap-confine cap_chown,cap_dac_override,cap_dac_read_search,cap_fowner,cap_setgid,cap_setuid,cap_sys_chroot,cap_sys_ptrace,cap_sys_admin,cap_sys_resource=p
+/usr/lib/x86_64-linux-gnu/gstreamer1.0/gstreamer-1.0/gst-ptp-helper cap_net_bind_service,cap_net_admin,cap_sys_nice=ep
+
+=== 4. listeners ===
+0.0.0.0:22
+0.0.0.0:80
+0.0.0.0:8000
+127.0.0.1:5432
+127.0.0.53%lo:53
+127.0.0.54:53
+[::]:22
+# exit: 0

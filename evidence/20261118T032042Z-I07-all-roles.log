@@ -1,0 +1,17 @@
+# vm  : builder@127.0.0.1:2222
+# cmd : echo "--- GRANT/REVOKE ... TO|FROM <role> ---"; grep -aoE "(GRANT|REVOKE)[A-Za-z ,_]{0,60}(TO|FROM) [a-z_]+" /usr/local/bin/windmill | grep -oE "(TO|FROM) [a-z_]+$" | awk "{print \$2}" | sort -u
+echo "--- ALTER/CREATE/DROP ROLE <name> ---"; grep -aoE "(ALTER|CREATE|DROP) ROLE [a-z_\"]+" /usr/local/bin/windmill | sort -u
+echo "--- GRANTED BY / ROLE-ish identifiers ---"; grep -aoE "(SET ROLE|GRANTED BY|IN ROLE) [a-z_]+" /usr/local/bin/windmill | sort -u
+# utc : Wednesday 18 November 2026 03:20:42 AM UTC
+--- GRANT/REVOKE ... TO|FROM <role> ---
+custom_instance_user
+windmill_admin
+windmill_user
+--- ALTER/CREATE/DROP ROLE <name> ---
+ALTER ROLE custom_instance_user
+ALTER ROLE ducklake_user
+ALTER ROLE is
+CREATE ROLE windmill_admin
+CREATE ROLE windmill_user
+--- GRANTED BY / ROLE-ish identifiers ---
+# exit: 0

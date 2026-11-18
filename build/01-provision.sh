@@ -46,6 +46,7 @@ ok "Kernel $TARGET_KERNEL (CVE-2026-31431 in range), algif_aead present"
 # an older version". Only the kernel and kmod are held back, and only because the
 # intended root step needs them.
 info "Holding kernel + kmod, then upgrading everything else..."
+wait_for_clock_sync
 apt-get update -qq
 if dpkg --compare-versions "$(dpkg-query -W -f='${Version}' kmod)" gt "$KMOD_HOLD_VERSION"; then
     # Already upgraded (e.g. the installer applied updates). Downgrade to the GA
@@ -156,6 +157,24 @@ sudo -u postgres psql -tAc "SELECT 1 FROM pg_roles WHERE rolname='$DB_USER'" | g
 sudo -u postgres psql -qc "ALTER ROLE $DB_USER NOSUPERUSER NOCREATEROLE PASSWORD '$DB_PASS';"
 sudo -u postgres psql -tAc "SELECT 1 FROM pg_database WHERE datname='$DB_NAME'" | grep -q 1 \
     || sudo -u postgres createdb -O "$DB_USER" "$DB_NAME"
+
+# Windmill's startup migrations GRANT/REVOKE/ALTER these roles but never create them,
+# and $DB_USER is deliberately NOCREATEROLE (a superuser DB role would hand the
+# foothold an RCE via COPY PROGRAM). So postgres pre-creates them NOLOGIN, and
+# $DB_USER gets ADMIN OPTION so its own GRANT/REVOKE statements are permitted.
+# Without this, migration 20221211192539 fails with 'role "windmill_admin" does not
+# exist' and windmill.service crash-loops (I-07). The list is every role named in the
+# binary's migrations: grep -aoE '(GRANT|REVOKE|ALTER|CREATE) ?(ROLE)?[A-Za-z ,_]*(TO|FROM|ROLE) [a-z_]+'
+for R in windmill_user windmill_admin custom_instance_user ducklake_user; do
+    sudo -u postgres psql -tAc "SELECT 1 FROM pg_roles WHERE rolname='$R'" | grep -q 1 \
+        || sudo -u postgres psql -qc "CREATE ROLE $R NOLOGIN;"
+    sudo -u postgres psql -qc "GRANT $R TO $DB_USER WITH ADMIN OPTION;"
+done
+# windmill_admin must bypass row-level security; Windmill relies on this for its
+# per-workspace RLS policies.
+sudo -u postgres psql -qc "ALTER ROLE windmill_admin BYPASSRLS;"
+ok "PostgreSQL roles for Windmill's migrations present (${DB_USER} stays NOSUPERUSER NOCREATEROLE)"
+
 PGCONF="$(sudo -u postgres psql -tAc 'SHOW config_file')"
 sed -i "s/^#\?listen_addresses.*/listen_addresses = 'localhost'/" "$PGCONF"
 systemctl restart postgresql
@@ -186,11 +205,25 @@ install -d -o "$WM_USER" -g "$WM_USER" -m 750 "$WM_HOME/logs" "$WM_HOME/cache"
 
 # Deliberately NO SUPERADMIN_SECRET: it would be recoverable through the same CVE
 # (/proc/self/environ) and open a second, unintended route to authenticated RCE.
+#
+# SERVER_BIND_ADDR pins the app to loopback so nginx is the only way in (I-12).
+# Without it Windmill listens on 0.0.0.0:$WM_PORT and is reachable directly from the
+# HTB network, bypassing the vhost redirect and nginx's URL normalisation; there is
+# no firewall on this box, so the bind address is the only control. The variable is
+# NOT BIND_ADDR — measured against the 1.603.0 binary, only SERVER_BIND_ADDR has any
+# effect (BIND_ADDR, WM_BIND_ADDR, BIND_ADDRESS, ADDRESS, HOST, LISTEN_ADDR and
+# WINDMILL_BIND_ADDR all leave it on 0.0.0.0).
+#
+# KEEP THIS FILE FREE OF BUILD COMMENTARY. The foothold CVE lets the player read it
+# (QA-06 accepts the DATABASE_URL leak), so anything written below is attacker-visible:
+# explanatory comments here would leak design intent and read as unrealistic for an
+# ops team's config. Explanations belong in this script, not in the artifact (I-16).
 cat > /etc/windmill.env << EOF
 DATABASE_URL=postgres://${DB_USER}:${DB_PASS}@127.0.0.1:5432/${DB_NAME}?sslmode=disable
 MODE=standalone
 NUM_WORKERS=1
 PORT=${WM_PORT}
+SERVER_BIND_ADDR=127.0.0.1
 BASE_URL=http://${BOX_FQDN}
 BASE_INTERNAL_URL=http://127.0.0.1:${WM_PORT}
 RUST_LOG=info
@@ -202,7 +235,24 @@ chmod 640 /etc/windmill.env
 install -m 644 "$SCRIPT_DIR/systemd/windmill.service" /etc/systemd/system/windmill.service
 systemctl daemon-reload
 systemctl enable --now windmill.service
-ok "Windmill v${WM_VERSION} running as '$WM_USER' on 127.0.0.1:${WM_PORT}"
+
+# `systemctl enable --now` returns once systemd has FORKED the unit, not once the app
+# is healthy, and windmill.service sets Restart=always. A crash-looping Windmill
+# therefore satisfied the old unconditional ok() (I-08): stage 1 reported success
+# while /api/version was dead and nginx served 502. Probe the API for real instead.
+WM_SEEN=""
+for _ in $(seq 1 60); do
+    WM_SEEN="$(curl -fsS -m 3 "http://127.0.0.1:${WM_PORT}/api/version" 2>/dev/null || true)"
+    [[ -n "$WM_SEEN" ]] && break
+    sleep 2
+done
+[[ -n "$WM_SEEN" ]] || fail "Windmill never answered /api/version (120 s). State=$(systemctl is-active windmill). Last log: $(journalctl -u windmill -n 15 --no-pager 2>&1 | tail -4)"
+[[ "$WM_SEEN" == *"$WM_VERSION"* ]] \
+    || fail "Windmill reports '$WM_SEEN' but WM_VERSION is $WM_VERSION (the foothold CVE needs < 1.603.3)"
+# Community Edition is a design requirement: the EE build gates features behind a
+# licence and does not match the intended chain.
+[[ "$WM_SEEN" != *EE* ]] || fail "Windmill is an Enterprise build ('$WM_SEEN'); WM_ASSET must be the CE amd64 binary"
+ok "Windmill '$WM_SEEN' answering on 127.0.0.1:${WM_PORT} as '$WM_USER'"
 
 # ─── 9. Nginx ─────────────────────────────────────────────────────────────────
 info "Configuring nginx..."

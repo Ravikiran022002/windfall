@@ -1,0 +1,11 @@
+# vm  : builder@127.0.0.1:2222
+# cmd : cd ~builder/windfall && bash build/02-seed-windmill.sh
+# utc : Wednesday 18 November 2026 07:12:04 AM UTC
+[*] Waiting for the Windmill API...
+[+] Windmill responding: CE v1.603.0
+[*] First-run login works — creating admin@windfall.htb...
+[-] POST /users/create -> HTTP 400
+Bad request: an account with the email admin@windfall.htb already exists
+
+[-] Could not create admin@windfall.htb
+# exit: 1

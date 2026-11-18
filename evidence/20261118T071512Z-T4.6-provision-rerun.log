@@ -1,0 +1,43 @@
+# vm  : builder@127.0.0.1:2222
+# cmd : cd ~builder/windfall && bash build/01-provision.sh
+# utc : Wednesday 18 November 2026 07:15:12 AM UTC
+[*] Verifying host...
+[+] Base OS: Ubuntu 24.04.5 LTS
+[+] Kernel 6.8.0-111-generic (CVE-2026-31431 in range), algif_aead present
+[*] Holding kernel + kmod, then upgrading everything else...
+[+] Userspace fully upgraded; kernel and kmod held
+[+] algif_aead is loadable (no modprobe block in effect)
+[*] Setting hostname, locale and timezone...
+[+] Hostname=windfall FQDN=windfall.htb locale=en_US.UTF-8 tz=UTC
+[*] Creating users...
+[+] Users created (developer, windmill)
+[*] Generating developer SSH key...
+[+] SSH key generated (id_rsa 644 — the intended misconfiguration)
+[*] Placing flags...
+[+] Reusing existing flags from /root/.windfall-flags
+[+] Flags placed (user.txt root:developer 640, root.txt root:root 640)
+[*] Configuring PostgreSQL...
+Synchronizing state of postgresql.service with SysV service script with /usr/lib/systemd/systemd-sysv-install.
+Executing: /usr/lib/systemd/systemd-sysv-install enable postgresql
+NOTICE:  role "windmill" has already been granted membership in role "windmill_user" by role "postgres"
+NOTICE:  role "windmill" has already been granted membership in role "windmill_admin" by role "postgres"
+NOTICE:  role "windmill" has already been granted membership in role "custom_instance_user" by role "postgres"
+NOTICE:  role "windmill" has already been granted membership in role "ducklake_user" by role "postgres"
+[+] PostgreSQL roles for Windmill's migrations present (windmill stays NOSUPERUSER NOCREATEROLE)
+[+] PostgreSQL ready (localhost only, data dir 700)
+[*] Installing Windmill v1.603.0...
+[+] Windmill binary matches pinned SHA-256
+[+] Windmill 'CE v1.603.0' answering on 127.0.0.1:8000 as 'windmill'
+[*] Configuring nginx...
+nginx: the configuration file /etc/nginx/nginx.conf syntax is ok
+nginx: configuration file /etc/nginx/nginx.conf test is successful
+Synchronizing state of nginx.service with SysV service script with /usr/lib/systemd/systemd-sysv-install.
+Executing: /usr/lib/systemd/systemd-sysv-install enable nginx
+[+] nginx serving windfall.htb on :80
+[*] Installing page-cache self-heal timer...
+[+] pagecache-heal.timer active (every 60 s, root-only)
+
+[+] Stage 1 complete.
+[!] Credentials written to /root/.windfall-credentials — copy them off the VM now.
+  Next: sudo make seed
+# exit: 0

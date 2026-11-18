@@ -1,0 +1,6 @@
+# vm  : builder@127.0.0.1:2222
+# cmd : dpkg-query -W -f="${Version}\n" sudo; dpkg --compare-versions "$(dpkg-query -W -f="\${Version}" sudo)" ge 1.9.15p5-3ubuntu5.24.04.1 && echo "PATCHED for CVE-2025-32463" || echo "NOT PATCHED"
+# utc : Wednesday 18 November 2026 09:07:25 AM UTC
+
+PATCHED for CVE-2025-32463
+# exit: 0

@@ -25,6 +25,7 @@ algif_aead_blocked && fail "algif_aead is blocked by: $(modprobe -c | grep algif
 ok "Kernel $(uname -r) and kmod held; algif_aead loadable"
 
 info "Checking that nothing except the held packages is out of date..."
+wait_for_clock_sync
 apt-get update -qq
 PENDING="$(apt-get -s dist-upgrade | awk '/^Inst /{print $2}')"
 [[ -z "$PENDING" ]] || fail "Packages still upgradable (box must be fully updated): $PENDING"
@@ -45,6 +46,23 @@ if dpkg -s snapd &>/dev/null; then
     apt-get purge -y -qq snapd && rm -rf /snap /var/snap /var/lib/snapd /root/snap /home/*/snap
     ok "snapd removed"
 fi
+
+# lxd-installer ships /sbin/lxd and /sbin/lxc as wrappers that install the LXD
+# snap on demand. snapd is gone by now so they could never work, but verify's
+# "Docker / LXD not installed" check sees /usr/sbin/lxd and rightly fails (I-13).
+if dpkg -s lxd-installer &>/dev/null; then
+    apt-get purge -y -qq lxd-installer
+    ok "lxd-installer removed (snap wrapper for /sbin/lxd, /sbin/lxc)"
+fi
+
+# PackageKit pulls in libgstreamer1.0-0, whose gst-ptp-helper carries
+# cap_net_bind_service,cap_net_admin,cap_sys_nice=ep — file capabilities that
+# verify flags and that nothing on a server needs (I-14). Removing PackageKit
+# also takes software-properties-common, which is likewise unused here.
+for P in packagekit packagekit-tools software-properties-common libgstreamer1.0-0; do
+    dpkg -s "$P" &>/dev/null && apt-get purge -y -qq "$P" || true
+done
+ok "PackageKit and libgstreamer removed (dropped gst-ptp-helper's capabilities)"
 
 UNEXPECTED="$(comm -13 <(grep -v '^#' "$SCRIPT_DIR/lib/suid-allowlist.txt" | sort) \
                        <(find / -xdev -perm -4000 -type f 2>/dev/null | sort))"
@@ -74,8 +92,20 @@ sshd -t || fail "sshd config invalid"
 EFFECTIVE="$(sshd -T 2>/dev/null)"
 grep -qx 'passwordauthentication no' <<< "$EFFECTIVE" || fail "sshd still allows passwords"
 grep -qx 'permitrootlogin no'        <<< "$EFFECTIVE" || fail "sshd still allows root login"
+# Ubuntu 24.04 ships sshd socket-activated: ssh.socket is enabled and
+# ssh.service is 'disabled', so sshd only starts when a connection arrives.
+# For an HTB image that must be reachable the moment it boots, make it a plain
+# always-running daemon instead (I-15). This also makes verify's
+# "ssh active and enabled" check meaningful rather than a false alarm.
+if [[ "$(systemctl is-enabled ssh.socket 2>/dev/null)" == "enabled" ]]; then
+    systemctl disable --now ssh.socket
+    ok "ssh.socket disabled (was socket-activating sshd on demand)"
+fi
+systemctl enable ssh
 systemctl restart ssh
-ok "SSH is key-only, no root login (checked with sshd -T)"
+[[ "$(systemctl is-enabled ssh)" == "enabled" ]] || fail "ssh.service is not enabled: $(systemctl is-enabled ssh)"
+ss -ltnH | grep -q ':22$' || fail "nothing is listening on 22 after restarting sshd"
+ok "SSH is key-only, no root login, enabled as a standalone daemon (checked with sshd -T)"
 
 # ─── 4. cloud-init ────────────────────────────────────────────────────────────
 # On first boot in HTB's hypervisor cloud-init sees a new instance-id and can
@@ -85,6 +115,28 @@ if dpkg -s cloud-init &>/dev/null; then
     apt-get purge -y -qq cloud-init && rm -rf /etc/cloud /var/lib/cloud
     ok "cloud-init removed"
 fi
+
+# apport: crash reporting is useless on a challenge image and it is recurring
+# privilege-escalation surface. Concretely (found by lse at T5.4, I-17):
+#   * /var/crash ships 3777, so 'developer' can write into a directory that the
+#     root cron job /etc/cron.daily/apport then walks,
+#   * apport-core-dump-handler points kernel.core_pattern at a root-run helper.
+# Neither is a demonstrated root path here — that cron job prunes at depth 1,
+# never follows symlinks, and its rm -Rf branch needs -mtime +7, which a fresh
+# HTB instance never reaches. It is removed because it is unnecessary surface
+# that enumeration flags, not because an exploit was proven.
+for P in apport apport-core-dump-handler apport-symptoms; do
+    dpkg -s "$P" &>/dev/null && apt-get purge -y -qq "$P" || true
+done
+rm -rf /var/crash /etc/cron.daily/apport
+ok "apport removed (/var/crash 3777 + its root cron job are gone)"
+
+# motd-news phones ubuntu.com on a timer. Pointless on an isolated HTB network
+# and it adds outbound traffic plus noise in the player's enumeration.
+systemctl disable --now motd-news.timer &>/dev/null || true
+systemctl mask motd-news.service &>/dev/null || true
+rm -f /etc/update-motd.d/50-motd-news
+ok "motd-news disabled (no outbound calls from the image)"
 
 # ─── 5. Network: ifupdown on eth0 ─────────────────────────────────────────────
 # The NIC name on the build hypervisor (ens33, enp0s3, ...) will not match HTB's.

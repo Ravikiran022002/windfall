@@ -1,0 +1,10 @@
+# vm  : builder@127.0.0.1:2222
+# cmd : rm -f /tmp/linpeas.sh /tmp/lse.sh /tmp/lp.sh /tmp/l.sh /var/crash/.t5_4_probe
+echo "--- remaining enum tools (expect none) ---"; ls -la /tmp/*.sh 2>&1 | head -3
+echo "--- probe file gone? ---"; ls -la /var/crash/.t5_4_probe 2>&1 | head -2
+# utc : Wednesday 18 November 2026 09:07:51 AM UTC
+--- remaining enum tools (expect none) ---
+ls: cannot access '/tmp/*.sh': No such file or directory
+--- probe file gone? ---
+ls: cannot access '/var/crash/.t5_4_probe': No such file or directory
+# exit: 0
