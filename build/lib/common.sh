@@ -53,3 +53,21 @@ kernel_hold_list() {
 algif_aead_blocked() {
     modprobe -c 2>/dev/null | grep -Eq '^(install algif_aead|blacklist algif_aead)'
 }
+
+# True if `ss -ltnH` output on stdin shows an EXTERNALLY REACHABLE listener on $1.
+#
+# Reads stdin rather than running ss itself so it can be tested against captured
+# output (tests/run-local-tests.sh). The check this replaces was
+#     ss -ltnH | grep -q ':22$'
+# which can never match: each line continues with the peer column ("0.0.0.0:*"),
+# so no line ends in ":22". It failed harden's first real execution while sshd was
+# in fact listening correctly on 0.0.0.0:22 (I-26).
+#
+# Requiring a WILDCARD bind, not merely "something on :22", is deliberate: a
+# loopback-only sshd would pass a naive port test and still make the shipped box
+# unreachable. The box gets its address by DHCP on HTB's network, so a wildcard
+# bind is the only correct configuration here.
+wildcard_listener_on() {
+    local port="$1"
+    awk '{print $4}' | grep -qE "^(0\.0\.0\.0|\[::\]|\*):${port}\$"
+}

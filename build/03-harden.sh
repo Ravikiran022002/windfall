@@ -105,7 +105,8 @@ fi
 systemctl enable ssh
 systemctl restart ssh
 [[ "$(systemctl is-enabled ssh)" == "enabled" ]] || fail "ssh.service is not enabled: $(systemctl is-enabled ssh)"
-ss -ltnH | grep -q ':22$' || fail "nothing is listening on 22 after restarting sshd"
+ss -ltnH | wildcard_listener_on 22 \
+    || fail "no externally reachable listener on 22 after restarting sshd: $(ss -ltnH | awk '{print $4}' | tr '\n' ' ')"
 ok "SSH is key-only, no root login, enabled as a standalone daemon (checked with sshd -T)"
 
 # ─── 4. cloud-init ────────────────────────────────────────────────────────────

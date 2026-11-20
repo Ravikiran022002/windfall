@@ -106,6 +106,36 @@ t "seed retries a cold job queue and completes (I-25)" \
              && grep -q 'Nightly schedule present' '$W/i23.log' \
              && grep -q 'Stage 2 complete' '$W/i23.log'"
 
+# ── listener check (I-26) ────────────────────────────────────────────────────
+# harden's "is sshd listening?" test was `ss -ltnH | grep -q ':22$'`, which can
+# never match because each line continues with the peer column. It aborted the
+# first real harden run while sshd was listening perfectly well. The fixtures
+# below are REAL `ss -ltnH` output captured from the box, so the parsing is tested
+# against the format that actually broke rather than an idealised one.
+# The function and the fixtures must be EXPORTED: `t` runs each case in a fresh
+# `bash -c`, so without this the function is simply undefined there -- and the three
+# negative cases below would then "pass" because the command does not exist rather
+# than because the check works. (That happened while writing these tests.)
+# shellcheck source=../build/lib/common.sh
+. build/lib/common.sh
+export -f wildcard_listener_on
+export WILDCARD='LISTEN 0      128          0.0.0.0:22        0.0.0.0:*
+LISTEN 0      128             [::]:22           [::]:*'
+export LOOPBACK='LISTEN 0      128        127.0.0.1:22        0.0.0.0:*'
+t "[regression demo] the old ':22\$' expression misses a real listener" \
+    bash -c "! grep -q ':22\$' <<< \"\$WILDCARD\""
+t "wildcard_listener_on accepts a real 0.0.0.0:22 listener" \
+    bash -c "wildcard_listener_on 22 <<< \"\$WILDCARD\""
+t "wildcard_listener_on accepts an IPv6-only [::]:22 listener" \
+    bash -c "wildcard_listener_on 22 <<< 'LISTEN 0 128 [::]:22 [::]:*'"
+# A loopback-only sshd passes a naive port test and still ships an unreachable box.
+t "wildcard_listener_on REJECTS a loopback-only listener" \
+    bash -c "! wildcard_listener_on 22 <<< \"\$LOOPBACK\""
+t "wildcard_listener_on REJECTS no listener at all" \
+    bash -c "! wildcard_listener_on 22 <<< 'LISTEN 0 128 0.0.0.0:80 0.0.0.0:*'"
+t "wildcard_listener_on does not confuse :122 with :22" \
+    bash -c "! wildcard_listener_on 22 <<< 'LISTEN 0 128 0.0.0.0:122 0.0.0.0:*'"
+
 # ── self-heal script ─────────────────────────────────────────────────────────
 printf '# c\n/usr/bin/su\n/etc/passwd\n/nonexistent\n' > "$W/targets"
 t "pagecache-heal runs and tolerates missing paths" env HEAL_TARGETS_OVERRIDE="$W/targets" python3 build/cleanup/pagecache-heal.py
