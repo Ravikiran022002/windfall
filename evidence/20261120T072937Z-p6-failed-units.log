@@ -1,0 +1,10 @@
+# vm  : builder@127.0.0.1:2222
+# cmd : systemctl --failed --no-pager; echo "---"; uname -r; hostname
+# utc : Friday 20 November 2026 07:29:37 AM UTC
+  UNIT LOAD ACTIVE SUB DESCRIPTION
+
+0 loaded units listed.
+---
+6.8.0-111-generic
+sluice
+# exit: 0
