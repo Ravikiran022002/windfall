@@ -1,0 +1,4 @@
+# vm  : builder@127.0.0.1:2222
+# cmd : cd ~builder/windfall && bash build/00-kernel.sh && uname -r && ls /boot/vmlinuz-* | wc -l
+# utc : Friday 20 November 2026 07:17:12 AM UTC
+[*] Disabling automatic updates for the rest of the build...
