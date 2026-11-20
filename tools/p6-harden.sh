@@ -43,7 +43,12 @@ settled() { # the VM must be past boot before verify runs: a 20s-old box fails c
 #   BUILD_COMMIT=<sha> tools/p6-harden.sh
 COMMIT="${BUILD_COMMIT:-$("${SSH[@]}" 'cat ~/windfall/.build-commit 2>/dev/null')}"
 [[ -n "$COMMIT" ]] || { echo "no .build-commit on the VM; pass BUILD_COMMIT=<sha>"; exit 1; }
-[[ -z "$(git status --porcelain)" ]] || { echo "working tree is dirty; commit first"; exit 1; }
+# Only the SOURCE has to be committed. evidence/ is this script's own OUTPUT, so
+# including it made the check self-defeating: p6-build.sh writes logs as it runs, so
+# by the time p6-harden.sh started the tree was guaranteed dirty and it refused to
+# harden a perfectly good build.
+[[ -z "$(git status --porcelain -- ':!evidence')" ]] \
+    || { echo "source tree is dirty (evidence/ excluded); commit first"; git status --short -- ':!evidence'; exit 1; }
 git rev-parse --verify "$COMMIT^{commit}" >/dev/null 2>&1 || { echo "no such commit: $COMMIT"; exit 1; }
 tree_sum() { find build -type f -print0 | sort -z | xargs -0 sha256sum | sha256sum | cut -d' ' -f1; }
 WANT="$(T="$(mktemp -d)"; git archive "$COMMIT" build | tar -x -C "$T"; (cd "$T" && tree_sum); rm -rf "$T")"

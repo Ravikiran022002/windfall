@@ -19,7 +19,12 @@ copy() { tar -czf - --exclude=.git --exclude=evidence --exclude=__pycache__ . \
     | "${SSH[@]}" 'rm -rf ~/windfall && mkdir -p ~/windfall && tar -xzf - -C ~/windfall && echo COPY_OK'; }
 
 COMMIT="$(git rev-parse --short HEAD)"
-[[ -z "$(git status --porcelain)" ]] || { echo "working tree is dirty; commit first"; exit 1; }
+# Only the SOURCE has to be committed. evidence/ is this script's own OUTPUT, so
+# including it made the check self-defeating: p6-build.sh writes logs as it runs, so
+# by the time p6-harden.sh started the tree was guaranteed dirty and it refused to
+# harden a perfectly good build.
+[[ -z "$(git status --porcelain -- ':!evidence')" ]] \
+    || { echo "source tree is dirty (evidence/ excluded); commit first"; git status --short -- ':!evidence'; exit 1; }
 
 step "P6.1 restore base — the exported image must come from ONE clean run (commit $COMMIT)"
 VBoxManage controlvm "$VM" poweroff 2>/dev/null

@@ -1,0 +1,24 @@
+# vm  : builder@127.0.0.1:2222
+# cmd : cd ~builder/windfall && bash build/02-seed-windmill.sh
+# utc : Friday 20 November 2026 07:23:13 AM UTC
+[*] Waiting for the Windmill API...
+[+] Windmill responding: CE v1.603.0
+[*] First-run login works — creating admin@sluice.htb...
+[+] Logged in as admin@sluice.htb
+[+] Workspace 'default' created (automate_username_creation=true)
+[+] Variables present
+[*]   seeded f/ops/workspace_backup
+[*]   seeded f/ops/db_health
+[*]   seeded f/ops/disk_report
+[*]   schedule cron: 0 0 3 * * *
+[+] Nightly schedule present (03:00 UTC)
+[+] Ran f/ops/workspace_backup once
+[*] Retiring admin@windmill.dev...
+[+] Deleted admin@windmill.dev
+[+] Vendor default login rejected (HTTP 400)
+[+] Renamed workspace username 'admin2' -> 'admin'
+[+] Seed self-check passed
+
+[+] Stage 2 complete. Admin password cached at /root/.windfall-wm-admin (removed by finalize).
+  Next: solve the box end to end yourself, then: sudo make harden
+# exit: 0

@@ -1,0 +1,22 @@
+# vm  : builder@127.0.0.1:2222
+# cmd : hostname; curl -s -m5 -H "Host: sluice.htb" http://127.0.0.1/api/version; echo;
+echo "--- front end ---"; systemctl is-active haproxy; echo "nginx installed: $(dpkg -s nginx-common 2>/dev/null | grep -c "^Status: install ok installed")";
+echo "--- heal timer must be ABSENT (ENABLE_PAGECACHE_HEAL=0) ---"; systemctl list-timers --all --no-pager | grep -c pagecache-heal;
+echo "--- listeners ---"; ss -ltnH | awk "{print \$4}" | sort -u
+# utc : Friday 20 November 2026 07:23:17 AM UTC
+sluice
+CE v1.603.0
+--- front end ---
+active
+nginx installed: 0
+--- heal timer must be ABSENT (ENABLE_PAGECACHE_HEAL=0) ---
+0
+--- listeners ---
+0.0.0.0:22
+0.0.0.0:80
+127.0.0.1:5432
+127.0.0.1:8000
+127.0.0.53%lo:53
+127.0.0.54:53
+[::]:22
+# exit: 0
