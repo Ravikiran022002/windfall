@@ -161,7 +161,12 @@ EOF
 # mark everything manual first so 'autoremove' cannot cascade into real packages.
 # shellcheck disable=SC2046
 apt-mark manual $(apt-mark showauto) >/dev/null 2>&1 || true
-apt-get purge -y -qq netplan.io &>/dev/null || true
+# I-21 pattern: guard on "installed", then let a real purge failure abort. The old
+# `|| true` here hid it; verify's "netplan removed" check would still have caught the
+# result, but at the end of a 40-minute run instead of at the line that failed.
+if dpkg -s netplan.io &>/dev/null; then
+    apt-get purge -y -qq netplan.io &>/dev/null || fail "could not purge netplan.io"
+fi
 rm -rf /etc/netplan
 systemctl disable systemd-networkd.service systemd-networkd.socket systemd-networkd-wait-online.service &>/dev/null || true
 systemctl enable networking.service &>/dev/null
@@ -185,6 +190,17 @@ ok "History files symlinked to /dev/null and root-owned"
 rm -f "/home/$DEV_USER/notes.txt"   # no planted TODO/hint files
 
 systemctl restart postgresql windmill haproxy
+# I-08 class: don't announce success while a service is dead. The post-reboot verify
+# would catch it, but then the failure is 40 minutes from its cause. Windmill takes a
+# few seconds to come up, so poll rather than test once.
+for S in postgresql windmill haproxy; do
+    for _ in $(seq 1 15); do
+        systemctl is-active --quiet "$S" && break
+        sleep 2
+    done
+    systemctl is-active --quiet "$S" || fail "$S is not running after harden restarted it"
+done
+ok "postgresql, windmill and haproxy all came back after the restart"
 echo ""
 ok "Stage 3 complete."
 warn "Reboot now (network naming changes), then: sudo make verify"

@@ -136,6 +136,16 @@ if [[ "$ENABLE_PAGECACHE_HEAL" == "1" ]]; then
 chk "page-cache heal timer active"           systemctl is-active --quiet pagecache-heal.timer
 chk "heal script root-only"                  bash -c '[[ $(stat -c "%U %a" /root/cleanup) == "root 700" ]]'
 chk "heal script runs cleanly"               systemctl start pagecache-heal.service
+else
+# H0.4 decided the timer is OFF (HTB gives each player their own instance, so the
+# shared-instance self-heal is unnecessary surface). Assert it is really absent:
+# with the flag off, nothing else here would notice a leftover unit or script from
+# an earlier build, and /root/cleanup is exactly the kind of artefact a player
+# should never find.
+chk "page-cache heal timer absent (H0.4 = off)" \
+    bash -c '[[ ! -e /etc/systemd/system/pagecache-heal.timer && ! -e /etc/systemd/system/pagecache-heal.service && ! -e /root/cleanup ]]'
+chk "no pagecache-heal unit known to systemd" \
+    bash -c '! systemctl list-unit-files --no-pager 2>/dev/null | grep -q pagecache-heal'
 fi
 
 sect "Image cleanliness (finalize repeats these)"
