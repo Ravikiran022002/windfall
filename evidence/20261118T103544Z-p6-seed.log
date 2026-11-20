@@ -1,0 +1,17 @@
+# vm  : builder@127.0.0.1:2222
+# cmd : cd ~builder/windfall && bash build/02-seed-windmill.sh
+# utc : Wednesday 18 November 2026 10:35:44 AM UTC
+[*] Waiting for the Windmill API...
+[+] Windmill responding: CE v1.603.0
+[*] First-run login works — creating admin@sluice.htb...
+[+] Logged in as admin@sluice.htb
+[+] Workspace 'default' created (automate_username_creation=true)
+[+] Variables present
+[*]   seeded f/ops/workspace_backup
+[*]   seeded f/ops/db_health
+[*]   seeded f/ops/disk_report
+[-] POST /w/default/schedules/create -> HTTP 400
+SqlErr: error returned from database: null value in column "__job_kind" of relation "v2_job_queue" violates not-null constraint @jobs.rs:5155:5
+
+[-] Could not create schedule
+# exit: 1

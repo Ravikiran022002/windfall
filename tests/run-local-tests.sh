@@ -94,6 +94,18 @@ t "seed re-runs after an interrupted first run (I-11)" \
              && ! grep -q 'Could not create' '$W/i11b.log' \
              && grep -q 'STILL logs in' '$W/i11b.log'"
 
+# I-23 regression. Windmill answers /api/version before its v2 schema has settled, and
+# a job-queue write in that window dies with a "__job_kind ... not-null" SqlErr. Only
+# a clean first run hits it, so the mock simulates the cold queue for the first two
+# such writes (schedules/create, then jobs/run). The seed must retry and still finish.
+python3 tests/mock_windmill_api.py 18004 --queue-cold 2 & sleep 1
+WM_API_OVERRIDE="http://127.0.0.1:18004/api" WM_ADMIN_CACHE="$W/wm-admin-i23" \
+    bash build/02-seed-windmill.sh > "$W/i23.log" 2>&1
+t "seed retries a cold job queue and completes (I-23)" \
+    bash -c "grep -q 'job queue not ready yet' '$W/i23.log' \
+             && grep -q 'Nightly schedule present' '$W/i23.log' \
+             && grep -q 'Stage 2 complete' '$W/i23.log'"
+
 # ── self-heal script ─────────────────────────────────────────────────────────
 printf '# c\n/usr/bin/su\n/etc/passwd\n/nonexistent\n' > "$W/targets"
 t "pagecache-heal runs and tolerates missing paths" env HEAL_TARGETS_OVERRIDE="$W/targets" python3 build/cleanup/pagecache-heal.py

@@ -1,0 +1,40 @@
+# vm  : builder@127.0.0.1:2222
+# cmd : cd ~builder/windfall && bash build/00-kernel.sh && uname -r && ls /boot/vmlinuz-* | wc -l
+# utc : Wednesday 18 November 2026 10:31:08 AM UTC
+[*] Disabling automatic updates for the rest of the build...
+[+] Automatic updates disabled
+[*] Pass 2: running 6.8.0-111-generic — removing every other kernel...
+(Reading database ... (Reading database ... 5%(Reading database ... 10%(Reading database ... 15%(Reading database ... 20%(Reading database ... 25%(Reading database ... 30%(Reading database ... 35%(Reading database ... 40%(Reading database ... 45%(Reading database ... 50%(Reading database ... 55%(Reading database ... 60%(Reading database ... 65%(Reading database ... 70%(Reading database ... 75%(Reading database ... 80%(Reading database ... 85%(Reading database ... 90%(Reading database ... 95%(Reading database ... 100%(Reading database ... 75838 files and directories currently installed.)
+Removing linux-generic (6.8.0-149.149) ...
+Removing linux-headers-generic (6.8.0-149.149) ...
+Removing linux-headers-6.8.0-149-generic (6.8.0-149.149) ...
+Removing linux-headers-6.8.0-149 (6.8.0-149.149) ...
+Removing linux-image-generic (6.8.0-149.149) ...
+Removing linux-image-6.8.0-149-generic (6.8.0-149.149) ...
+I: /boot/vmlinuz.old is now a symlink to vmlinuz-6.8.0-111-generic
+I: /boot/initrd.img.old is now a symlink to initrd.img-6.8.0-111-generic
+/etc/kernel/postrm.d/initramfs-tools:
+update-initramfs: Deleting /boot/initrd.img-6.8.0-149-generic
+/etc/kernel/postrm.d/zz-update-grub:
+Sourcing file `/etc/default/grub'
+Generating grub configuration file ...
+Found linux image: /boot/vmlinuz-6.8.0-111-generic
+Found initrd image: /boot/initrd.img-6.8.0-111-generic
+Warning: os-prober will not be executed to detect other bootable partitions.
+Systems on them will not be added to the GRUB boot configuration.
+Check GRUB_DISABLE_OS_PROBER documentation entry.
+Adding boot menu entry for UEFI Firmware Settings ...
+done
+Removing linux-modules-extra-6.8.0-149-generic (6.8.0-149.149) ...
+Removing linux-modules-6.8.0-149-generic (6.8.0-149.149) ...
+(Reading database ... (Reading database ... 5%(Reading database ... 10%(Reading database ... 15%(Reading database ... 20%(Reading database ... 25%(Reading database ... 30%(Reading database ... 35%(Reading database ... 40%(Reading database ... 45%(Reading database ... 50%(Reading database ... 55%(Reading database ... 60%(Reading database ... 65%(Reading database ... 70%(Reading database ... 75%(Reading database ... 80%(Reading database ... 85%(Reading database ... 90%(Reading database ... 95%(Reading database ... 100%(Reading database ... 37825 files and directories currently installed.)
+Purging configuration files for linux-image-6.8.0-149-generic (6.8.0-149.149) ...
+Purging configuration files for linux-modules-extra-6.8.0-149-generic (6.8.0-149.149) ...
+Purging configuration files for linux-modules-6.8.0-149-generic (6.8.0-149.149) ...
+Adding boot menu entry for UEFI Firmware Settings ...
+done
+[+] Only 6.8.0-111-generic is installed; it is held and is GRUB's default
+  Next: sudo make provision
+6.8.0-111-generic
+1
+# exit: 0
