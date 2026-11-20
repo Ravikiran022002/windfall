@@ -36,9 +36,27 @@ settled() { # the VM must be past boot before verify runs: a 20s-old box fails c
     echo ">>> VM never reported 90s of uptime"; return 1
 }
 
-COMMIT="$(git rev-parse --short HEAD)"
+# The commit to stamp on the snapshot is the one the VM was BUILT from, not HEAD:
+# work can land on the branch while a 40-minute build runs. Pass it explicitly and
+# prove the VM's build/ tree really is that commit, so the snapshot description
+# cannot claim a provenance the image does not have.
+#   BUILD_COMMIT=<sha> tools/p6-harden.sh
+COMMIT="${BUILD_COMMIT:-$("${SSH[@]}" 'cat ~/windfall/.build-commit 2>/dev/null')}"
+[[ -n "$COMMIT" ]] || { echo "no .build-commit on the VM; pass BUILD_COMMIT=<sha>"; exit 1; }
 [[ -z "$(git status --porcelain)" ]] || { echo "working tree is dirty; commit first"; exit 1; }
-echo ">>> hardening the build made from commit $COMMIT"
+git rev-parse --verify "$COMMIT^{commit}" >/dev/null 2>&1 || { echo "no such commit: $COMMIT"; exit 1; }
+tree_sum() { find build -type f -print0 | sort -z | xargs -0 sha256sum | sha256sum | cut -d' ' -f1; }
+WANT="$(T="$(mktemp -d)"; git archive "$COMMIT" build | tar -x -C "$T"; (cd "$T" && tree_sum); rm -rf "$T")"
+GOT="$("${SSH[@]}" 'cd ~/windfall && find build -type f -print0 | sort -z | xargs -0 sha256sum | sha256sum | cut -d" " -f1')"
+if [[ "$WANT" != "$GOT" ]]; then
+    echo ">>> the VM's build/ tree does not match commit $COMMIT"
+    echo ">>>   expected $WANT"
+    echo ">>>   on VM    $GOT"
+    echo ">>> refusing to harden: the exported image must have a known provenance."
+    echo ">>> either pass the right BUILD_COMMIT, or rebuild from base with tools/p6-build.sh."
+    exit 1
+fi
+echo ">>> VM build/ tree matches commit $COMMIT (sha256 $GOT)"
 
 step "P6.3 harden — FIRST EXECUTION ANYWHERE (I-13/14/15/17/21 all run for real here)"
 tools/vm.sh p6-harden 'cd ~builder/windfall && bash build/03-harden.sh' || exit 1

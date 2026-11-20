@@ -33,6 +33,10 @@ echo ">>> clean base check (expect pre-downgrade kernel, no developer, services 
 
 step "P6.2 copy repo"
 copy || exit 1
+# Stamp the provenance on the VM (.git is not copied). p6-harden.sh reads this so the
+# snapshot records the commit the image was BUILT from, even if the branch moves on
+# during the build. Outside build/, so it does not affect the tree checksum.
+"${SSH[@]}" "printf '%s\n' '$COMMIT' > ~/windfall/.build-commit" || exit 1
 "${SSH[@]}" 'grep -E "^BOX_NAME|^ENABLE_PAGECACHE_HEAL" ~/windfall/build/config.env'
 
 step "P6.2 kernel pass 1"
