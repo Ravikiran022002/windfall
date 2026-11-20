@@ -52,7 +52,7 @@ login() {  # login EMAIL PASSWORD -> token on stdout, or non-zero
 }
 
 # Anything that writes to the job queue, with a bounded retry on ONE transient
-# signature (I-23). Windmill answers /api/version before its v2 schema setup has
+# signature (I-25). Windmill answers /api/version before its v2 schema setup has
 # finished, and a write that lands in that window dies with:
 #   SqlErr: null value in column "__job_kind" of relation "v2_job_queue"
 #           violates not-null constraint @jobs.rs
@@ -208,7 +208,7 @@ if ! api GET "/w/$WS/schedules/get/f/ops/workspace_backup" >/dev/null 2>&1; then
     done
     [[ -n "$CRON" ]] || fail "Windmill accepted no 03:00 UTC cron form (preview: ${PREV:-none})"
     # enabled:true makes Windmill enqueue the next occurrence immediately, so this
-    # touches the job queue (I-23).
+    # touches the job queue (I-25).
     api_queue POST "/w/$WS/schedules/create" "$(jq -nc --arg c "$CRON" \
         '{path:"f/ops/workspace_backup",schedule:$c,timezone:"UTC",
           script_path:"f/ops/workspace_backup",is_flow:false,args:{},enabled:true}')" \

@@ -11,7 +11,7 @@ import http.server, json, sys, secrets
 
 BROKEN = "--broken-retire" in sys.argv
 # --queue-cold N : the first N writes that touch the job queue fail exactly as a real
-# 1.603.0 does while its v2 schema is still settling (I-23). Lets the suite prove the
+# 1.603.0 does while its v2 schema is still settling (I-25). Lets the suite prove the
 # seed retries that transient and still finishes.
 QUEUE_COLD = 0
 if "--queue-cold" in sys.argv:
@@ -111,7 +111,7 @@ class H(http.server.BaseHTTPRequestHandler):
             assert b["language"] == "bash" and b["content"]; scripts[b["path"]] = b; return self._send(201, "hash")
         if p.endswith("/schedules/create"):
             assert b["script_path"] in scripts and set(b) >= {"path","schedule","timezone","script_path","is_flow","args"}
-            # enabled:true enqueues the next run, so this is a job-queue write (I-23).
+            # enabled:true enqueues the next run, so this is a job-queue write (I-25).
             if queue_cold_hit():
                 return self._send(400, 'SqlErr: error returned from database: null value in '
                                        'column "__job_kind" of relation "v2_job_queue" '

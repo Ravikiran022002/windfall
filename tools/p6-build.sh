@@ -52,7 +52,7 @@ mkdir -p ~/windfall-secrets && chmod 700 ~/windfall-secrets
   && chmod 600 ~/windfall-secrets/credentials.txt \
   && echo ">>> credentials stored off-repo ($(wc -l < ~/windfall-secrets/credentials.txt) lines, mode 600)"
 
-step "P6.2 seed (first clean run with the I-23 queue retry)"
+step "P6.2 seed (first clean run with the I-25 queue retry)"
 tools/vm.sh p6-seed 'cd ~builder/windfall && bash build/02-seed-windmill.sh' || exit 1
 
 step "P6.2 pre-harden sanity"
