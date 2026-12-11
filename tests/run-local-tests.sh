@@ -94,9 +94,87 @@ t "seed re-runs after an interrupted first run (I-11)" \
              && ! grep -q 'Could not create' '$W/i11b.log' \
              && grep -q 'STILL logs in' '$W/i11b.log'"
 
+# I-25 regression. Windmill answers /api/version before its v2 schema has settled, and
+# a job-queue write in that window dies with a "__job_kind ... not-null" SqlErr. Only
+# a clean first run hits it, so the mock simulates the cold queue for the first two
+# such writes (schedules/create, then jobs/run). The seed must retry and still finish.
+python3 tests/mock_windmill_api.py 18004 --queue-cold 2 & sleep 1
+WM_API_OVERRIDE="http://127.0.0.1:18004/api" WM_ADMIN_CACHE="$W/wm-admin-i23" \
+    bash build/02-seed-windmill.sh > "$W/i23.log" 2>&1
+t "seed retries a cold job queue and completes (I-25)" \
+    bash -c "grep -q 'job queue not ready yet' '$W/i23.log' \
+             && grep -q 'Nightly schedule present' '$W/i23.log' \
+             && grep -q 'Stage 2 complete' '$W/i23.log'"
+
+# ── listener check (I-26) ────────────────────────────────────────────────────
+# harden's "is sshd listening?" test was `ss -ltnH | grep -q ':22$'`, which can
+# never match because each line continues with the peer column. It aborted the
+# first real harden run while sshd was listening perfectly well. The fixtures
+# below are REAL `ss -ltnH` output captured from the box, so the parsing is tested
+# against the format that actually broke rather than an idealised one.
+# The function and the fixtures must be EXPORTED: `t` runs each case in a fresh
+# `bash -c`, so without this the function is simply undefined there -- and the three
+# negative cases below would then "pass" because the command does not exist rather
+# than because the check works. (That happened while writing these tests.)
+# shellcheck source=../build/lib/common.sh
+. build/lib/common.sh
+export -f wildcard_listener_on
+export WILDCARD='LISTEN 0      128          0.0.0.0:22        0.0.0.0:*
+LISTEN 0      128             [::]:22           [::]:*'
+export LOOPBACK='LISTEN 0      128        127.0.0.1:22        0.0.0.0:*'
+t "[regression demo] the old ':22\$' expression misses a real listener" \
+    bash -c "! grep -q ':22\$' <<< \"\$WILDCARD\""
+t "wildcard_listener_on accepts a real 0.0.0.0:22 listener" \
+    bash -c "wildcard_listener_on 22 <<< \"\$WILDCARD\""
+t "wildcard_listener_on accepts an IPv6-only [::]:22 listener" \
+    bash -c "wildcard_listener_on 22 <<< 'LISTEN 0 128 [::]:22 [::]:*'"
+# A loopback-only sshd passes a naive port test and still ships an unreachable box.
+t "wildcard_listener_on REJECTS a loopback-only listener" \
+    bash -c "! wildcard_listener_on 22 <<< \"\$LOOPBACK\""
+t "wildcard_listener_on REJECTS no listener at all" \
+    bash -c "! wildcard_listener_on 22 <<< 'LISTEN 0 128 0.0.0.0:80 0.0.0.0:*'"
+t "wildcard_listener_on does not confuse :122 with :22" \
+    bash -c "! wildcard_listener_on 22 <<< 'LISTEN 0 128 0.0.0.0:122 0.0.0.0:*'"
+
 # ── self-heal script ─────────────────────────────────────────────────────────
 printf '# c\n/usr/bin/su\n/etc/passwd\n/nonexistent\n' > "$W/targets"
 t "pagecache-heal runs and tolerates missing paths" env HEAL_TARGETS_OVERRIDE="$W/targets" python3 build/cleanup/pagecache-heal.py
+
+# ── shipped config cleanliness & finalize REPO_DIR guard ─────────────────────
+t "windmill.service contains no HTB/CVE/build commentary" \
+    bash -c "! grep -qiE 'HTB|CVE|intended|01-provision|config\.env|I-[0-9]{2}' build/systemd/windmill.service"
+t "haproxy.cfg contains no HTB/CVE/build commentary" \
+    bash -c "! grep -qiE 'HTB|CVE|intended|01-provision|config\.env|I-[0-9]{2}' build/haproxy/haproxy.cfg"
+
+export -f safe_repo_dir
+t "safe_repo_dir rejects /"                    bash -c "! safe_repo_dir /"
+t "safe_repo_dir rejects /root"                bash -c "! safe_repo_dir /root"
+t "safe_repo_dir rejects /home"                bash -c "! safe_repo_dir /home"
+t "safe_repo_dir rejects /home/builder"        bash -c "! safe_repo_dir /home/builder"
+t "safe_repo_dir rejects /home/builder/"       bash -c "! safe_repo_dir /home/builder/"
+t "safe_repo_dir allows /home/builder/windfall" bash -c "safe_repo_dir /home/builder/windfall"
+
+# ── spoiler check against the RENDERED configs (what the box ships) ──────────
+# The two tests above grep the TEMPLATES, where __BOX_FQDN__ hides the domain. On a
+# built box provision renders it to $BOX_FQDN, and verify's first spoiler regex (a
+# bare case-insensitive "HTB") matched "sluice.htb" -- failing every correct build.
+# Render exactly as 01-provision.sh does, then run the same function verify runs.
+export -f no_build_spoilers; export BOX_FQDN
+sed "s/__BOX_FQDN__/$BOX_FQDN/g; s/__WM_PORT__/$WM_PORT/g" build/haproxy/haproxy.cfg > "$W/r-haproxy.cfg"
+cp build/systemd/windmill.service "$W/r-windmill.service"
+sed -n '/^cat > \/etc\/ssh\/sshd_config.d\/00-hardening.conf/,/^EOF/p' build/03-harden.sh | sed '1d;$d' > "$W/r-sshd.conf"
+t "[regression demo] the first spoiler regex flags the rendered proxy config" \
+    bash -c "grep -qiE 'HTB|CVE|intended|01-provision|config\.env|I-[0-9]{2}' '$W/r-haproxy.cfg'"
+t "no_build_spoilers passes the rendered haproxy/windmill/sshd configs" \
+    no_build_spoilers "$W/r-haproxy.cfg" "$W/r-windmill.service" "$W/r-sshd.conf"
+# It must still catch real commentary, including on a line that also names the box.
+{ cat "$W/r-haproxy.cfg"; echo "    # the intended path reads /home/developer on $BOX_FQDN"; } > "$W/r-spoiled.cfg"
+t "no_build_spoilers still catches commentary next to the FQDN" \
+    bash -c "! no_build_spoilers '$W/r-spoiled.cfg'"
+t "no_build_spoilers still catches an 'HTB instance' comment" \
+    bash -c "! no_build_spoilers <(echo '# ceiling for a 2 GB / 2 CPU HTB instance')"
+t "no_build_spoilers treats a missing file as a failure, not as clean" \
+    bash -c "! no_build_spoilers '$W/r-haproxy.cfg' '$W/does-not-exist'"
 
 echo; echo "local tests: $PASS passed / $FAIL failed"
 [[ $FAIL -eq 0 ]]

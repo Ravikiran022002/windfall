@@ -1,7 +1,11 @@
-# Windfall — build, deploy, reset, troubleshoot
+# Sluice — build, deploy, reset, troubleshoot
 
-> Spoiler-free: deploy and test the box without reading the solution. Internal
-> document. Do not submit.
+> **Beginner-friendly Operator & Player Guide:** For step-by-step instructions on
+> importing the OVA, configuring `vboxnet0`, connecting from Kali/Parrot, starting,
+> stopping, resetting, and verifying connectivity, see
+> [docs/OPERATOR-AND-PLAYER-GUIDE.md](OPERATOR-AND-PLAYER-GUIDE.md).
+
+> Developer build reference. Internal document — do not submit to HTB.
 
 ## 1. Requirements
 
@@ -86,7 +90,7 @@ exactly what an HTB VPN user sees, with the differences in §6.
 | Area | Local | HTB | Consequence |
 |---|---|---|---|
 | Hypervisor / NIC model | yours | HTB's | Handled by `eth0` naming; verify after import (HTB QA). |
-| Instance sharing | single player | free/VIP servers are shared | In-memory changes by one player can affect others; see QA-03. |
+| Instance sharing | single player | dedicated per-player (HTB Dedispawn, Jan 2026) | Each player gets an isolated instance; `ENABLE_PAGECACHE_HEAL=0` (H0.4). |
 | Reset | your snapshot | HTB reverts on schedule / vote | Same mechanism. |
 | Network | host-only | VPN, many players | Brute-force / scanning load is HTB's concern; nothing on the box rate-limits. |
 | Flags | static from build | rotated by HTB | Irrelevant to the path. |

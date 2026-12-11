@@ -112,16 +112,16 @@ no race, no offset leak — so it does not flake on a shared platform.
 HTB defines Easy as roughly 2–3 steps, exploitation of a CVE with existing public
 tooling, a clear path, no binary exploitation, and at most basic scripting.
 
-Windfall is **two** meaningful steps. The foothold is a documented CVE reachable
-with a single `curl`, found by reading the version off the app's own API. The root
-step is a public PoC selected by reading `uname -r`. The only technique the player
-must supply themselves is a correctly sized traversal through the proxy, which is
-standard and widely documented. There is no custom binary, no cracking, no brute force, and no fuzzing
+Sluice is **two** meaningful steps. The foothold is a documented CVE reachable
+with a single `curl` or unmodified public tooling (HAProxy forwards paths untouched
+at any depth ≥ 3, including the public tools' hard-coded depth 6), found by reading
+the version off the app's own API. The root step is a public PoC selected by reading
+`uname -r`. There is no custom binary, no cracking, no brute force, and no fuzzing
 beyond an initial port scan.
 
 It is not *trivial*: the player still has to fingerprint a product they may not know,
-find the right advisory, work out why the proxy rejects an over-long payload, and
-correctly identify the kernel as in range. That is the right shape for Easy.
+find the right advisory, enumerate `/etc/passwd` to locate `developer`'s readable key,
+and correctly identify the kernel as in range. That is the right shape for Easy.
 
 ---
 

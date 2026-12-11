@@ -1,4 +1,4 @@
-# Windfall — technical architecture
+# Sluice — technical architecture
 
 > Internal build documentation. Do not submit. Spoiler level: **names components, not
 > the solution.** The attack chain is in `design/BLUEPRINT.md` (spoilers).
@@ -13,7 +13,7 @@
                  ▼                              ▼
           ┌────────────┐              ┌──────────────────┐
           │  OpenSSH   │              │     HAProxy      │  other Host / bare IP: 301 → http://sluice.htb/
-          │ key-only,  │              │  vhost windfall  │  sluice.htb: reverse proxy,
+          │ key-only,  │              │  vhost sluice    │  sluice.htb: reverse proxy,
           │ no root    │              │  .htb            │  forwards the path untouched (stock HAProxy)
           └────────────┘              └────────┬─────────┘
                                                │ 127.0.0.1:8000

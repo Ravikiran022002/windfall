@@ -1,0 +1,22 @@
+# vm  : builder@127.0.0.1:2222
+# cmd : A=http://127.0.0.1:8000/api
+P="$(cat /root/.windfall-wm-admin)"
+T="$(curl -s -X POST $A/auth/login -H "Content-Type: application/json" -d "{\"email\":\"admin@sluice.htb\",\"password\":\"$P\"}" | tr -d \")"
+H="Authorization: Bearer $T"
+echo "=== pending/queued jobs (dependency jobs?) ==="
+curl -s -H "$H" "$A/w/default/jobs/queue/list" | grep -oE "\"(job_kind|script_path|running|success)\":(\"[^\"]*\"|true|false)" | head -12
+echo; echo "=== completed jobs so far ==="
+curl -s -H "$H" "$A/w/default/jobs/completed/list?per_page=10" | grep -oE "\"(job_kind|script_path|success)\":(\"[^\"]*\"|true|false)" | head -12
+echo; echo "=== RETRY the identical schedules/create now ==="
+curl -s -o /tmp/sr -w "HTTP %{http_code}\n" -X POST "$A/w/default/schedules/create" -H "$H" -H "Content-Type: application/json" \
+  -d "{\"path\":\"f/ops/workspace_backup\",\"schedule\":\"0 0 3 * * *\",\"timezone\":\"UTC\",\"script_path\":\"f/ops/workspace_backup\",\"is_flow\":false,\"args\":{},\"enabled\":true}"
+head -c 300 /tmp/sr; echo
+# utc : Wednesday 18 November 2026 10:37:04 AM UTC
+=== pending/queued jobs (dependency jobs?) ===
+
+=== completed jobs so far ===
+
+=== RETRY the identical schedules/create now ===
+HTTP 200
+f/ops/workspace_backup
+# exit: 0

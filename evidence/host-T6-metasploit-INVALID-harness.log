@@ -1,0 +1,151 @@
+# P6 step 5a (Metasploit half) - modules UNMODIFIED
+# utc    : Friday 20 November 2026 05:41:59 PM UTC
+# commit : 4ffd895d1656488358aec5748c65875a98f7c5b4   (git status --porcelain empty)
+# msf    : 
+# target : http://sluice.htb:8080 via 127.0.0.1:8080 (NAT forward -> VM :80 -> HAProxy)
+# NOTE: these modules print their own [+]/[-]; read the body, not the exit code.
+
+### INTENDED: file_read /etc/passwd
+$ msfconsole: use auxiliary/gather/windmill_file_read; set ACTION READ; set FILEPATH /etc/passwd; run
+Loaded 0 modules:
+RHOSTS => 127.0.0.1
+RPORT => 8080
+VHOST => sluice.htb
+[!] Changing the SSL option's value may require changing RPORT!
+SSL => false
+[-] No results from search
+[-] Failed to load module: auxiliary/gather/windmill_file_read
+ACTION => READ
+FILEPATH => /etc/passwd
+[-] Unknown command: run. Run the help command for more details.
+[msfconsole exit 0]
+
+### INTENDED: file_read developer id_rsa
+$ msfconsole: use auxiliary/gather/windmill_file_read; set ACTION READ; set FILEPATH /home/developer/.ssh/id_rsa; run
+Loaded 0 modules:
+RHOSTS => 127.0.0.1
+RPORT => 8080
+VHOST => sluice.htb
+[!] Changing the SSL option's value may require changing RPORT!
+SSL => false
+[-] No results from search
+[-] Failed to load module: auxiliary/gather/windmill_file_read
+ACTION => READ
+FILEPATH => /home/developer/.ssh/id_rsa
+[-] Unknown command: run. Run the help command for more details.
+[msfconsole exit 0]
+
+### MUST FAIL: file_read /root/root.txt
+$ msfconsole: use auxiliary/gather/windmill_file_read; set ACTION READ; set FILEPATH /root/root.txt; run
+Loaded 0 modules:
+RHOSTS => 127.0.0.1
+RPORT => 8080
+VHOST => sluice.htb
+[!] Changing the SSL option's value may require changing RPORT!
+SSL => false
+[-] No results from search
+[-] Failed to load module: auxiliary/gather/windmill_file_read
+ACTION => READ
+FILEPATH => /root/root.txt
+[-] Unknown command: run. Run the help command for more details.
+[msfconsole exit 0]
+
+### MUST FAIL: file_read developer user.txt
+$ msfconsole: use auxiliary/gather/windmill_file_read; set ACTION READ; set FILEPATH /home/developer/user.txt; run
+Loaded 0 modules:
+RHOSTS => 127.0.0.1
+RPORT => 8080
+VHOST => sluice.htb
+[!] Changing the SSL option's value may require changing RPORT!
+SSL => false
+[-] No results from search
+[-] Failed to load module: auxiliary/gather/windmill_file_read
+ACTION => READ
+FILEPATH => /home/developer/user.txt
+[-] Unknown command: run. Run the help command for more details.
+[msfconsole exit 0]
+
+### MUST FAIL: file_read /etc/shadow
+$ msfconsole: use auxiliary/gather/windmill_file_read; set ACTION READ; set FILEPATH /etc/shadow; run
+Loaded 0 modules:
+RHOSTS => 127.0.0.1
+RPORT => 8080
+VHOST => sluice.htb
+[!] Changing the SSL option's value may require changing RPORT!
+SSL => false
+[-] No results from search
+[-] Failed to load module: auxiliary/gather/windmill_file_read
+ACTION => READ
+FILEPATH => /etc/shadow
+[-] Unknown command: run. Run the help command for more details.
+[msfconsole exit 0]
+
+### MUST FAIL: file_read DUMP_ALL (postgres raw files)
+$ msfconsole: use auxiliary/gather/windmill_file_read; set ACTION DUMP_ALL; run
+Loaded 0 modules:
+RHOSTS => 127.0.0.1
+RPORT => 8080
+VHOST => sluice.htb
+[!] Changing the SSL option's value may require changing RPORT!
+SSL => false
+[-] No results from search
+[-] Failed to load module: auxiliary/gather/windmill_file_read
+ACTION => DUMP_ALL
+[-] Unknown command: run. Run the help command for more details.
+[msfconsole exit 0]
+
+### MUST FAIL: windmill_sqli with no credentials
+$ msfconsole: use auxiliary/gather/windmill_sqli; run
+Loaded 0 modules:
+RHOSTS => 127.0.0.1
+RPORT => 8080
+VHOST => sluice.htb
+[!] Changing the SSL option's value may require changing RPORT!
+SSL => false
+[-] No results from search
+[-] Failed to load module: auxiliary/gather/windmill_sqli
+[-] Unknown command: run. Run the help command for more details.
+[msfconsole exit 0]
+
+### MUST FAIL: path_traversal_rce check
+$ msfconsole: use exploit/linux/http/windmill_path_traversal_rce; check
+Loaded 0 modules:
+RHOSTS => 127.0.0.1
+RPORT => 8080
+VHOST => sluice.htb
+[!] Changing the SSL option's value may require changing RPORT!
+SSL => false
+[-] No results from search
+[-] Failed to load module: exploit/linux/http/windmill_path_traversal_rce
+[-] Unknown command: check. Run the help command for more details.
+[msfconsole exit 0]
+
+### MUST FAIL: path_traversal_rce exploit
+$ msfconsole: use exploit/linux/http/windmill_path_traversal_rce; set payload cmd/unix/generic; set CMD id; run
+Loaded 0 modules:
+RHOSTS => 127.0.0.1
+RPORT => 8080
+VHOST => sluice.htb
+[!] Changing the SSL option's value may require changing RPORT!
+SSL => false
+[-] No results from search
+[-] Failed to load module: exploit/linux/http/windmill_path_traversal_rce
+payload => cmd/unix/generic
+CMD => id
+[-] Unknown command: run. Run the help command for more details.
+[msfconsole exit 0]
+
+### MUST FAIL: sqli_rce with no credentials
+$ msfconsole: use exploit/linux/http/windmill_sqli_rce; set payload cmd/unix/generic; set CMD id; run
+Loaded 0 modules:
+RHOSTS => 127.0.0.1
+RPORT => 8080
+VHOST => sluice.htb
+[!] Changing the SSL option's value may require changing RPORT!
+SSL => false
+[-] No results from search
+[-] Failed to load module: exploit/linux/http/windmill_sqli_rce
+payload => cmd/unix/generic
+CMD => id
+[-] Unknown command: run. Run the help command for more details.
+[msfconsole exit 0]

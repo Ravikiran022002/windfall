@@ -53,7 +53,7 @@ by `make finalize`**. Copy it off first. Windmill app admin `admin@sluice.htb`
 | HAProxy | `haproxy.service` | `haproxy` (chrooted) | `0.0.0.0:80` | Only public HTTP listener; vhost `sluice.htb`, stock reverse proxy; other Host / bare IP → 301. |
 | Windmill | `windmill.service` | `windmill` | `127.0.0.1:8000` | **Intentionally vulnerable 1.603.0** (CVE-2026-29059). Stock upstream binary, no source to attach. |
 | PostgreSQL 16 | `postgresql.service` | `postgres` | `127.0.0.1:5432` | Windmill's datastore. Not on the attack path. |
-| OpenSSH | `ssh.service` | `root` | `0.0.0.0:22` | Key-only, `PermitRootLogin no` (drop-in `00-windfall.conf`). |
+| OpenSSH | `ssh.service` | `root` | `0.0.0.0:22` | Key-only, `PermitRootLogin no` (drop-in `00-hardening.conf`). |
 
 `windmill.service`: `NoNewPrivileges`, `PrivateTmp`, `ProtectSystem=full`,
 `ProtectKernelModules`, `RestrictSUIDSGID`, `MemoryMax=1200M`, `CPUQuota=150%`.

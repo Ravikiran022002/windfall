@@ -89,6 +89,18 @@ KbdInteractiveAuthentication no
 PermitRootLogin no
 PubkeyAuthentication yes
 EOF
+# The host keys were generated when the OS was installed, so their comment carries
+# the install-time hostname (root@windfall on this build -- the public exploit's name).
+# The .pub files are world-readable, so the player can read that through the
+# foothold. Relabel them with the box's name. The keys and their fingerprints are
+# unchanged (ssh-keygen -c only rewrites the comment), so nothing that already
+# trusts this host key -- the build tooling's known_hosts included -- breaks.
+for K in /etc/ssh/ssh_host_*_key; do
+    [[ -f "$K" ]] || continue
+    ssh-keygen -q -c -C "root@$BOX_NAME" -P "" -f "$K" >/dev/null \
+        || fail "could not relabel the comment on $K"
+done
+ok "SSH host keys labelled root@$BOX_NAME"
 sshd -t || fail "sshd config invalid"
 EFFECTIVE="$(sshd -T 2>/dev/null)"
 grep -qx 'passwordauthentication no' <<< "$EFFECTIVE" || fail "sshd still allows passwords"
@@ -105,7 +117,8 @@ fi
 systemctl enable ssh
 systemctl restart ssh
 [[ "$(systemctl is-enabled ssh)" == "enabled" ]] || fail "ssh.service is not enabled: $(systemctl is-enabled ssh)"
-ss -ltnH | grep -q ':22$' || fail "nothing is listening on 22 after restarting sshd"
+ss -ltnH | wildcard_listener_on 22 \
+    || fail "no externally reachable listener on 22 after restarting sshd: $(ss -ltnH | awk '{print $4}' | tr '\n' ' ')"
 ok "SSH is key-only, no root login, enabled as a standalone daemon (checked with sshd -T)"
 
 # ─── 4. cloud-init ────────────────────────────────────────────────────────────
@@ -160,7 +173,12 @@ EOF
 # mark everything manual first so 'autoremove' cannot cascade into real packages.
 # shellcheck disable=SC2046
 apt-mark manual $(apt-mark showauto) >/dev/null 2>&1 || true
-apt-get purge -y -qq netplan.io &>/dev/null || true
+# I-21 pattern: guard on "installed", then let a real purge failure abort. The old
+# `|| true` here hid it; verify's "netplan removed" check would still have caught the
+# result, but at the end of a 40-minute run instead of at the line that failed.
+if dpkg -s netplan.io &>/dev/null; then
+    apt-get purge -y -qq netplan.io &>/dev/null || fail "could not purge netplan.io"
+fi
 rm -rf /etc/netplan
 systemctl disable systemd-networkd.service systemd-networkd.socket systemd-networkd-wait-online.service &>/dev/null || true
 systemctl enable networking.service &>/dev/null
@@ -170,8 +188,7 @@ ok "ifupdown on eth0 configured (effective after reboot); netplan removed"
 info "Neutralising shell history..."
 for H in /root /home/*; do
     [[ -d "$H" ]] || continue
-    for F in .bash_history .zsh_history .python_history .psql_history .mysql_history \
-             .lesshst .viminfo .sqlite_history .wget-hsts; do
+    for F in "${HISTORY_FILES[@]}"; do
         rm -f "$H/$F"
         ln -sf /dev/null "$H/$F"
         chown -h root:root "$H/$F"
@@ -184,6 +201,17 @@ ok "History files symlinked to /dev/null and root-owned"
 rm -f "/home/$DEV_USER/notes.txt"   # no planted TODO/hint files
 
 systemctl restart postgresql windmill haproxy
+# I-08 class: don't announce success while a service is dead. The post-reboot verify
+# would catch it, but then the failure is 40 minutes from its cause. Windmill takes a
+# few seconds to come up, so poll rather than test once.
+for S in postgresql windmill haproxy; do
+    for _ in $(seq 1 15); do
+        systemctl is-active --quiet "$S" && break
+        sleep 2
+    done
+    systemctl is-active --quiet "$S" || fail "$S is not running after harden restarted it"
+done
+ok "postgresql, windmill and haproxy all came back after the restart"
 echo ""
 ok "Stage 3 complete."
 warn "Reboot now (network naming changes), then: sudo make verify"

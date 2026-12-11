@@ -1,0 +1,52 @@
+# vm  : builder@127.0.0.1:2222
+# cmd : cd ~builder/windfall && bash build/03-harden.sh
+# utc : Friday 20 November 2026 07:09:04 AM UTC
+[*] Re-asserting kernel and kmod holds...
+[+] Kernel 6.8.0-111-generic and kmod held; algif_aead loadable
+[*] Checking that nothing except the held packages is out of date...
+[+] No pending upgrades outside the holds
+[*] Closing unintended paths...
+(Reading database ... (Reading database ... 5%(Reading database ... 10%(Reading database ... 15%(Reading database ... 20%(Reading database ... 25%(Reading database ... 30%(Reading database ... 35%(Reading database ... 40%(Reading database ... 45%(Reading database ... 50%(Reading database ... 55%(Reading database ... 60%(Reading database ... 65%(Reading database ... 70%(Reading database ... 75%(Reading database ... 80%(Reading database ... 85%(Reading database ... 90%(Reading database ... 95%(Reading database ... 100%(Reading database ... 40689 files and directories currently installed.)
+Removing ubuntu-server-minimal (1.539.2) ...
+Removing snapd (2.78+ubuntu24.04) ...
+Stopping 'snapd.service', but its triggering units are still active:
+snapd.socket
+Processing triggers for dbus (1.14.10-4ubuntu4.1) ...
+(Reading database ... (Reading database ... 5%(Reading database ... 10%(Reading database ... 15%(Reading database ... 20%(Reading database ... 25%(Reading database ... 30%(Reading database ... 35%(Reading database ... 40%(Reading database ... 45%(Reading database ... 50%(Reading database ... 55%(Reading database ... 60%(Reading database ... 65%(Reading database ... 70%(Reading database ... 75%(Reading database ... 80%(Reading database ... 85%(Reading database ... 90%(Reading database ... 95%(Reading database ... 100%(Reading database ... 40584 files and directories currently installed.)
+Purging configuration files for snapd (2.78+ubuntu24.04) ...
+rmdir: failed to remove '/etc/systemd/system/snapd.mounts.target.wants': No such file or directory
+Discarding preserved snap namespaces
+Final directory cleanup
+Removing extra snap-confine apparmor rules
+Removing snapd cache
+Removing snapd state
+[+] snapd removed
+(Reading database ... (Reading database ... 5%(Reading database ... 10%(Reading database ... 15%(Reading database ... 20%(Reading database ... 25%(Reading database ... 30%(Reading database ... 35%(Reading database ... 40%(Reading database ... 45%(Reading database ... 50%(Reading database ... 55%(Reading database ... 60%(Reading database ... 65%(Reading database ... 70%(Reading database ... 75%(Reading database ... 80%(Reading database ... 85%(Reading database ... 90%(Reading database ... 95%(Reading database ... 100%(Reading database ... 40575 files and directories currently installed.)
+Removing lxd-installer (4ubuntu0.1) ...
+(Reading database ... (Reading database ... 5%(Reading database ... 10%(Reading database ... 15%(Reading database ... 20%(Reading database ... 25%(Reading database ... 30%(Reading database ... 35%(Reading database ... 40%(Reading database ... 45%(Reading database ... 50%(Reading database ... 55%(Reading database ... 60%(Reading database ... 65%(Reading database ... 70%(Reading database ... 75%(Reading database ... 80%(Reading database ... 85%(Reading database ... 90%(Reading database ... 95%(Reading database ... 100%(Reading database ... 40566 files and directories currently installed.)
+Purging configuration files for lxd-installer (4ubuntu0.1) ...
+[+] lxd-installer removed (snap wrapper for /sbin/lxd, /sbin/lxc)
+(Reading database ... (Reading database ... 5%(Reading database ... 10%(Reading database ... 15%(Reading database ... 20%(Reading database ... 25%(Reading database ... 30%(Reading database ... 35%(Reading database ... 40%(Reading database ... 45%(Reading database ... 50%(Reading database ... 55%(Reading database ... 60%(Reading database ... 65%(Reading database ... 70%(Reading database ... 75%(Reading database ... 80%(Reading database ... 85%(Reading database ... 90%(Reading database ... 95%(Reading database ... 100%(Reading database ... 40566 files and directories currently installed.)
+Removing software-properties-common (0.99.49.4) ...
+Removing packagekit-tools (1.2.8-2ubuntu1.5) ...
+Removing packagekit (1.2.8-2ubuntu1.5) ...
+Processing triggers for dbus (1.14.10-4ubuntu4.1) ...
+(Reading database ... (Reading database ... 5%(Reading database ... 10%(Reading database ... 15%(Reading database ... 20%(Reading database ... 25%(Reading database ... 30%(Reading database ... 35%(Reading database ... 40%(Reading database ... 45%(Reading database ... 50%(Reading database ... 55%(Reading database ... 60%(Reading database ... 65%(Reading database ... 70%(Reading database ... 75%(Reading database ... 80%(Reading database ... 85%(Reading database ... 90%(Reading database ... 95%(Reading database ... 100%(Reading database ... 40501 files and directories currently installed.)
+Purging configuration files for software-properties-common (0.99.49.4) ...
+Purging configuration files for packagekit (1.2.8-2ubuntu1.5) ...
+Processing triggers for dbus (1.14.10-4ubuntu4.1) ...
+(Reading database ... (Reading database ... 5%(Reading database ... 10%(Reading database ... 15%(Reading database ... 20%(Reading database ... 25%(Reading database ... 30%(Reading database ... 35%(Reading database ... 40%(Reading database ... 45%(Reading database ... 50%(Reading database ... 55%(Reading database ... 60%(Reading database ... 65%(Reading database ... 70%(Reading database ... 75%(Reading database ... 80%(Reading database ... 85%(Reading database ... 90%(Reading database ... 95%(Reading database ... 100%(Reading database ... 40495 files and directories currently installed.)
+Removing libgstreamer1.0-0:amd64 (1.24.2-1ubuntu0.2) ...
+Processing triggers for libc-bin (2.39-0ubuntu8.12) ...
+[+] PackageKit and libgstreamer removed (dropped gst-ptp-helper's capabilities)
+[+] Unintended paths closed
+[*] Configuring SSH...
+Removed "/etc/systemd/system/ssh.service.requires/ssh.socket".
+Removed "/etc/systemd/system/sockets.target.wants/ssh.socket".
+[+] ssh.socket disabled (was socket-activating sshd on demand)
+Synchronizing state of ssh.service with SysV service script with /usr/lib/systemd/systemd-sysv-install.
+Executing: /usr/lib/systemd/systemd-sysv-install enable ssh
+Created symlink /etc/systemd/system/sshd.service → /usr/lib/systemd/system/ssh.service.
+Created symlink /etc/systemd/system/multi-user.target.wants/ssh.service → /usr/lib/systemd/system/ssh.service.
+[-] nothing is listening on 22 after restarting sshd
+# exit: 1

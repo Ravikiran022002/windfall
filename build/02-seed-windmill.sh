@@ -51,6 +51,32 @@ login() {  # login EMAIL PASSWORD -> token on stdout, or non-zero
     TOKEN="" api POST /auth/login "$body" 2>/dev/null | tr -d '"'
 }
 
+# Anything that writes to the job queue, with a bounded retry on ONE transient
+# signature (I-25). Windmill answers /api/version before its v2 schema setup has
+# finished, and a write that lands in that window dies with:
+#   SqlErr: null value in column "__job_kind" of relation "v2_job_queue"
+#           violates not-null constraint @jobs.rs
+# Proven transient: the identical request returned 200 about a minute later. Earlier
+# builds hid it because repeated failed seed runs gave the schema time to settle, so
+# this only shows on a clean first run — exactly what P6 is.
+# Deliberately narrow: any other error fails on the first attempt, so this cannot
+# mask a genuine API or payload fault.
+api_queue() {  # api_queue METHOD PATH [BODY]  -> stdout on success
+    local m="$1" p="$2" b="${3:-}" i out
+    for i in $(seq 1 30); do          # up to ~60 s
+        if out="$(api "$m" "$p" "$b" 2>&1)"; then printf '%s' "$out"; return 0; fi
+        grep -qE '__job_kind|v2_job_queue|SqlErr' <<< "$out" \
+            || { printf '%s\n' "$out" >&2; return 1; }
+        # stderr, not stdout: callers use `api_queue ... >/dev/null` to discard the
+        # response body, which would otherwise swallow this notice and make a real
+        # retry invisible in the build log.
+        [[ $i -eq 1 ]] && info "  job queue not ready yet (Windmill still finishing its schema); retrying" >&2
+        sleep 2
+    done
+    printf '%s\n' "$out" >&2
+    return 1
+}
+
 login_code() {  # HTTP status of a login attempt
     curl -s -o /dev/null -w '%{http_code}' -X POST "$API/auth/login" \
         -H 'Content-Type: application/json' \
@@ -181,7 +207,9 @@ if ! api GET "/w/$WS/schedules/get/f/ops/workspace_backup" >/dev/null 2>&1; then
         if jq -e '.[0] | test("T03:00:00")' <<< "$PREV" >/dev/null 2>&1; then CRON="$c"; break; fi
     done
     [[ -n "$CRON" ]] || fail "Windmill accepted no 03:00 UTC cron form (preview: ${PREV:-none})"
-    api POST "/w/$WS/schedules/create" "$(jq -nc --arg c "$CRON" \
+    # enabled:true makes Windmill enqueue the next occurrence immediately, so this
+    # touches the job queue (I-25).
+    api_queue POST "/w/$WS/schedules/create" "$(jq -nc --arg c "$CRON" \
         '{path:"f/ops/workspace_backup",schedule:$c,timezone:"UTC",
           script_path:"f/ops/workspace_backup",is_flow:false,args:{},enabled:true}')" \
         >/dev/null || fail "Could not create schedule"
@@ -190,7 +218,7 @@ fi
 ok "Nightly schedule present (03:00 UTC)"
 
 # Run the backup once so the workspace has real job history instead of an empty list.
-api POST "/w/$WS/jobs/run/p/f/ops/workspace_backup" '{}' >/dev/null \
+api_queue POST "/w/$WS/jobs/run/p/f/ops/workspace_backup" '{}' >/dev/null \
     && ok "Ran f/ops/workspace_backup once" || warn "Could not trigger a first backup run"
 
 # ─── 6. Retire the first-run account ──────────────────────────────────────────
