@@ -1,0 +1,116 @@
+# vm  : builder@127.0.0.1:2222
+# cmd : cd ~builder/windfall && bash build/verify.sh
+# utc : Friday 11 December 2026 04:15:24 PM UTC
+
+── Platform requirements ─────────────────────────────
+ PASS  OS is Ubuntu 24.04
+ PASS  hostname is exactly 'sluice'
+ PASS  sluice.htb resolves locally
+ PASS  SSH host keys labelled root@sluice
+ PASS  locale is en_US.UTF-8
+ PASS  timezone is UTC
+ PASS  root filesystem used < 15 GB
+ PASS  virtual disk(s) total <= 20 GiB (HTB HDD limit)
+ PASS  RAM visible to the OS <= 2 GB
+ PASS  vCPUs <= 2
+ PASS  netplan removed
+ PASS  /etc/network/interfaces uses eth0
+ PASS  a DHCP client for ifupdown is installed
+ PASS  eth0 exists and has an IPv4 address
+ PASS  cloud-init not active
+
+── Flags ─────────────────────────────
+ PASS  user.txt is 32 lowercase hex
+ PASS  root.txt is 32 lowercase hex
+ PASS  user.txt owned root:developer (HTB must)
+ PASS  user.txt mode 640
+ PASS  root.txt owned root:root (HTB must)
+ PASS  root.txt mode 640
+ PASS  developer can read user.txt
+ PASS  flags differ
+
+── Services and exposure ─────────────────────────────
+ PASS  haproxy active and enabled
+ PASS  windmill active and enabled
+ PASS  postgresql active and enabled
+ PASS  ssh active and enabled
+ PASS  windmill runs as 'windmill'
+ PASS  external TCP listeners are exactly 22,80
+ PASS  no external UDP listeners (except DHCP client)
+ PASS  IP / unknown Host is redirected to sluice.htb
+ PASS  sluice.htb serves the Windmill UI
+ PASS  SSH: passwords disabled (effective)
+ PASS  SSH: root login disabled (effective)
+
+── Foothold (intended) ─────────────────────────────
+ PASS  Windmill reports v1.603.0
+ PASS  traversal reads /etc/passwd via the proxy
+ PASS  traversal reveals developer
+ PASS  literal ../ (no encoding) also works
+ PASS  public-tool depth 6 (..%2F x6) works
+ PASS  nginx not installed (HAProxy is the front end)
+ PASS  traversal reads developer id_rsa
+ PASS  stolen key logs in over SSH
+ PASS  vendor default login rejected (4xx)
+
+── Step-skips through the file read (each MUST fail) ─────────────────────────────
+ PASS  cannot read /root/root.txt
+ PASS  cannot read /home/developer/user.txt
+ PASS  cannot read /etc/shadow
+ PASS  cannot read /proc/1/environ
+ PASS  no SUPERADMIN_SECRET in Windmill env
+ PASS  Windmill env has no build commentary
+ PASS  shipped service/proxy/ssh configs have no build spoilers
+ PASS  Windmill binds loopback only
+ PASS  PostgreSQL data dir unreadable
+ PASS  windmill cannot read postgres /proc
+
+── Privilege escalation (intended) ─────────────────────────────
+ PASS  running kernel is 6.8.0-111-generic
+ PASS  exactly one kernel installed
+ PASS  kernel + kmod/libkmod2 held
+ PASS  kmod is the pre-mitigation version
+ PASS  algif_aead not blocked (effective cfg)
+ PASS  algif_aead module available
+ PASS  unattended upgrades off
+ PASS  /usr/bin/su is setuid root
+ PASS  python3 available
+
+── Unintended paths ─────────────────────────────
+ PASS  no sudoers entry for developer
+ PASS  developer holds no privileged group
+ PASS  SUID set matches the allowlist
+ PASS  no file capabilities beyond ping/mtr-packet
+ PASS  no world-writable files outside tmp
+ PASS  no user crontabs
+ PASS  root-owned service files not writable
+ PASS  sudo patched for CVE-2025-32463
+ PASS  OpenSSH patched for CVE-2024-6387
+ PASS  snapd not installed
+ PASS  apport not installed
+ PASS  no world-writable dir in cron paths
+ PASS  Docker / LXD not installed
+ PASS  no human accounts besides developer and the build operator 'builder'
+ PASS  sudo group has no member besides the build operator
+ NOTE  build operator 'builder' (sudo) is removed by 'make finalize' — never export before it
+ PASS  no planted hint/TODO files
+ PASS  page-cache heal timer absent (H0.4 = off)
+ PASS  no pagecache-heal unit known to systemd
+
+── Image cleanliness (finalize repeats these) ─────────────────────────────
+ PASS  root .bash_history -> /dev/null
+ PASS  developer .bash_history -> /dev/null
+ PASS  history symlinks root-owned
+ PASS  root has no authorized_keys
+ PASS  developer authorized_keys = its own key
+
+Result: 85 passed / 0 failed
+
+ NOTE  Not automatable here — confirm by hand (see qa/SUBMISSION-CHECKLIST.md):
+         - Root step end to end as developer on a fresh boot, twice
+         - After the root step: reboot the VM; in a fresh login, `su` must prompt for a password again
+         - Windmill UI renders with the seeded jobs, schedule and one completed run
+         - Hypervisor: 2 GB RAM, 2 vCPU, VMware Workstation or VirtualBox export
+         - linpeas / lse as developer flag nothing beyond the intended issues
+         - Full reboot keeps flags, services and the eth0 DHCP lease
+# exit: 0
