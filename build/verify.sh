@@ -39,10 +39,19 @@ sect "Platform requirements"
 chk "OS is Ubuntu 24.04"                     bash -c '. /etc/os-release; [[ $ID == ubuntu && $VERSION_ID == 24.04 ]]'
 chk "hostname is exactly '$BOX_NAME'"        bash -c "[[ \$(hostname) == $BOX_NAME ]]"
 chk "$BOX_FQDN resolves locally"             getent hosts "$BOX_FQDN"
+# Host key .pub files are world-readable; their comment must not carry the hostname
+# the OS was installed under (it was the public exploit's name on this build).
+chk "SSH host keys labelled root@$BOX_NAME"  \
+    bash -c "for k in /etc/ssh/ssh_host_*_key.pub; do [[ \$(awk '{print \$NF}' \"\$k\") == root@$BOX_NAME ]] || exit 1; done"
 chk "locale is en_US.UTF-8"                  grep -q 'LANG=en_US.UTF-8' /etc/default/locale
 chk "timezone is UTC"                        bash -c '[[ $(timedatectl show -p Timezone --value) == UTC ]]'
 chk "root filesystem used < 15 GB"           bash -c '[[ $(df --output=used -BG / | tail -1 | tr -dc 0-9) -lt 15 ]]'
-chk "root filesystem size <= 20 GB (HTB must)" bash -c '[[ $(df --output=size -BG / | tail -1 | tr -dc 0-9) -le 20 ]]'
+# HTB limits the HARD DISK ("HDD size is no more than 20 GB"), not the root
+# filesystem. Ubuntu's default LVM layout gives / only part of the disk (10 GB of 15
+# here), so a filesystem check would pass a 40 GB disk. Sum every block device of
+# type "disk" (CD-ROMs excluded). 20 GiB, which is what hypervisors call "20 GB".
+chk "virtual disk(s) total <= 20 GiB (HTB HDD limit)" \
+    bash -c '[[ $(lsblk -bdno SIZE,TYPE | awk "\$2==\"disk\"{s+=\$1} END{print s+0}") -le 21474836480 ]]'
 chk "RAM visible to the OS <= 2 GB"          bash -c '[[ $(awk "/MemTotal/{print \$2}" /proc/meminfo) -le 2097152 ]]'
 chk "vCPUs <= 2"                             bash -c '[[ $(nproc) -le 2 ]]'
 chk "netplan removed"                        bash -c '[[ ! -e /etc/netplan ]] && ! dpkg -s netplan.io'
@@ -95,7 +104,7 @@ chk "no SUPERADMIN_SECRET in Windmill env"   bash -c "P=\$(systemctl show windmi
 # config and not like build output: no '#' commentary, no issue IDs (I-16).
 chk "Windmill env has no build commentary"   bash -c "! grep -qE '^[[:space:]]*#|I-[0-9]{2}' /etc/windmill.env"
 chk "shipped service/proxy/ssh configs have no build spoilers" \
-    bash -c '! grep -qiE "HTB|CVE|intended|01-provision|config\.env|I-[0-9]{2}" /etc/systemd/system/windmill.service /etc/haproxy/haproxy.cfg /etc/ssh/sshd_config.d/00-hardening.conf'
+    no_build_spoilers /etc/systemd/system/windmill.service /etc/haproxy/haproxy.cfg /etc/ssh/sshd_config.d/00-hardening.conf
 chk "Windmill binds loopback only"           bash -c "grep -qx 'SERVER_BIND_ADDR=127.0.0.1' /etc/windmill.env && ss -ltnH | awk '{print \$4}' | grep -qx '127.0.0.1:${WM_PORT}'"
 chk "PostgreSQL data dir unreadable"         bash -c "D=\$(sudo -u postgres psql -tAc 'SHOW data_directory'); [[ -f \$D/global/pg_control ]] && cant_read \$D/global/pg_control && ! sudo -u $WM_USER test -r \$D/global/pg_control"
 chk "windmill cannot read postgres /proc"    bash -c "P=\$(pgrep -u postgres -o postgres) && ! sudo -u $WM_USER cat /proc/\$P/environ"

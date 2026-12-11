@@ -7,3 +7,43 @@
 windfall-secrets/
 .windfall-credentials
 __pycache__/
+
+# VirtualBox VM metadata and saved state (the VM lives outside the repo; these
+# only appear if someone points VirtualBox at a folder inside it)
+*.vbox
+*.vbox-prev
+*.vbox-tmp
+*.sav
+Snapshots/
+Logs/VBox.log*
+# VMware Workstation state
+*.vmx
+*.vmxf
+*.vmsd
+*.vmsn
+*.vmss
+*.vmem
+*.nvram
+*.lck/
+# other disk/appliance formats and checksum sidecars for images
+*.qcow2
+*.img
+*.mf
+# secrets and keys (the box's real credentials live in ~/windfall-secrets/, mode 700)
+sluice-secrets/
+credentials*.txt
+*.pem
+*.key
+id_rsa
+id_rsa.pub
+id_ed25519
+id_ed25519.pub
+.env
+.env.*
+# editor / OS / tool noise
+*.swp
+*~
+.DS_Store
+*.pyc
+.claude/settings.local.json
+# NOTE: evidence/*.log is deliberately NOT ignored -- scrubbed logs are deliverables.
