@@ -1,0 +1,17 @@
+# PR #7 review: fixes 1-3 exercised on the real box (snapshot hardened, build/ @ b48e524)
+# utc : Friday 11 December 2026 01:28:35 PM UTC
+# how : exact chk lines from build/verify.sh and the relabel loop from build/03-harden.sh
+#       (claude/review-pr7), extracted verbatim and run as root over SSH; state discarded after.
+# note: an earlier attempt at this test was INVALID (a sed injection failed, so two check
+#       commands ran empty and 'passed'); it was discarded, the snapshot restored, and
+#       the test redone. Only this run counts.
+--- control: run the exact verify lines on the UNFIXED baseline box
+ PASS  virtual disk(s) total <= 20 GiB (HTB HDD limit)
+ FAIL  SSH host keys labelled root@sluice
+ FAIL  spoilers in live baseline configs (expect FAIL = caught)
+ PASS  spoilers in AG-fixed rendered configs (expect PASS)
+--- apply the exact relabel loop from 03-harden.sh
+--- after relabel
+ PASS  SSH host keys labelled root@sluice
+ fingerprint unchanged: yes
+ new ssh session with accept-new after relabel: ok
