@@ -176,8 +176,7 @@ ok "ifupdown on eth0 configured (effective after reboot); netplan removed"
 info "Neutralising shell history..."
 for H in /root /home/*; do
     [[ -d "$H" ]] || continue
-    for F in .bash_history .zsh_history .python_history .psql_history .mysql_history \
-             .lesshst .viminfo .sqlite_history .wget-hsts; do
+    for F in "${HISTORY_FILES[@]}"; do
         rm -f "$H/$F"
         ln -sf /dev/null "$H/$F"
         chown -h root:root "$H/$F"

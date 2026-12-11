@@ -71,3 +71,25 @@ wildcard_listener_on() {
     local port="$1"
     awk '{print $4}' | grep -qE "^(0\.0\.0\.0|\[::\]|\*):${port}\$"
 }
+
+# History files symlinked to /dev/null and root-owned by 03-harden.sh and 04-finalize.sh.
+# shellcheck disable=SC2034
+HISTORY_FILES=(
+    .bash_history .zsh_history .python_history .psql_history .mysql_history
+    .lesshst .viminfo .sqlite_history .wget-hsts
+)
+
+# True if $1 is safe for 04-finalize.sh to rm -rf: refuses /, /root, /home, and any
+# direct child of /home (e.g. /home/builder), while allowing subdirectories such as
+# /home/builder/windfall.
+safe_repo_dir() {
+    local d="${1%/}"
+    [[ -n "$d" ]] || return 1
+    case "$d" in
+        /|/root|/home) return 1 ;;
+    esac
+    if [[ "$d" == /home/* && "$d" != /home/*/* ]]; then
+        return 1
+    fi
+    return 0
+}

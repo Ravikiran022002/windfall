@@ -140,5 +140,19 @@ t "wildcard_listener_on does not confuse :122 with :22" \
 printf '# c\n/usr/bin/su\n/etc/passwd\n/nonexistent\n' > "$W/targets"
 t "pagecache-heal runs and tolerates missing paths" env HEAL_TARGETS_OVERRIDE="$W/targets" python3 build/cleanup/pagecache-heal.py
 
+# ── shipped config cleanliness & finalize REPO_DIR guard ─────────────────────
+t "windmill.service contains no HTB/CVE/build commentary" \
+    bash -c "! grep -qiE 'HTB|CVE|intended|01-provision|config\.env|I-[0-9]{2}' build/systemd/windmill.service"
+t "haproxy.cfg contains no HTB/CVE/build commentary" \
+    bash -c "! grep -qiE 'HTB|CVE|intended|01-provision|config\.env|I-[0-9]{2}' build/haproxy/haproxy.cfg"
+
+export -f safe_repo_dir
+t "safe_repo_dir rejects /"                    bash -c "! safe_repo_dir /"
+t "safe_repo_dir rejects /root"                bash -c "! safe_repo_dir /root"
+t "safe_repo_dir rejects /home"                bash -c "! safe_repo_dir /home"
+t "safe_repo_dir rejects /home/builder"        bash -c "! safe_repo_dir /home/builder"
+t "safe_repo_dir rejects /home/builder/"       bash -c "! safe_repo_dir /home/builder/"
+t "safe_repo_dir allows /home/builder/windfall" bash -c "safe_repo_dir /home/builder/windfall"
+
 echo; echo "local tests: $PASS passed / $FAIL failed"
 [[ $FAIL -eq 0 ]]
