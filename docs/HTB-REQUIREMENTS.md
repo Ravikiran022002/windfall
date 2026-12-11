@@ -3,11 +3,7 @@
 > **Internal reference. Do not submit.** HTB prohibits AI-generated documentation and
 > write-ups (see §8). This file was prepared with AI assistance as build/QA material.
 
-Researched 2026-11-17; Terms and template added 2026-11-18 (§9, §10). **Limitation:** `help.hackthebox.com`, `www.hackthebox.com` and
-`forum.hackthebox.com` could not be fetched from the research environment (DNS blocked).
-Requirements below come from search-engine extracts of those official pages, plus the
-HTB template in this repo. Re-read the live pages before submitting; anything marked
-**unconfirmed** must be checked by hand.
+Researched 2026-11-17; Terms and template added 2026-11-18 (§9, §10); **re-verified 2026-12-11** (Neon audit) against live official HTB Help Center articles (`5307061`, `5188378`, `12325897`), HTB Blog, and `github.com/hackthebox/public-templates`. Re-check the live pages right before submitting in case HTB updates any limit.
 
 Sources:
 [Machine Submission Requirements](https://help.hackthebox.com/en/articles/5307061-machine-submission-requirements) ·
@@ -21,27 +17,29 @@ Legend: **MUST** = stated as mandatory · **SHOULD** = stated as recommended ·
 
 ## 1. Platform and image
 
-| Requirement | Level | Windfall | Evidence |
+| Requirement | Level | Sluice | Evidence (verified 2026-12-11) |
 |---|---|---|---|
-| Recent OS: Windows 10/11, Server 2025, **Ubuntu 24/26, Debian 13** | MUST | Ubuntu 24.04 | requirements page extract |
-| Fully updated, **unless an exploit needs an older version** | MUST | Userspace upgraded; kernel + kmod held for the intended root step | same |
-| Linux: **≤ 2 GB RAM, ≤ 2 CPU** (exceptions on request) | MUST | 2 GB / 2 vCPU | same |
-| Export as **VMware Workstation or VirtualBox**; avoid Hyper-V | MUST | OVA/VMX | same |
-| Hostname **matches the machine name exactly** | MUST | `windfall` | same |
-| Web apps on a **`.htb` domain** | MUST | `sluice.htb` | search extract |
-| Username matches home directory name | MUST | `developer`, `windmill` | flag section extract |
-| `en_US` locale | PRACTICE (unconfirmed) | set | repo's original notes |
-| `/etc/network/interfaces` instead of netplan; DHCP | PRACTICE (unconfirmed) | ifupdown on `eth0` | repo's original notes |
-| History files → `/dev/null`, root-owned | PRACTICE (unconfirmed) | done | repo's original notes |
+| Recent OS: Windows 10/11, Server 2025, **Ubuntu 24/26, Debian 13** | MUST | Ubuntu 24.04.5 | `help.hackthebox.com` (`5307061`) |
+| Fully updated, **unless an exploit needs an older version** | MUST | Userspace upgraded; kernel + kmod held for the intended root step | `5307061` |
+| Linux: **≤ 2 GB RAM, ≤ 2 CPU** (exceptions via `submissions@hackthebox.com`) | MUST | 2 GB / 2 vCPU | `5307061` |
+| **Linux HDD ≤ 20 GB** (Windows ≤ 30 GB; exceptions via `submissions@hackthebox.com`) | MUST | 15 GB VDI (enforced in `verify.sh`) | `5307061` |
+| Export as **VMware Workstation or VirtualBox** (OVA/OVF); avoid Hyper-V | MUST | VirtualBox OVA | `5307061` |
+| Hostname **matches the machine name exactly** | MUST | `sluice` | `5307061` |
+| Web apps on a **`.htb` domain** | MUST | `sluice.htb` | `5307061` |
+| Username matches home directory name | MUST | `developer`, `windmill` | `5307061` |
+| **`en_US` locale** (English US keyboard & system language) | MUST | `en_US.UTF-8` (`01-provision.sh`, `verify.sh`) | `5307061` |
+| `/etc/network/interfaces` instead of netplan (`apt purge netplan*`); DHCP or documented static | SHOULD | `ifupdown` on `eth0` DHCP, netplan purged | `5307061` |
+| History files (`.bash_history`, `.mysql_history`, `.viminfo`, etc.) → `/dev/null`, `root`-owned | MUST | 9 history files symlinked & `root:root` (`03-harden.sh`, `04-finalize.sh`) | `5307061` |
+| Instance isolation (HTB Dedispawn, Jan 2026) | Platform fact | Dedicated per-player instances (`ENABLE_PAGECACHE_HEAL=0`) | HTB Labs release notes |
 
 ## 2. Flags
 
-| Requirement | Level | Windfall |
+| Requirement | Level | Sluice |
 |---|---|---|
 | Linux flags at `/home/<user>/user.txt` and `/root/root.txt` | MUST | yes |
 | `user.txt` owned `root:<user>` | MUST | `root:developer` |
 | `root.txt` owned `root:root` | MUST | yes |
-| `user.txt` mode **644** | SHOULD | **640 — deliberate deviation** (see qa/QA-REPORT.md QA-08) |
+| `user.txt` mode **644** (*"though this can change depending on the intended exploitation"*) | SHOULD | **640 — deliberate, permitted deviation** (prevents file-read step skip; see `qa/QA-REPORT.md` QA-08) |
 | `root.txt` mode 640 | SHOULD | 640 |
 | MD5 format (32 hex). HTB rotates flags; values do not matter | MUST | yes |
 
