@@ -3,7 +3,7 @@
 > **Internal QA document (do not submit to Hack The Box).**
 > **Assessment Date:** 2026-12-11
 > **Auditors:** Neon (Architecture, HTB Requirements & Design) and Hydrogen (Implementation, Scripts & Verification)
-> **Branch / Commit Reviewed:** `gemini/neon-hydrogen-audit` (branched off Claude Code's `claude/brave-bohr-zi2ne1` @ `f163983`, with Hydrogen fixes in `4f4514c`)
+> **Branch / Commit Reviewed:** `antigravity/htb-machine-audit` (branched off Claude Code's `claude/brave-bohr-zi2ne1` @ `f163983`, with Hydrogen fixes in `4f4514c`)
 > **Overall Verdict:** **NOT YET HTB-READY** — High technical quality and strong Easy-box design, but blocked by (1) mandatory clean P6 VM rebuild after stripping shipped config spoilers (HIGH-1), (2) human end-to-end solve & root verification (`H5`), (3) HTB AI-policy clarification (`H0.2` / QA-11), (4) finalize/export/import testing (`T6.4`, `P7`), and (5) human-authored write-up (`H9`).
 
 ---
