@@ -46,7 +46,12 @@ chk "SSH host keys labelled root@$BOX_NAME"  \
 chk "locale is en_US.UTF-8"                  grep -q 'LANG=en_US.UTF-8' /etc/default/locale
 chk "timezone is UTC"                        bash -c '[[ $(timedatectl show -p Timezone --value) == UTC ]]'
 chk "root filesystem used < 15 GB"           bash -c '[[ $(df --output=used -BG / | tail -1 | tr -dc 0-9) -lt 15 ]]'
-chk "root filesystem size <= 20 GB (HTB must)" bash -c '[[ $(df --output=size -BG / | tail -1 | tr -dc 0-9) -le 20 ]]'
+# HTB limits the HARD DISK ("HDD size is no more than 20 GB"), not the root
+# filesystem. Ubuntu's default LVM layout gives / only part of the disk (10 GB of 15
+# here), so a filesystem check would pass a 40 GB disk. Sum every block device of
+# type "disk" (CD-ROMs excluded). 20 GiB, which is what hypervisors call "20 GB".
+chk "virtual disk(s) total <= 20 GiB (HTB HDD limit)" \
+    bash -c '[[ $(lsblk -bdno SIZE,TYPE | awk "\$2==\"disk\"{s+=\$1} END{print s+0}") -le 21474836480 ]]'
 chk "RAM visible to the OS <= 2 GB"          bash -c '[[ $(awk "/MemTotal/{print \$2}" /proc/meminfo) -le 2097152 ]]'
 chk "vCPUs <= 2"                             bash -c '[[ $(nproc) -le 2 ]]'
 chk "netplan removed"                        bash -c '[[ ! -e /etc/netplan ]] && ! dpkg -s netplan.io'
