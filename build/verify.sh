@@ -39,6 +39,10 @@ sect "Platform requirements"
 chk "OS is Ubuntu 24.04"                     bash -c '. /etc/os-release; [[ $ID == ubuntu && $VERSION_ID == 24.04 ]]'
 chk "hostname is exactly '$BOX_NAME'"        bash -c "[[ \$(hostname) == $BOX_NAME ]]"
 chk "$BOX_FQDN resolves locally"             getent hosts "$BOX_FQDN"
+# Host key .pub files are world-readable; their comment must not carry the hostname
+# the OS was installed under (it was the public exploit's name on this build).
+chk "SSH host keys labelled root@$BOX_NAME"  \
+    bash -c "for k in /etc/ssh/ssh_host_*_key.pub; do [[ \$(awk '{print \$NF}' \"\$k\") == root@$BOX_NAME ]] || exit 1; done"
 chk "locale is en_US.UTF-8"                  grep -q 'LANG=en_US.UTF-8' /etc/default/locale
 chk "timezone is UTC"                        bash -c '[[ $(timedatectl show -p Timezone --value) == UTC ]]'
 chk "root filesystem used < 15 GB"           bash -c '[[ $(df --output=used -BG / | tail -1 | tr -dc 0-9) -lt 15 ]]'
