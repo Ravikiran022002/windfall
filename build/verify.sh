@@ -95,7 +95,7 @@ chk "no SUPERADMIN_SECRET in Windmill env"   bash -c "P=\$(systemctl show windmi
 # config and not like build output: no '#' commentary, no issue IDs (I-16).
 chk "Windmill env has no build commentary"   bash -c "! grep -qE '^[[:space:]]*#|I-[0-9]{2}' /etc/windmill.env"
 chk "shipped service/proxy/ssh configs have no build spoilers" \
-    bash -c '! grep -qiE "HTB|CVE|intended|01-provision|config\.env|I-[0-9]{2}" /etc/systemd/system/windmill.service /etc/haproxy/haproxy.cfg /etc/ssh/sshd_config.d/00-hardening.conf'
+    no_build_spoilers /etc/systemd/system/windmill.service /etc/haproxy/haproxy.cfg /etc/ssh/sshd_config.d/00-hardening.conf
 chk "Windmill binds loopback only"           bash -c "grep -qx 'SERVER_BIND_ADDR=127.0.0.1' /etc/windmill.env && ss -ltnH | awk '{print \$4}' | grep -qx '127.0.0.1:${WM_PORT}'"
 chk "PostgreSQL data dir unreadable"         bash -c "D=\$(sudo -u postgres psql -tAc 'SHOW data_directory'); [[ -f \$D/global/pg_control ]] && cant_read \$D/global/pg_control && ! sudo -u $WM_USER test -r \$D/global/pg_control"
 chk "windmill cannot read postgres /proc"    bash -c "P=\$(pgrep -u postgres -o postgres) && ! sudo -u $WM_USER cat /proc/\$P/environ"

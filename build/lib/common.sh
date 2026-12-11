@@ -93,3 +93,21 @@ safe_repo_dir() {
     fi
     return 0
 }
+
+# True if none of the given files carries build or design commentary a player could
+# read through the foothold (all of these are world-readable on the box).
+#
+# The box's own FQDN is removed before matching. It legitimately appears in the
+# RENDERED proxy config ("-m str sluice.htb", "redirect location http://sluice.htb"),
+# and the first version of this check -- a bare case-insensitive "HTB" -- matched it,
+# so verify failed on every correctly built box while the local test, which only
+# looked at the unrendered template (__BOX_FQDN__), passed.
+#
+# Every file must exist: a missing file would otherwise read as "clean".
+no_build_spoilers() {
+    local f fq="${BOX_FQDN:?}"
+    [[ $# -gt 0 ]] || return 1
+    for f in "$@"; do [[ -r "$f" ]] || return 1; done
+    ! sed "s/${fq//./\\.}//Ig" "$@" \
+        | grep -qiE 'hackthebox|\bHTB\b|\bCVE\b|intended|01-provision|config\.env|\bI-[0-9]{2}\b'
+}

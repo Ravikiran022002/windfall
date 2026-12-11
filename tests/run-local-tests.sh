@@ -154,5 +154,27 @@ t "safe_repo_dir rejects /home/builder"        bash -c "! safe_repo_dir /home/bu
 t "safe_repo_dir rejects /home/builder/"       bash -c "! safe_repo_dir /home/builder/"
 t "safe_repo_dir allows /home/builder/windfall" bash -c "safe_repo_dir /home/builder/windfall"
 
+# ── spoiler check against the RENDERED configs (what the box ships) ──────────
+# The two tests above grep the TEMPLATES, where __BOX_FQDN__ hides the domain. On a
+# built box provision renders it to $BOX_FQDN, and verify's first spoiler regex (a
+# bare case-insensitive "HTB") matched "sluice.htb" -- failing every correct build.
+# Render exactly as 01-provision.sh does, then run the same function verify runs.
+export -f no_build_spoilers; export BOX_FQDN
+sed "s/__BOX_FQDN__/$BOX_FQDN/g; s/__WM_PORT__/$WM_PORT/g" build/haproxy/haproxy.cfg > "$W/r-haproxy.cfg"
+cp build/systemd/windmill.service "$W/r-windmill.service"
+sed -n '/^cat > \/etc\/ssh\/sshd_config.d\/00-hardening.conf/,/^EOF/p' build/03-harden.sh | sed '1d;$d' > "$W/r-sshd.conf"
+t "[regression demo] the first spoiler regex flags the rendered proxy config" \
+    bash -c "grep -qiE 'HTB|CVE|intended|01-provision|config\.env|I-[0-9]{2}' '$W/r-haproxy.cfg'"
+t "no_build_spoilers passes the rendered haproxy/windmill/sshd configs" \
+    no_build_spoilers "$W/r-haproxy.cfg" "$W/r-windmill.service" "$W/r-sshd.conf"
+# It must still catch real commentary, including on a line that also names the box.
+{ cat "$W/r-haproxy.cfg"; echo "    # the intended path reads /home/developer on $BOX_FQDN"; } > "$W/r-spoiled.cfg"
+t "no_build_spoilers still catches commentary next to the FQDN" \
+    bash -c "! no_build_spoilers '$W/r-spoiled.cfg'"
+t "no_build_spoilers still catches an 'HTB instance' comment" \
+    bash -c "! no_build_spoilers <(echo '# ceiling for a 2 GB / 2 CPU HTB instance')"
+t "no_build_spoilers treats a missing file as a failure, not as clean" \
+    bash -c "! no_build_spoilers '$W/r-haproxy.cfg' '$W/does-not-exist'"
+
 echo; echo "local tests: $PASS passed / $FAIL failed"
 [[ $FAIL -eq 0 ]]
