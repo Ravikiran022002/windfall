@@ -39,9 +39,36 @@ After that, start every new branch from `main`.
   submission. Docs in this repo are internal. The write-up (`H9`) and the end-to-end
   solve (`H5`) are the owner's alone; no AI performs the player solve or the root step.
 
+## One working directory per environment
+
+Both environments run on the same machine. **Never share a checkout.** A shared
+directory means the branch you think you're on may have been switched by the other
+environment. On 2026-12-11 Antigravity committed onto `claude/review-pr7` that way,
+because Claude Code's session had left the directory on that branch.
+
+Keep the existing directory for the owner, and give each AI its own **git worktree**
+(same repository and history, separate files and checked-out branch):
+
+```bash
+cd /home/ravik/Desktop/C/HTB_Labs/Windfall
+git worktree add ../Windfall-antigravity antigravity/htb-machine-audit   # Antigravity works only here
+git worktree add ../Windfall-claude      claude/<topic>                  # Claude Code works only here
+git worktree list                                                        # see which branch is where
+```
+
+A branch can be checked out in only one worktree at a time. Git then refuses to put
+both environments on the same branch, so this mistake becomes impossible rather than
+merely discouraged.
+
+**If you commit on the wrong branch anyway:** copy the commit to your own branch with
+`git cherry-pick <sha>`. Restore the other branch **only if** `git status -sb` shows it
+was level with its `origin/` before your commit. If it had unpushed work, stop and tell
+the owner; resetting it would destroy that work.
+
 ## Starting a session (both environments)
 
 ```bash
+git branch --show-current                         # confirm the branch you are on is yours
 git fetch --all --prune --tags                    # download everyone's latest work; changes no files
 git status                                        # STOP if there are uncommitted changes you did not make
 git log --oneline --graph --all -n 30             # see where every branch is
