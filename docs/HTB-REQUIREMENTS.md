@@ -23,12 +23,13 @@ Legend: **MUST** = stated as mandatory · **SHOULD** = stated as recommended ·
 | Fully updated, **unless an exploit needs an older version** | MUST | Userspace upgraded; kernel + kmod held for the intended root step | `5307061` |
 | Linux: **≤ 2 GB RAM, ≤ 2 CPU** (exceptions via `submissions@hackthebox.com`) | MUST | 2 GB / 2 vCPU | `5307061` |
 | **Linux HDD ≤ 20 GB** (Windows ≤ 30 GB; exceptions via `submissions@hackthebox.com`) | MUST | 15 GB VDI (enforced in `verify.sh`) | `5307061` |
-| Export as **VMware Workstation or VirtualBox** (OVA/OVF); avoid Hyper-V | MUST | VirtualBox OVA | `5307061` |
+| Export from **VMware Workstation, VirtualBox, or ESXi** (avoid Hyper-V) | MUST | VirtualBox export | `5188378` (*"VMware Workstation, VirtualBox or ESXi are fine."*) |
 | Hostname **matches the machine name exactly** | MUST | `sluice` | `5307061` |
 | Web apps on a **`.htb` domain** | MUST | `sluice.htb` | `5307061` |
 | Username matches home directory name | MUST | `developer`, `windmill` | `5307061` |
 | **`en_US` locale** (English US keyboard & system language) | MUST | `en_US.UTF-8` (`01-provision.sh`, `verify.sh`) | `5307061` |
-| `/etc/network/interfaces` instead of netplan (`apt purge netplan*`); DHCP or documented static | SHOULD | `ifupdown` on `eth0` DHCP, netplan purged | `5307061` |
+| `/etc/network/interfaces` instead of netplan (`apt purge netplan*`) | SHOULD (Best Practices) | `ifupdown` on `eth0`, netplan purged | `5307061` |
+| Static IP vs DHCP: *"The Machine should have a static IP of your choosing, along with instructions for the changes needed on publishing."* | SHOULD | **OPEN — owner to confirm with HTB** (currently uses DHCP on `eth0`) | `5188378` |
 | History files (`.bash_history`, `.mysql_history`, `.viminfo`, etc.) → `/dev/null`, `root`-owned | MUST | 9 history files symlinked & `root:root` (`03-harden.sh`, `04-finalize.sh`) | `5307061` |
 | Instance isolation (HTB Dedispawn, Jan 2026) | Platform fact | Dedicated per-player instances (`ENABLE_PAGECACHE_HEAL=0`) | HTB Labs release notes |
 

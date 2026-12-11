@@ -61,8 +61,16 @@ VBoxManage hostonlyif create
 # 2. Assign the host gateway IP 192.168.56.1/24 to vboxnet0
 VBoxManage hostonlyif ipconfig vboxnet0 --ip 192.168.56.1 --netmask 255.255.255.0
 
-# 3. Enable a DHCP server on vboxnet0 so Sluice gets an IP automatically at boot
+# 3. Ensure a DHCP server is enabled on vboxnet0 so Sluice gets an IP automatically at boot
+#    (VirtualBox usually pre-creates HostInterfaceNetworking-vboxnet0, so fall back to modify)
 VBoxManage dhcpserver add \
+  --interface=vboxnet0 \
+  --server-ip=192.168.56.100 \
+  --netmask=255.255.255.0 \
+  --lower-ip=192.168.56.101 \
+  --upper-ip=192.168.56.254 \
+  --enable \
+|| VBoxManage dhcpserver modify \
   --interface=vboxnet0 \
   --server-ip=192.168.56.100 \
   --netmask=255.255.255.0 \
@@ -74,7 +82,7 @@ VBoxManage dhcpserver add \
 **What these commands do:**
 - `hostonlyif create` creates a private virtual switch (`vboxnet0`) visible only to your host and VMs attached to it.
 - `ipconfig` gives your host the address `192.168.56.1` on that switch.
-- `dhcpserver add ... --enable` starts a built-in DHCP server that hands out IPs from `192.168.56.101` to `192.168.56.254` whenever Sluice boots.
+- `dhcpserver add ... || dhcpserver modify ...` enables VirtualBox's built-in DHCP server (`192.168.56.101`–`192.168.56.254`). Because VirtualBox commonly pre-creates `HostInterfaceNetworking-vboxnet0` even before `vboxnet0` exists, `add` may report that the server already exists; the `|| modify` fallback updates and enables it cleanly.
 
 **Verify it worked:**
 ```bash
@@ -315,9 +323,11 @@ If you accidentally break a service or want to start fresh from zero:
 
 ---
 
-# Part C: Complete Start-to-Finish Launch & Connection Demonstration
+# Part C: Complete Start-to-Finish Launch & Connection Demonstration (Illustrative)
 
-This demonstration shows the **exact sequence** of starting the target VM on the host and connecting to it from a separate Kali/Parrot attacker VM — stopping cleanly at service readiness (no exploitation steps).
+This demonstration shows the **exact command sequence** for starting the target VM on the host and connecting to it from a separate Kali/Parrot attacker VM — stopping cleanly at service readiness (no exploitation steps).
+
+> **Note:** The `Example output:` blocks below are **illustrative** (not live captures from this host, where `vboxnet0` has not yet been created). Your imported VM will have a freshly generated UUID and may receive a different IP in `192.168.56.101`–`254`.
 
 ### 1. On the Host (Operator)
 
@@ -326,7 +336,7 @@ This demonstration shows the **exact sequence** of starting the target VM on the
 VBoxManage controlvm sluice poweroff 2>/dev/null || true
 VBoxManage snapshot sluice restore clean
 VBoxManage startvm sluice --type headless
-# Output:
+# Example output:
 #   Restoring snapshot 'clean' (...)
 #   0%...10%...20%...30%...40%...50%...60%...70%...80%...90%...100%
 #   Waiting for VM "sluice" to power on...
@@ -337,8 +347,8 @@ sleep 60
 
 # Verify VM is running
 VBoxManage list runningvms
-# Output:
-#   "sluice" {ff5872af-...}
+# Example output:
+#   "sluice" {<imported-vm-uuid>}
 ```
 
 ### 2. On Kali Linux / Parrot OS (Player)
@@ -346,14 +356,14 @@ VBoxManage list runningvms
 ```bash
 # Step 1: Confirm attacker VM is on the 192.168.56.0/24 Host-Only network
 ip -br a
-# Output:
+# Example output:
 #   lo     UNKNOWN  127.0.0.1/8
 #   eth0   UP       10.0.2.15/24        (NAT - Internet)
 #   eth1   UP       192.168.56.102/24   (Host-Only - Lab)
 
 # Step 2: Discover the target IP
 nmap -sn 192.168.56.0/24
-# Output:
+# Example output:
 #   Nmap scan report for 192.168.56.1
 #   Nmap scan report for 192.168.56.100
 #   Nmap scan report for 192.168.56.101   <-- Target VM
@@ -361,14 +371,14 @@ nmap -sn 192.168.56.0/24
 
 # Step 3: Verify exposed ports
 nmap -Pn -p 22,80 192.168.56.101
-# Output:
+# Example output:
 #   PORT   STATE SERVICE
 #   22/tcp open  ssh
 #   80/tcp open  http
 
 # Step 4: Probe HTTP and observe the .htb redirect
 curl -sI http://192.168.56.101/
-# Output:
+# Example output:
 #   HTTP/1.1 301 Moved Permanently
 #   content-length: 0
 #   location: http://sluice.htb/
@@ -378,7 +388,7 @@ echo "192.168.56.101  sluice.htb" | sudo tee -a /etc/hosts
 
 # Step 6: Verify the web app loads over the vhost
 curl -sI http://sluice.htb/
-# Output:
+# Example output:
 #   HTTP/1.1 200 OK
 #   ...
 ```
