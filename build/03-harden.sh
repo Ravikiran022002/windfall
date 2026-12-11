@@ -89,6 +89,18 @@ KbdInteractiveAuthentication no
 PermitRootLogin no
 PubkeyAuthentication yes
 EOF
+# The host keys were generated when the OS was installed, so their comment carries
+# the install-time hostname (root@windfall on this build -- the public exploit's name).
+# The .pub files are world-readable, so the player can read that through the
+# foothold. Relabel them with the box's name. The keys and their fingerprints are
+# unchanged (ssh-keygen -c only rewrites the comment), so nothing that already
+# trusts this host key -- the build tooling's known_hosts included -- breaks.
+for K in /etc/ssh/ssh_host_*_key; do
+    [[ -f "$K" ]] || continue
+    ssh-keygen -q -c -C "root@$BOX_NAME" -P "" -f "$K" >/dev/null \
+        || fail "could not relabel the comment on $K"
+done
+ok "SSH host keys labelled root@$BOX_NAME"
 sshd -t || fail "sshd config invalid"
 EFFECTIVE="$(sshd -T 2>/dev/null)"
 grep -qx 'passwordauthentication no' <<< "$EFFECTIVE" || fail "sshd still allows passwords"
@@ -176,8 +188,7 @@ ok "ifupdown on eth0 configured (effective after reboot); netplan removed"
 info "Neutralising shell history..."
 for H in /root /home/*; do
     [[ -d "$H" ]] || continue
-    for F in .bash_history .zsh_history .python_history .psql_history .mysql_history \
-             .lesshst .viminfo .sqlite_history .wget-hsts; do
+    for F in "${HISTORY_FILES[@]}"; do
         rm -f "$H/$F"
         ln -sf /dev/null "$H/$F"
         chown -h root:root "$H/$F"

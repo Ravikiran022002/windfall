@@ -39,9 +39,19 @@ sect "Platform requirements"
 chk "OS is Ubuntu 24.04"                     bash -c '. /etc/os-release; [[ $ID == ubuntu && $VERSION_ID == 24.04 ]]'
 chk "hostname is exactly '$BOX_NAME'"        bash -c "[[ \$(hostname) == $BOX_NAME ]]"
 chk "$BOX_FQDN resolves locally"             getent hosts "$BOX_FQDN"
+# Host key .pub files are world-readable; their comment must not carry the hostname
+# the OS was installed under (it was the public exploit's name on this build).
+chk "SSH host keys labelled root@$BOX_NAME"  \
+    bash -c "for k in /etc/ssh/ssh_host_*_key.pub; do [[ \$(awk '{print \$NF}' \"\$k\") == root@$BOX_NAME ]] || exit 1; done"
 chk "locale is en_US.UTF-8"                  grep -q 'LANG=en_US.UTF-8' /etc/default/locale
 chk "timezone is UTC"                        bash -c '[[ $(timedatectl show -p Timezone --value) == UTC ]]'
 chk "root filesystem used < 15 GB"           bash -c '[[ $(df --output=used -BG / | tail -1 | tr -dc 0-9) -lt 15 ]]'
+# HTB limits the HARD DISK ("HDD size is no more than 20 GB"), not the root
+# filesystem. Ubuntu's default LVM layout gives / only part of the disk (10 GB of 15
+# here), so a filesystem check would pass a 40 GB disk. Sum every block device of
+# type "disk" (CD-ROMs excluded). 20 GiB, which is what hypervisors call "20 GB".
+chk "virtual disk(s) total <= 20 GiB (HTB HDD limit)" \
+    bash -c '[[ $(lsblk -bdno SIZE,TYPE | awk "\$2==\"disk\"{s+=\$1} END{print s+0}") -le 21474836480 ]]'
 chk "RAM visible to the OS <= 2 GB"          bash -c '[[ $(awk "/MemTotal/{print \$2}" /proc/meminfo) -le 2097152 ]]'
 chk "vCPUs <= 2"                             bash -c '[[ $(nproc) -le 2 ]]'
 chk "netplan removed"                        bash -c '[[ ! -e /etc/netplan ]] && ! dpkg -s netplan.io'
@@ -93,6 +103,8 @@ chk "no SUPERADMIN_SECRET in Windmill env"   bash -c "P=\$(systemctl show windmi
 # The foothold lets the player read this file, so it must look like an ops team's
 # config and not like build output: no '#' commentary, no issue IDs (I-16).
 chk "Windmill env has no build commentary"   bash -c "! grep -qE '^[[:space:]]*#|I-[0-9]{2}' /etc/windmill.env"
+chk "shipped service/proxy/ssh configs have no build spoilers" \
+    no_build_spoilers /etc/systemd/system/windmill.service /etc/haproxy/haproxy.cfg /etc/ssh/sshd_config.d/00-hardening.conf
 chk "Windmill binds loopback only"           bash -c "grep -qx 'SERVER_BIND_ADDR=127.0.0.1' /etc/windmill.env && ss -ltnH | awk '{print \$4}' | grep -qx '127.0.0.1:${WM_PORT}'"
 chk "PostgreSQL data dir unreadable"         bash -c "D=\$(sudo -u postgres psql -tAc 'SHOW data_directory'); [[ -f \$D/global/pg_control ]] && cant_read \$D/global/pg_control && ! sudo -u $WM_USER test -r \$D/global/pg_control"
 chk "windmill cannot read postgres /proc"    bash -c "P=\$(pgrep -u postgres -o postgres) && ! sudo -u $WM_USER cat /proc/\$P/environ"
@@ -104,7 +116,7 @@ chk "kernel + kmod/libkmod2 held"                     bash -c "apt-mark showhold
 chk "kmod is the pre-mitigation version"     bash -c "[[ \$(dpkg-query -W -f='\${Version}' kmod) == $KMOD_HOLD_VERSION ]]"
 chk "algif_aead not blocked (effective cfg)" bash -c '! modprobe -c | grep -Eq "^(install|blacklist) algif_aead"'
 chk "algif_aead module available"            modinfo algif_aead
-chk "unattended upgrades off"                bash -c '! systemctl is-enabled --quiet unattended-upgrades 2>/dev/null; ! systemctl is-enabled --quiet apt-daily-upgrade.timer'
+chk "unattended upgrades off"                bash -c '! systemctl is-enabled --quiet unattended-upgrades 2>/dev/null && ! systemctl is-enabled --quiet apt-daily-upgrade.timer'
 chk "/usr/bin/su is setuid root"             bash -c '[[ $(stat -c "%U %a" /usr/bin/su) == "root 4755" ]]'
 chk "python3 available"                      command -v python3
 
@@ -160,9 +172,14 @@ echo -e "${CYAN}Result: ${GREEN}${PASS} passed${NC} / ${RED}${FAILED} failed${NC
 for f in "${FAILS[@]}"; do echo -e "   ${RED}✗${NC} $f"; done
 echo ""
 note "Not automatable here — confirm by hand (see qa/SUBMISSION-CHECKLIST.md):"
-cat << 'EOF'
+if [[ "${ENABLE_PAGECACHE_HEAL:-0}" == "1" ]]; then
+    RESET_NOTE="After the root step: within ~60 s, a fresh login's \`su\` behaves normally again"
+else
+    RESET_NOTE="After the root step: reboot the VM; in a fresh login, \`su\` must prompt for a password again"
+fi
+cat << EOF
          - Root step end to end as developer on a fresh boot, twice
-         - After the root step: within ~60 s, a fresh login's `su` behaves normally again
+         - ${RESET_NOTE}
          - Windmill UI renders with the seeded jobs, schedule and one completed run
          - Hypervisor: 2 GB RAM, 2 vCPU, VMware Workstation or VirtualBox export
          - linpeas / lse as developer flag nothing beyond the intended issues

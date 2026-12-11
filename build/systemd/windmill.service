@@ -15,9 +15,6 @@ ExecStart=/usr/local/bin/windmill
 Restart=always
 RestartSec=5
 
-# Unprivileged and boxed in. The CVE gives arbitrary READ as this user; these
-# directives make sure it cannot become anything more than that.
-# ProtectHome is deliberately NOT set: the intended path reads /home/developer.
 NoNewPrivileges=true
 PrivateTmp=true
 ProtectSystem=full
@@ -27,7 +24,6 @@ ProtectControlGroups=true
 RestrictSUIDSGID=true
 LockPersonality=true
 
-# Resource ceiling so a runaway job cannot destabilise a 2 GB / 2 CPU HTB instance.
 MemoryMax=1200M
 CPUQuota=150%
 

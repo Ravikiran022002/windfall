@@ -10,10 +10,13 @@ only in `design/BLUEPRINT.md` and `qa/`.
 > **Next steps:** give `handoff/MASTER-HANDOFF.md` to the executing model; track work
 > in `handoff/PROGRESS.md`.
 
-> **Status: not yet submittable.** Code-level blockers are fixed and the off-VM
-> tests pass; the VM build, the real application and the root step have not been
-> tested yet. See [qa/QA-REPORT.md](qa/QA-REPORT.md) §3 for what is verified,
-> untested, needs HTB validation, or may block submission.
+> **Status: not yet submittable.** Local tests pass (36/0) and the VM build, real
+> Windmill 1.603.0, hardening, `verify.sh` (82/0 ×2 boots), and unmodified public-tool
+> checks (`T6.5a`) have passed up to snapshot `hardened`. Remaining before submission:
+> clean P6 rebuild from `base` after the Neon/Hydrogen shipped-spoiler fix (HIGH-1),
+> human solve (`H5`), HTB AI-policy confirmation (`H0.2`), finalize (`T6.4`), OVA export
+> & import test (`P7`), and human write-up (`H9`). See
+> [qa/HTB-COMPLIANCE-AND-READINESS.md](qa/HTB-COMPLIANCE-AND-READINESS.md).
 
 > **HTB AI policy:** AI-generated documentation and write-ups lead to immediate
 > rejection. Everything in `docs/`, `qa/`, `design/` and `submission/MACHINE-FACTS.md`
@@ -26,10 +29,10 @@ only in `design/BLUEPRINT.md` and `qa/`.
 sudo make kernel && sudo reboot      # then: sudo make kernel  (second pass)
 sudo make provision                  # copy /root/.windfall-credentials off the VM
 sudo make seed
-#   snapshot "built", then solve the box yourself from an attacker VM
 sudo make harden && sudo reboot
 sudo make verify                     # must report 0 failed
-sudo make finalize                   # wipes creds/logs/repo, powers off -> export
+#   snapshot "hardened", then clone+finalize a copy to solve yourself from an attacker VM (H5)
+sudo make finalize                   # on the clean hardened snapshot: wipes creds/logs/repo, powers off -> export
 ```
 
 "Ubuntu Server (minimized)" has no `make` (or `rsync`). Do not install them on the
@@ -37,7 +40,8 @@ build VM; run the stage scripts directly instead: `sudo bash build/00-kernel.sh`
 `… 01-provision.sh`, `… 02-seed-windmill.sh`, `… 03-harden.sh`, `… verify.sh`,
 `… 04-finalize.sh`. Each `make` target is only that call plus a root check.
 
-Full instructions, reset and troubleshooting: [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md).
+Full operator & player guide (beginner-friendly): [docs/OPERATOR-AND-PLAYER-GUIDE.md](docs/OPERATOR-AND-PLAYER-GUIDE.md).
+Developer build reference & troubleshooting: [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md).
 Anywhere, before building: `make lint` and `sudo make test-local`.
 
 ## Layout

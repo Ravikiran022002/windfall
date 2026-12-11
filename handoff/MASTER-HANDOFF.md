@@ -76,7 +76,7 @@ fails). Then continue from the **first task in PROGRESS.md that is not DONE**.
 | HAProxy :80 | non-vhost Host / bare IP → 301 `http://sluice.htb/`; vhost (port in Host ignored) → `127.0.0.1:8000`; config `build/haproxy/haproxy.cfg` |
 | Windmill 1.603.0 | native binary `/usr/local/bin/windmill`, unit `windmill.service`, user `windmill` (nologin), env `/etc/windmill.env` (no SUPERADMIN_SECRET), loopback :8000 |
 | PostgreSQL 16 | loopback :5432, data dir 700 |
-| sshd :22 | key-only, no root login (`/etc/ssh/sshd_config.d/00-windfall.conf`) |
+| sshd :22 | key-only, no root login (`/etc/ssh/sshd_config.d/00-hardening.conf`) |
 | Accounts | `root`, `developer` (no sudo, no groups), `windmill`. The installer account is removed at finalize |
 | Flags | `user.txt` `root:developer 640`; `root.txt` `root:root 640` |
 | Automation | Windmill schedule `f/ops/workspace_backup` 03:00 UTC. Optional root timer `pagecache-heal` is **off** (`ENABLE_PAGECACHE_HEAL=0`, H0.4) |

@@ -1,4 +1,4 @@
-# Windfall — HTB submission checklist
+# Sluice — HTB submission checklist
 
 > Internal. Do not submit. Tick each box yourself, on the real VM.
 
@@ -21,8 +21,8 @@
 - [ ] Only 22 and 80 open; IP redirects to the domain
 - [ ] Foothold works with the public advisory alone · user.txt as `developer`
 - [ ] Root step works as `developer` · root.txt
-- [ ] Root step works a **second** time on the same boot (after ≥ 60 s), and after a reboot
-- [ ] A fresh `developer` login ≥ 60 s after the root step: `su` asks for a password normally
+- [ ] Root step works a **second** time on the same boot, and once after a reboot
+- [ ] Reset test (since `ENABLE_PAGECACHE_HEAL=0`): after a reboot, a fresh `developer` login sees `su` ask for a password normally
 - [ ] Screenshots: sign-in page, workspace with 3 jobs + schedule + run history, version, each step
 
 ## D. Unintended-path hunt (as a reviewer)
@@ -45,5 +45,5 @@
 - [ ] Key processes: HAProxy, Windmill 1.603.0 (**intentionally vulnerable**), PostgreSQL, sshd
 - [ ] Automation: Windmill nightly backup (attach `02-seed-windmill.sh`), page-cache self-heal only if you enabled it
 - [ ] Firewall: none (bind-address confinement); Docker: none
-- [ ] Other: held kernel + kmod and why; `$request_uri` proxy; id_rsa 644; user.txt 640; shared-instance note
+- [ ] Other: held kernel + kmod and why; stock HAProxy vhost `sluice.htb`; `id_rsa` 644; `user.txt` 640 (step-skip prevention)
 - [ ] Two separate links: VM image, write-up

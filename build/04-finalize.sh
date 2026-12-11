@@ -30,12 +30,12 @@ rm -rf /var/lib/apt/lists/*
 journalctl --rotate &>/dev/null || true
 journalctl --vacuum-time=1s &>/dev/null || true
 find /var/log -type f \( -name '*.gz' -o -name '*.[0-9]' -o -name '*.old' \) -delete
-find /var/log -type f -exec truncate -s 0 {} +
+find /var/log -type f -not -path '/var/log/journal/*' -exec truncate -s 0 {} +
 
 # History symlinks may have been replaced by an interactive shell during testing.
 for H in /root /home/*; do
     [[ -d "$H" ]] || continue
-    for F in .bash_history .zsh_history .python_history .psql_history .lesshst .viminfo; do
+    for F in "${HISTORY_FILES[@]}"; do
         if [[ ! -L "$H/$F" ]]; then rm -f "$H/$F"; ln -sf /dev/null "$H/$F"; fi
         chown -h root:root "$H/$F"
     done
@@ -48,6 +48,9 @@ info "Removing build/installer accounts..."
 trap '' HUP
 for U in $(awk -F: -v d="$DEV_USER" '$3>=1000 && $3<65534 && $1!=d {print $1}' /etc/passwd); do
     userdel -f -r "$U" 2>/dev/null || userdel -f "$U"
+    if [[ -n "$U" && "$U" != "$DEV_USER" && "$U" != "$WM_USER" && -d "/home/$U" ]]; then
+        rm -rf "/home/${U:?}"
+    fi
     # Any sudoers drop-in that names this account, whatever its file name — the build
     # operator's NOPASSWD rule lives in e.g. /etc/sudoers.d/90-builder, not .../builder.
     for F in /etc/sudoers.d/*; do
@@ -65,9 +68,7 @@ grep -rqsE '^[^#].*ALL' /etc/sudoers.d/ && fail "Unexpected rule in /etc/sudoers
 ok "Only root and $DEV_USER remain as login accounts; sudo group empty"
 
 info "Removing the build repository ($REPO_DIR)..."
-case "$REPO_DIR" in
-    /|/root|/home|/home/*/) fail "Refusing to delete $REPO_DIR" ;;
-esac
+safe_repo_dir "$REPO_DIR" || fail "Refusing to delete $REPO_DIR"
 cd /
 rm -rf "$REPO_DIR"
 sync
